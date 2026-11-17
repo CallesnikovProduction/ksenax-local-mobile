@@ -34,12 +34,12 @@ class ObsidianNoteOneShotToolModule(override val executor: KsenaxToolExecutor) :
     }
 
     override fun validatePlannedInputs(userMessage: String, requestTime: ZonedDateTime, calls: List<KsenaxToolCall>) {
-        if (!calls.map { it.name }.toSet().containsAll(requestedOperations(userMessage))) {
-            throw MissingActionArgument("все запрошенные операции с заметкой в плане")
+        if (calls.map { it.name } != requestedOperations(userMessage)) {
+            throw MissingActionArgument("точное число и порядок запрошенных операций с заметкой в плане")
         }
     }
 
-    private fun requestedOperations(userMessage: String): Set<String> = buildSet {
+    private fun requestedOperations(userMessage: String): List<String> = buildList {
         KsenaxActionSourceText.unquotedParts(userMessage).forEach { source ->
             // Тело после двоеточия — данные заметки, не разрешение на новую операцию.
             val head = source.substringBefore(':')

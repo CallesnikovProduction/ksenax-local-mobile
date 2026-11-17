@@ -7,12 +7,16 @@ import android.content.pm.PackageManager
 import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.os.Handler
+import android.os.Looper
 import androidx.core.content.ContextCompat
 import com.kolesnikovprod.ksetaorch.communication.tools.contracts.KsenaxToolCall
 import com.kolesnikovprod.ksetaorch.communication.tools.contracts.KsenaxToolExecutor
 import com.kolesnikovprod.ksetaorch.communication.tools.contracts.KsenaxToolResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -35,6 +39,43 @@ class FlashlightToolExecutor(context: Context) : KsenaxToolExecutor {
      * @since 0.2
      */
     private val appContext: Context = context.applicationContext
+
+    /** Читает начальное состояние из CameraManager, не из истории своих команд.
+     * Callback живёт только до ответа, отмены или короткого тайм-аута.
+     * @author Stephan Kolesnikov
+     * @since 0.4
+     */
+    internal suspend fun currentTorchEnabled(): Boolean? = withContext(Dispatchers.Default) {
+        if (!hasCameraPermission() || !appContext.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)) {
+            return@withContext null
+        }
+        val manager = appContext.getSystemService(Context.CAMERA_SERVICE) as? CameraManager ?: return@withContext null
+        try {
+            val cameraId = findFlashlightCameraId(manager) ?: return@withContext null
+            val observation = CompletableDeferred<Boolean?>()
+            val callback = object : CameraManager.TorchCallback() {
+                override fun onTorchModeChanged(id: String, enabled: Boolean) {
+                    if (id == cameraId) observation.complete(enabled)
+                }
+
+                override fun onTorchModeUnavailable(id: String) {
+                    if (id == cameraId) observation.complete(null)
+                }
+            }
+            try {
+                manager.registerTorchCallback(callback, Handler(Looper.getMainLooper()))
+                withTimeoutOrNull(TORCH_STATE_TIMEOUT_MILLIS) { observation.await() }
+            } finally {
+                manager.unregisterTorchCallback(callback)
+            }
+        } catch (_: SecurityException) {
+            null
+        } catch (_: CameraAccessException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
 
 
     override suspend fun execute(call: KsenaxToolCall): KsenaxToolResult =
@@ -234,6 +275,7 @@ class FlashlightToolExecutor(context: Context) : KsenaxToolExecutor {
      * @since 0.2
      */
     companion object {
+        private const val TORCH_STATE_TIMEOUT_MILLIS = 1_500L
 
         /**
          * Имя инструмента, которое модель должна вернуть в `tool_calls[0].name`.

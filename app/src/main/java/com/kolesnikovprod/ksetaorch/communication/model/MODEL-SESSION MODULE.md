@@ -22,6 +22,33 @@ SDK 0.13.1 захватывает общий флаг constrained decoding пр�
 профили сохраняют свои настройки. Это не расширяет окно и не восстанавливает
 обрезанный ответ после генерации.
 
+### Ограниченный контекст и память
+
+@since 0.4
+
+`KsenaxModelContextBudget` отделяет token-limit engine от byte-пределов
+приложения. У Kotlin API LiteRT-LM 0.13.1 нет публичного tokenizer или отдельного
+decode-token limit: `getTokenCount` считает уже заполненный KV-cache.
+
+Basic отбирает целые последние пары user/assistant в консервативный UTF-8
+allowance с запасом для текущего UP, template и генерации. Room не обрезается;
+слишком большой текущий UP отклоняется целиком, не сокращается молча.
+Этот fallback нельзя переносить как bytes-equals-tokens правило на FG tools.
+
+Для native input действует отдельный generous memory ceiling суммарного
+payload до открытия модели. Production не вызывает диагностический SDK render
+на живой conversation; точный overhead serialization не измеряется.
+Текстовые ответы и аргументы native calls ограничены общим byte ceiling,
+который учитывает разделение Unicode surrogate pairs между chunks. Channels,
+которые приложение не накапливает, ограничиваются по одному snapshot.
+Ошибка сборщика вызывает native cancel; одноразовая Conversation закрывается,
+persistent сбрасывается. Это не доказательство точного token count.
+
+Basic помечает `KsenaxModelRequest.replacePersistentContext=true`: snapshot
+ограниченной истории атомарно заменяет старый KV под session mutex. Даже
+пустая история при той же system instruction не переиспользует старый контекст.
+Остальные callers сохраняют прежнюю семантику persistent API по умолчанию.
+
 Локальный агент удобнее собирать не вокруг "одного большого чата", а вокруг
 нескольких типов модельных задач.
 

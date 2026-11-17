@@ -5,12 +5,12 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxMessageRole
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxMessageRole
 
 /**
  * Строка таблицы `chat_messages` с одним сообщением диалога.
  *
- * Внешний ключ на [KsenaxChatEntity] настроен с `CASCADE`: удаление чата
+ * Внешний ключ на [OKxChatEntity] настроен с `CASCADE`: удаление чата
  * автоматически удаляет его сообщения. Составной уникальный индекс
  * `(chat_id, position)` не позволяет двум сообщениям занимать одно место
  * внутри одного чата.
@@ -31,34 +31,42 @@ import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxMessageRole
     tableName = "chat_messages",
     foreignKeys = [
         ForeignKey(
-            entity = KsenaxChatEntity::class,
+            entity        = OKxChatEntity::class,
             parentColumns = ["id"],
-            childColumns = ["chat_id"],
-            onDelete = ForeignKey.CASCADE,
+            childColumns  = ["chat_id"],
+            onDelete      = ForeignKey.CASCADE,
         ),
     ],
     indices = [
-        Index(value = ["chat_id"]),
+        Index(value = ["chat_id"]), // todo: а не кандидат ли это на удаление?
         Index(value = ["chat_id", "position"], unique = true),
     ],
 )
-data class KsenaxMessageEntity(
+data class OKxMessageEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0L,
 
-    @ColumnInfo(name = "chat_id")
+    @ColumnInfo(
+        name = "chat_id"
+    )
     val chatId: Long,
 
-    val role: KsenaxMessageRole,
+    val role: OKxMessageRole,
     val text: String,
     val position: Long,
 
-    @ColumnInfo(name = "created_at_epoch_millis")
+    @ColumnInfo(
+        name = "created_at_epoch_millis"
+    )
     val createdAtEpochMillis: Long,
 
-    @ColumnInfo(name = "generation_duration_millis")
+    @ColumnInfo(
+        name = "generation_duration_millis"
+    )
     val generationDurationMillis: Long?,
 
-    @ColumnInfo(name = "is_final_agentic_step")
+    @ColumnInfo(
+        name = "is_final_agentic_step"
+    )
     val isFinalAgenticStep: Boolean,
 )

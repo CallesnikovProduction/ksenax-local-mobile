@@ -12,6 +12,7 @@ import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileFormat
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileFormat.FileNameFormatResolution
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileFormat.Companion.readBufferedUtf8Text
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileResolver
+import com.kolesnikovprod.ksetaorch.storage.TextFileTransactions
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileResolver.Companion.ensureWorkspaceZoneMarkerFile
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileLocation
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileReadResult
@@ -21,6 +22,11 @@ import java.io.File
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
 /**
  * Менеджер видимой пользовательской папки `Documents\ksenax-workspace`.
@@ -100,6 +106,7 @@ class DocumentsFolderTextFileManager(
                 )
             }
         } catch (exception: Exception) {
+            if (exception is CancellationException) throw exception
             KsenaxTextFileWriteResult.Failure(
                 message = exception.message
                     ?: "Не удалось инициализировать $VISIBLE_DOCUMENTS_DISPLAY_PATH.",
@@ -107,7 +114,38 @@ class DocumentsFolderTextFileManager(
         }
     }
 
-    override suspend fun readText(
+    override suspend fun readText(fileName: String): KsenaxTextFileReadResult =
+        withContext(Dispatchers.IO) {
+            TextFileTransactions.run { readTextUnlocked(fileName) }
+        }
+
+    override suspend fun writeText(
+        fileName: String, text: String, format: KsenaxTextFileFormat,
+    ): KsenaxTextFileWriteResult = withContext(Dispatchers.IO) {
+        TextFileTransactions.run {
+            currentCoroutineContext().ensureActive()
+            writeTextUnlocked(fileName, text, format)
+        }
+    }
+
+    override suspend fun updateText(
+        fileName: String, format: KsenaxTextFileFormat, transform: (String?) -> String,
+    ): KsenaxTextFileWriteResult = withContext(Dispatchers.IO) {
+        val targetName = normalizeTargetFileName(fileName, format)
+            ?: return@withContext KsenaxTextFileWriteResult.Failure("Небезопасное имя текстового файла: $fileName")
+        TextFileTransactions.run {
+            TextFileTransactions.update(
+                read = { readTextUnlocked(targetName) },
+                write = { text ->
+                    currentCoroutineContext().ensureActive()
+                    writeTextUnlocked(targetName, text, format)
+                },
+                transform = transform,
+            )
+        }
+    }
+
+    private suspend fun readTextUnlocked(
         fileName: String
     ): KsenaxTextFileReadResult {
 
@@ -159,6 +197,7 @@ class DocumentsFolderTextFileManager(
                 )
             )
         } catch (exception: Exception) {
+            if (exception is CancellationException) throw exception
             KsenaxTextFileReadResult.Failure(
                 message = exception.message
                     ?: "Не удалось прочитать файл из $VISIBLE_DOCUMENTS_DISPLAY_PATH.",
@@ -176,9 +215,8 @@ class DocumentsFolderTextFileManager(
      * @since 0.2
      */
     private fun readTextFromPublicDocumentsFile(fileName: String): KsenaxTextFileReadResult {
-        val targetFile = File(resolvePublicDocumentsDirectory(), fileName)
-
         return try {
+            val targetFile = TextStoragePaths.resolveChild(resolvePublicDocumentsDirectory(), fileName)
             if (targetFile.isFile) {
                 KsenaxTextFileReadResult.Success(
                     text = targetFile.readBufferedUtf8Text(),
@@ -194,6 +232,7 @@ class DocumentsFolderTextFileManager(
                 )
             }
         } catch (exception: Exception) {
+            if (exception is CancellationException) throw exception
             KsenaxTextFileReadResult.Failure(
                 message = exception.message
                     ?: "Не удалось прочитать файл из публичной Documents-папки.",
@@ -201,7 +240,7 @@ class DocumentsFolderTextFileManager(
         }
     }
 
-    override suspend fun writeText(
+    private suspend fun writeTextUnlocked(
         fileName: String,
         text:     String,
         format:   KsenaxTextFileFormat,
@@ -238,14 +277,14 @@ class DocumentsFolderTextFileManager(
      * @since 0.2
      */
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun writeTextToMediaStore(
+    private suspend fun writeTextToMediaStore(
         fileName: String,
         text:     String,
         mimeType: String,
     ): KsenaxTextFileWriteResult {
-        val existingUri = findMediaStoreFileUri(fileName)
-
         return try {
+            val jobContext = currentCoroutineContext()
+            val existingUri = findMediaStoreFileUri(fileName)
             ensureWorkspaceZoneFileInMediaStore()?.let { failure ->
                 return failure
             }
@@ -255,8 +294,15 @@ class DocumentsFolderTextFileManager(
                     fileName = fileName,
                     mimeType = mimeType,
                 )?.also { newUri ->
-                    writeTextToMediaStoreUri(newUri, text)
-                    markMediaStoreFileCompleted(newUri)
+                    try {
+                        writeTextToMediaStoreUri(newUri, text)
+                        jobContext.ensureActive()
+                        markMediaStoreFileCompleted(newUri)
+                        check(findMediaStoreFileUri(fileName) == newUri) { "MediaStore изменил имя файла." }
+                    } catch (exception: Exception) {
+                        runCatching { deleteMediaStoreFile(newUri) }
+                        throw exception
+                    }
                 } ?: return KsenaxTextFileWriteResult.Failure(
                     message = "Не удалось создать файл в $VISIBLE_DOCUMENTS_DISPLAY_PATH.",
                 )
@@ -266,6 +312,7 @@ class DocumentsFolderTextFileManager(
                     fileName    = fileName,
                     text        = text,
                     mimeType    = mimeType,
+                    checkActive = { jobContext.ensureActive() },
                 ) ?: return KsenaxTextFileWriteResult.Failure(
                     message = "Не удалось безопасно перезаписать файл в $VISIBLE_DOCUMENTS_DISPLAY_PATH.",
                 )
@@ -279,6 +326,7 @@ class DocumentsFolderTextFileManager(
                 )
             )
         } catch (exception: Exception) {
+            if (exception is CancellationException) throw exception
             KsenaxTextFileWriteResult.Failure(
                 message = exception.message
                     ?: "Не удалось записать файл в $VISIBLE_DOCUMENTS_DISPLAY_PATH.",
@@ -295,14 +343,13 @@ class DocumentsFolderTextFileManager(
      *
      * @since 0.2
      */
-    private fun writeTextToPublicDocumentsFile(
+    private suspend fun writeTextToPublicDocumentsFile(
         fileName: String,
         text:     String,
     ): KsenaxTextFileWriteResult {
-        val directory = resolvePublicDocumentsDirectory()
-        val targetFile = File(directory, fileName)
-
         return try {
+            val directory = resolvePublicDocumentsDirectory()
+            val targetFile = TextStoragePaths.resolveChild(directory, fileName)
             directory.mkdirs()
 
             if (!directory.isDirectory) {
@@ -326,6 +373,7 @@ class DocumentsFolderTextFileManager(
                 )
             )
         } catch (exception: Exception) {
+            if (exception is CancellationException) throw exception
             KsenaxTextFileWriteResult.Failure(
                 message = exception.message
                     ?: "Не удалось записать файл в публичную Documents-папку.",
@@ -415,6 +463,7 @@ class DocumentsFolderTextFileManager(
         fileName:    String,
         text:        String,
         mimeType:    String,
+        checkActive: () -> Unit = {},
     ): Uri? {
         val temporaryName = fileName.toTemporarySiblingFileName()
         val backupName = fileName.toBackupSiblingFileName()
@@ -422,35 +471,21 @@ class DocumentsFolderTextFileManager(
             fileName = temporaryName,
             mimeType = mimeType,
         ) ?: return null
-        var backupCreated = false
-
-        return try {
-            writeTextToMediaStoreUri(temporaryUri, text)
-            markMediaStoreFileCompleted(temporaryUri)
-
-            if (!renameMediaStoreFile(existingUri, backupName)) {
-                deleteMediaStoreFile(temporaryUri)
-                return null
-            }
-            backupCreated = true
-
-            if (!renameMediaStoreFile(temporaryUri, fileName)) {
-                renameMediaStoreFile(existingUri, fileName)
-                deleteMediaStoreFile(temporaryUri)
-                return null
-            }
-
-            deleteMediaStoreFile(existingUri)
-            temporaryUri
-        } catch (exception: Exception) {
-            if (backupCreated) {
-                runCatching {
-                    renameMediaStoreFile(existingUri, fileName)
-                }
-            }
-            deleteMediaStoreFile(temporaryUri)
-            null
-        }
+        return DocumentReplacement.replace(
+            original = existingUri,
+            temporary = temporaryUri,
+            writeTemporary = { uri ->
+                checkActive()
+                writeTextToMediaStoreUri(uri, text)
+                markMediaStoreFileCompleted(uri)
+                checkActive()
+            },
+            moveToBackup = { uri -> checkActive(); uri.takeIf { renameMediaStoreFile(it, backupName) } },
+            promote = { uri -> checkActive(); uri.takeIf { renameMediaStoreFile(it, fileName) } },
+            restore = { uri -> uri.takeIf { renameMediaStoreFile(it, fileName) } },
+            delete = ::deleteMediaStoreFile,
+            verifyPromotion = { uri -> findMediaStoreFileUri(fileName) == uri },
+        )
     }
 
     /**
@@ -497,7 +532,7 @@ class DocumentsFolderTextFileManager(
      *
      * @since 0.2
      */
-    private fun writeTextToTemporaryFileAndReplace(
+    private suspend fun writeTextToTemporaryFileAndReplace(
         targetFile: File,
         text:       String,
     ) {
@@ -511,6 +546,7 @@ class DocumentsFolderTextFileManager(
                 text = text,
                 charset = Charsets.UTF_8,
             )
+            currentCoroutineContext().ensureActive()
             moveTemporaryFileToTarget(
                 temporaryFile = temporaryFile,
                 targetFile    = targetFile,
@@ -601,13 +637,24 @@ class DocumentsFolderTextFileManager(
                     existingText = existingText,
                     destinationDescription = VISIBLE_DOCUMENTS_DISPLAY_PATH,
                 )
-                if (updatedText != existingText) {
-                    writeTextToMediaStoreUri(marker.uri, updatedText)
-                }
+                val currentMarkerUri = if (updatedText != existingText) {
+                    replaceExistingMediaStoreFileThroughTemporaryDocument(
+                        marker.uri, KsenaxTextFileResolver.WORKSPACE_ZONE_FILE_NAME,
+                        updatedText, KsenaxTextFileResolver.WORKSPACE_ZONE_MIME_TYPE,
+                    ) ?: return@synchronized KsenaxTextFileWriteResult.Failure(
+                        "Не удалось обновить marker-файл без потери исходного текста.",
+                    )
+                } else marker.uri
 
                 val duplicateDocuments = markerDocuments.filterNot { it.uri == marker.uri }
                 val duplicatesDeleted = duplicateDocuments
-                    .map { deleteMediaStoreFile(it.uri) }
+                    .map { duplicate ->
+                        val candidateText = readMediaStoreText(duplicate.uri)
+                        if (candidateText != null && (
+                            KsenaxTextFileResolver.isRedundantWorkspaceZoneMarker(existingText, candidateText) ||
+                            KsenaxTextFileResolver.isRedundantWorkspaceZoneMarker(updatedText, candidateText)
+                        )) deleteMediaStoreFile(duplicate.uri) else true
+                    }
                     .all { it }
                 if (!duplicatesDeleted) {
                     return@synchronized KsenaxTextFileWriteResult.Failure(
@@ -615,6 +662,7 @@ class DocumentsFolderTextFileManager(
                                 VISIBLE_DOCUMENTS_DISPLAY_PATH,
                     )
                 }
+                check(findMediaStoreFileUri(KsenaxTextFileResolver.WORKSPACE_ZONE_FILE_NAME) == currentMarkerUri)
                 return@synchronized null
             }
 
@@ -662,7 +710,14 @@ class DocumentsFolderTextFileManager(
             }
 
             val legacyDocumentsDeleted = markerDocuments
-                .map { deleteMediaStoreFile(it.uri) }
+                .map { duplicate ->
+                    val candidateText = readMediaStoreText(duplicate.uri)
+                    if (candidateText != null && (
+                        KsenaxTextFileResolver.isRedundantWorkspaceZoneMarker(markerText, candidateText) ||
+                        legacyText != null &&
+                            KsenaxTextFileResolver.isRedundantWorkspaceZoneMarker(legacyText, candidateText)
+                    )) deleteMediaStoreFile(duplicate.uri) else true
+                }
                 .all { it }
             if (!legacyDocumentsDeleted) {
                 return@synchronized KsenaxTextFileWriteResult.Failure(
@@ -673,6 +728,10 @@ class DocumentsFolderTextFileManager(
 
             null
         }
+
+    /** Читает marker для сравнения перед удалением дубликата. @since 0.4 */
+    private fun readMediaStoreText(uri: Uri): String? =
+        appContext.contentResolver.openInputStream(uri)?.use { it.readBufferedUtf8Text() }
 
     /**
      * Нормализует имя файла для записи в Documents backend.
@@ -822,7 +881,7 @@ class DocumentsFolderTextFileManager(
      * @since 0.2
      */
     private fun resolvePublicDocumentsDirectory(): File {
-        return File(
+        return TextStoragePaths.resolveChild(
             Environment.getExternalStoragePublicDirectory(
                 Environment.DIRECTORY_DOCUMENTS
             ),

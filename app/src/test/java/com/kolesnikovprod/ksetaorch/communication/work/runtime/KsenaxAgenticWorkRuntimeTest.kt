@@ -14,6 +14,7 @@ import java.time.ZonedDateTime
 import java.util.ArrayDeque
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -25,6 +26,171 @@ import org.junit.Test
  * @since 0.4
  */
 class KsenaxAgenticWorkRuntimeTest {
+    @Test fun `later confirmation requirement prevents earlier side effects and FG compilation`() = runBlocking {
+        val executor = RecordingExecutor()
+        val kit = object : KsenaxOneShotActionKit by TorchToolModule(executor) {
+            override fun resolveExecutableCall(userMessage: String,
+                step: com.kolesnikovprod.ksetaorch.communication.work.planning.KsenaxWorkPlanStep,
+                compiledCall: KsenaxToolCall) = compiledCall.copy(requiresConfirmation = compiledCall.name == "torch_off")
+        }
+        val action = RecordingModelSession(listOf(proposal("route_planned_work")))
+        val planner = RecordingModelSession(statelessResponses = listOf("""{"type":"plan","steps":[{"action":"torch_on"},{"action":"torch_off"}]}"""))
+        val result = runtime(action, planner, executor, listOf(kit)).handleUserText("включи затем выключи фонарь") as KsenaxAgentTurnResult.ToolExecution
+        assertTrue(executor.calls.isEmpty())
+        assertEquals(1, action.requests.size)
+        assertEquals("torch_off", result.toolResult.pendingConfirmation.single().call.name)
+    }
+
+    @Test fun `diagnostic failure cannot replace a completed tool result`() = runBlocking {
+        val executor = RecordingExecutor()
+        val runtime = KsenaxAgenticWorkRuntime(RecordingModelSession(), RecordingModelSession(listOf(proposal("torch_on"))),
+            listOf(TorchToolModule(executor)), onDiagnostic = { error("observer failed") })
+        val result = runtime.handleUserText("Включи фонарик") as KsenaxAgentTurnResult.ToolExecution
+        assertEquals(1, executor.calls.size)
+        assertTrue(result.toolResult.executed.single() is KsenaxToolResult.Success)
+    }
+
+    @Test fun `invalid success records failure in diagnostics as well as result`() = runBlocking {
+        val events = mutableListOf<KsenaxWorkDiagnostic>()
+        val executor = RecordingExecutor { KsenaxToolResult.Success("wrong_id", it.name, "ok") }
+        val runtime = KsenaxAgenticWorkRuntime(RecordingModelSession(), RecordingModelSession(listOf(proposal("torch_on"))),
+            listOf(TorchToolModule(executor)), onDiagnostic = events::add)
+        val result = runtime.handleUserText("Включи фонарик") as KsenaxAgentTurnResult.ToolExecution
+        assertTrue(result.toolResult.executed.single() is KsenaxToolResult.Failure)
+        assertEquals("failure", events.single { it.stage == "execution" }.category)
+    }
+    @Test fun `high risk trusted protocol always requires confirmation`() = runBlocking {
+        val executor = RecordingExecutor()
+        val kit = object : KsenaxOneShotActionKit by TorchToolModule(executor) {
+            override val protocol = object : com.kolesnikovprod.ksetaorch.communication.work.oneshot.KsenaxOneShotToolProtocol
+                by com.kolesnikovprod.ksetaorch.communication.tools.builtin.flashlight.TorchOneShotProtocol {
+                override val riskLevel = KsenaxToolRiskLevel.HIGH
+            }
+        }
+        val result = runtime(RecordingModelSession(listOf(proposal("torch_on"))), RecordingModelSession(), executor, listOf(kit))
+            .handleUserText("Включи фонарик") as KsenaxAgentTurnResult.ToolExecution
+        assertTrue(executor.calls.isEmpty())
+        assertEquals(1, result.toolResult.pendingConfirmation.size)
+    }
+
+    @Test fun `tool timeout is reported without automatic retry`() = runTest {
+        var attempts = 0
+        val executor = object : KsenaxToolExecutor {
+            override suspend fun execute(call: KsenaxToolCall): KsenaxToolResult {
+                attempts++; delay(100)
+                return KsenaxToolResult.Success(call.id, call.name, "late")
+            }
+        }
+        val runtime = KsenaxAgenticWorkRuntime(RecordingModelSession(), RecordingModelSession(listOf(proposal("torch_on"))),
+            listOf(TorchToolModule(executor)), limits = KsenaxAgentExecutionLimits(toolTimeoutMillis = 10))
+        val result = runtime.handleUserText("Включи фонарик") as KsenaxAgentTurnResult.ToolExecution
+        assertEquals(1, attempts)
+        assertEquals("TOOL_TIMEOUT", (result.toolResult.executed.single() as KsenaxToolResult.Failure).errorCode)
+    }
+
+    @Test fun `turn deadline preserves earlier results and stops later actions`() = runTest {
+        val planner = RecordingModelSession(statelessResponses = listOf("""{"type":"plan","steps":[{"action":"torch_on"},{"action":"torch_off"}]}"""))
+        val executor = RecordingExecutor()
+        val runtime = KsenaxAgenticWorkRuntime(planner,
+            RecordingModelSession(listOf(proposal("route_planned_work"), proposal("torch_on"), proposal("torch_off"))),
+            listOf(TorchToolModule(executor)), limits = KsenaxAgentExecutionLimits(turnTimeoutMillis = 10))
+        var stages = 0
+        val result = runtime.handleUserText("включи затем выключи фонарь", onStage = {
+            if (it is com.kolesnikovprod.ksetaorch.communication.work.turn.KsenaxAgentTurnStage.ExecutingTools && ++stages == 2) delay(100)
+        }) as KsenaxAgentTurnResult.ToolExecution
+        assertEquals(listOf("torch_on"), executor.calls.map { it.name })
+        assertEquals(1, result.toolResult.executed.size)
+        assertNotNull(result.terminationReason)
+    }
+
+    @Test fun `cancellation preserves successes and marks interrupted outcome unknown`() = runTest {
+        val calls = mutableListOf<String>()
+        val executor = object : KsenaxToolExecutor {
+            override suspend fun execute(call: KsenaxToolCall): KsenaxToolResult {
+                calls += call.name
+                if (call.name == "torch_off") awaitCancellation()
+                return KsenaxToolResult.Success(call.id, call.name, "done")
+            }
+        }
+        val planner = RecordingModelSession(statelessResponses = listOf("""{"type":"plan","steps":[{"action":"torch_on"},{"action":"torch_off"}]}"""))
+        val runtime = KsenaxAgenticWorkRuntime(planner,
+            RecordingModelSession(listOf(proposal("route_planned_work"), proposal("torch_on"), proposal("torch_off"))), listOf(TorchToolModule(executor)))
+        var interruption: com.kolesnikovprod.ksetaorch.communication.work.turn.KsenaxAgentTurnCancellation? = null
+        val job = launch {
+            try { runtime.handleUserText("включи затем выключи фонарь") }
+            catch (cancelled: com.kolesnikovprod.ksetaorch.communication.work.turn.KsenaxAgentTurnCancellation) { interruption = cancelled; throw cancelled }
+        }
+        testScheduler.runCurrent(); job.cancelAndJoin()
+        assertEquals(listOf("torch_on", "torch_off"), calls)
+        val results = requireNotNull(interruption).partialResult.toolResult.executed
+        assertTrue(results.first() is KsenaxToolResult.Success)
+        assertEquals("EXECUTION_OUTCOME_UNKNOWN", (results.last() as KsenaxToolResult.Failure).errorCode)
+    }
+
+    @Test fun `plan larger than execution limit is rejected before compilation or side effects`() = runBlocking {
+        val planner = RecordingModelSession(statelessResponses = listOf("""{"type":"plan","steps":[{"action":"torch_on"},{"action":"torch_off"}]}"""))
+        val action = RecordingModelSession(listOf(proposal("route_planned_work")))
+        val executor = RecordingExecutor()
+        val runtime = KsenaxAgenticWorkRuntime(planner, action, listOf(TorchToolModule(executor)), limits = KsenaxAgentExecutionLimits(maxToolCalls = 1))
+        assertTrue(runtime.handleUserText("включи затем выключи фонарь") is KsenaxAgentTurnResult.ModelFailure)
+        assertEquals(1, action.requests.size)
+        assertTrue(executor.calls.isEmpty())
+    }
+
+    @Test fun `mismatched or oversized observations are failures not successes`() = runBlocking {
+        listOf("RESULT_MISMATCH", "OBSERVATION_LIMIT").forEach { code ->
+            val executor = RecordingExecutor { call -> if (code == "RESULT_MISMATCH") KsenaxToolResult.Success("other", call.name, "ok")
+                else KsenaxToolResult.Success(call.id, call.name, "x".repeat(100)) }
+            val runtime = KsenaxAgenticWorkRuntime(RecordingModelSession(), RecordingModelSession(listOf(proposal("torch_on"))),
+                listOf(TorchToolModule(executor)), limits = KsenaxAgentExecutionLimits(maxObservationBytes = 8))
+            val result = runtime.handleUserText("Включи фонарик") as KsenaxAgentTurnResult.ToolExecution
+            assertEquals(code, (result.toolResult.executed.single() as KsenaxToolResult.Failure).errorCode)
+            assertEquals(1, executor.calls.size)
+        }
+    }
+    @Test fun `oversized input is refused before any model call`() = runBlocking {
+        val action = RecordingModelSession(listOf(proposal("torch_on")))
+        val executor = RecordingExecutor()
+        val runtime = KsenaxAgenticWorkRuntime(RecordingModelSession(), action, listOf(TorchToolModule(executor)),
+            limits = KsenaxAgentExecutionLimits(maxUserInputBytes = 8))
+        assertTrue(runtime.handleUserText("Включи фонарик") is KsenaxAgentTurnResult.ModelFailure)
+        assertTrue(action.requests.isEmpty())
+        assertTrue(executor.calls.isEmpty())
+    }
+
+    @Test fun `model call limit stops refinement before execution`() = runBlocking {
+        val action = RecordingModelSession(listOf(proposal("torch_on"), proposal("torch_off")))
+        val executor = RecordingExecutor()
+        val runtime = KsenaxAgenticWorkRuntime(RecordingModelSession(), action, listOf(TorchToolModule(executor)),
+            limits = KsenaxAgentExecutionLimits(maxModelCalls = 1))
+        assertTrue(runtime.handleUserText("Выключи фонарик") is KsenaxAgentTurnResult.ModelFailure)
+        assertEquals(1, action.requests.size)
+        assertTrue(executor.calls.isEmpty())
+    }
+
+    @Test fun `model timeout is terminal and never authorizes execution`() = runTest {
+        val action = RecordingModelSession(listOf(proposal("torch_on"))).apply { beforeResponse = { delay(100) } }
+        val executor = RecordingExecutor()
+        val runtime = KsenaxAgenticWorkRuntime(RecordingModelSession(), action, listOf(TorchToolModule(executor)),
+            limits = KsenaxAgentExecutionLimits(modelTimeoutMillis = 10))
+        assertTrue(runtime.handleUserText("Включи фонарик") is KsenaxAgentTurnResult.ModelFailure)
+        assertTrue(executor.calls.isEmpty())
+    }
+
+    @Test fun `cancellation in stage callback cannot start the next side effect`() = runBlocking {
+        val executor = RecordingExecutor()
+        val runtime = runtime(RecordingModelSession(listOf(proposal("torch_on"))), RecordingModelSession(), executor)
+        val job = launch {
+            runtime.handleUserText("Включи фонарик", onStage = {
+                if (it is com.kolesnikovprod.ksetaorch.communication.work.turn.KsenaxAgentTurnStage.ExecutingTools) {
+                    currentCoroutineContext().cancel()
+                }
+            })
+        }
+        job.join()
+        assertTrue(executor.calls.isEmpty())
+    }
+
     @Test fun `flashlight fact never authorizes an action`() = runBlocking {
         assertFactRejected("Фонарик уже включён", "torch_on", "{}")
     }
@@ -476,16 +642,17 @@ class KsenaxAgenticWorkRuntimeTest {
         assertEquals(listOf("note", "alarm"), result.toolResult.executed.map { it.callId })
     }
 
-    @Test fun `turn mutex prevents interleaved model and execution stages`() = runBlocking {
+    @Test fun `busy runtime rejects another turn instead of queuing stale commands`() = runBlocking {
         val gate = CompletableDeferred<Unit>()
         val action = RecordingModelSession(listOf(proposal("torch_on"), proposal("torch_off")))
         action.beforeResponse = { if (action.requests.size == 1) gate.await() }
         val runtime = runtime(action, RecordingModelSession(), RecordingExecutor())
         val first = launch(start = CoroutineStart.UNDISPATCHED) { runtime.handleUserText("включи фонарик") }
-        val second = launch(start = CoroutineStart.UNDISPATCHED) { runtime.handleUserText("выключи фонарик") }
+        val second = async(start = CoroutineStart.UNDISPATCHED) { runtime.handleUserText("выключи фонарик") }
+        assertTrue(second.await() is KsenaxAgentTurnResult.Refusal)
         assertEquals(1, action.requests.size)
         gate.complete(Unit); joinAll(first, second)
-        assertEquals(2, action.requests.size)
+        assertEquals(1, action.requests.size)
     }
 
     @Test fun `malformed unknown missing and wrong typed output cannot execute`() = runBlocking {
@@ -577,7 +744,7 @@ class KsenaxAgenticWorkRuntimeTest {
         val planner = RecordingModelSession(statelessResponses = listOf("""{"type":"clarification","question":"Как оформить?"}"""))
         val action = RecordingModelSession(listOf(proposal("route_planned_work")))
         runtime(action, planner, RecordingExecutor()).handleUserText(text)
-        assertEquals(listOf("route_planned_work"), action.requests.single().functions.map { it.name })
+        assertTrue(action.requests.isEmpty())
         assertTrue(planner.statelessPrompts.single().endsWith(text))
     }
 

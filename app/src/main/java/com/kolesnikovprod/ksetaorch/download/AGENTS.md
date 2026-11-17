@@ -66,7 +66,13 @@ not hide an existing verified model when observation reconciles local state.
 - SafeZipExtractor validates central directory, CRC, containment, duplicates,
   entry/expanded-byte limits and cancellation. Storage IO errors propagate.
 - Cleanup is task-local. Installed models and saved voices survive failed
-  replacement/cancellation. Explicit deleteLocalArtifacts remains destructive.
+  replacement/cancellation. SPEC-002A makes deleteLocalArtifacts fail closed
+  (false, no IO) until composition supplies a runtime/transfer quiescence contract.
+- VoskDirectoryInstaller publishes only into an absent root with no backup.
+  An existing invalid root may contain saved voices/unknown data: fail rather
+  than replacing it. Existing valid installations remain reusable, and an
+  absent root can recover the structurally valid legacy backup. Never blindly
+  delete .vosk-backup. Corrupt-root repair requires a separate reviewed recovery.
 - Completed legacy DownloadManager rows can point at runtime files; remove(id)
   would delete the file. Never remove such a row merely to clear its app id.
   Active legacy rows are still recovered to prevent duplicate transfers.

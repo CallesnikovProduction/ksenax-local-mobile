@@ -4,17 +4,17 @@ import android.content.Context
 import android.os.Process
 import androidx.core.content.edit
 import com.kolesnikovprod.ksetaorch.download.contracts.KsenaxDownloadGateway
+import com.kolesnikovprod.ksetaorch.download.domain.FileTreeDeleter
 import com.kolesnikovprod.ksetaorch.download.domain.usecases.KsenaxGemma4E2BInstallUseCase
 import java.io.File
 import kotlin.system.exitProcess
 
 /**
- * Инфраструктурный класс уровня приложения, который чистит только `runtime-cache` директорию
- * модели, а не скачанную модель и не пользовательские данные.
+ * Очищает Gemma runtime-cache при старте нового процесса до создания engine.
  *
  * LiteRT-LM / локальная модель могут создавать runtime-мусор, который пока что не нужен
- * в глобальном смысле. Задача класса — не дать этому мусору накапливаться между сессиями,
- * особенно если процесс упал внезапно.
+ * в глобальном смысле. После завершения Activity процессный engine может жить:
+ * такой callback не разрешает удаление cache, очистку откладываем до нового процесса.
  *
  * Файлы с моделью и пользовательские файлы он не трогает!
  *
@@ -75,29 +75,20 @@ class KsenaxRuntimeCacheCleanupManager(
     }
 
     /**
-     * Вызывается, когда приложение завершает работу "нормально".
-     *
-     * Чистится runtime-кэш: если успешно — пометка о том, что сессия чистая;
-     * в противном случае сессия остаётся грязной.
-     *
-     * @since 0.2
+     * Совместимость со старым Activity/crash lifecycle: очистка не выполняется.
+     * Application-owned engine может продолжать использовать cache после
+     * уничтожения Activity. Dirty-marker сохраняется; очистка разрешена лишь
+     * в prepareProcessSession до создания runtime нового процесса.
+     * @since 0.4
      */
     fun finishProcessSessionAndClearCache() {
-        val cleanupSucceeded = clearRuntimeCache(reason = "process_session_finished")
-
-        if (cleanupSucceeded) {
-            markSessionClean()
-        }
+        // Завершение Activity или одного потока не подтверждает остановку engine.
     }
 
     /**
-     * Installs a last-chance cleanup hook for Java/Kotlin crashes.
-     *
-     * This does not cover all native crashes, but it helps for ordinary uncaught
-     * exceptions. Native hard-crashes are handled by the dirty-session cleanup on
-     * the next application start.
-     *
-     * @since 0.2
+     * Передаёт необработанное исключение системному handler-у. Файлы живого
+     * runtime не удаляет; dirty-marker обработает следующий старт процесса.
+     * @since 0.4
      */
     fun installUncaughtExceptionCleanupHook() {
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -129,15 +120,11 @@ class KsenaxRuntimeCacheCleanupManager(
      * @since 0.2
      */
     private fun clearRuntimeCache(reason: String): Boolean {
-        val runtimeCacheDirectory = File(installUsecase.getGemma4E2BCacheDirPath())
-
-        if (!isSafeRuntimeCacheDirectory(runtimeCacheDirectory)) {
-            return false
-        }
-
         return runCatching {
+            val runtimeCacheDirectory = File(installUsecase.getGemma4E2BCacheDirPath())
+            if (!isSafeRuntimeCacheDirectory(runtimeCacheDirectory)) return@runCatching false
             val beenDeleted = !runtimeCacheDirectory.exists() ||
-                    runtimeCacheDirectory.deleteRecursively()
+                    FileTreeDeleter.deleteIfExists(runtimeCacheDirectory)
 
             if (!beenDeleted) return@runCatching false
 
@@ -182,13 +169,6 @@ class KsenaxRuntimeCacheCleanupManager(
     private fun markSessionDirty() {
         preferences.edit(commit = true) {
             putBoolean(DIRTY_SESSION_KEY, true)
-        }
-    }
-
-    // Поставить клеймо очистки с включенным коммитом, чтобы точно было записано значение.
-    private fun markSessionClean() {
-        preferences.edit(commit = true) {
-            putBoolean(DIRTY_SESSION_KEY, false)
         }
     }
 

@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.kolesnikovprod.ksetaorch.communication.model.*
 import com.kolesnikovprod.ksetaorch.communication.orchestration.basechat.*
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxMessageRole
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxMessageRole
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.chat.basic.KsenaxBasicChatViewModel
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.chat.temporaric.KsenaxTemporaricChatViewModel
 import kotlinx.coroutines.*
@@ -83,7 +83,7 @@ class ChatLifecycleTest {
         vm.onInputTextChanged("  "); vm.onSendClick(); advanceUntilIdle()
         assertTrue(repository.chats.value.isEmpty()); assertTrue(session.persistent.isEmpty())
         vm.onInputTextChanged(" A "); vm.onSendClick(); advanceUntilIdle()
-        assertEquals(listOf(KsenaxMessageRole.User, KsenaxMessageRole.Assistant), repository.chats.value.single().messages.map { it.role })
+        assertEquals(listOf(OKxMessageRole.User, OKxMessageRole.Assistant), repository.chats.value.single().messages.map { it.role })
         assertEquals(listOf("A", "reply:A"), vm.uiState.value.activeChat!!.messages.map { it.text })
         assertFalse(vm.uiState.value.isGenerating)
     }

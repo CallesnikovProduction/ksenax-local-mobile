@@ -24,7 +24,7 @@ internal object KsenaxAgentTurnPresenter {
                 "alarm_after_minutes",
                 "alarm_at_date_time" -> "Создаю будильник."
                 "alarm_clear_all" -> "Отключаю системные будильники."
-                "calendar_event_tool", "calendar_event_create" -> "Добавляю событие в календарь."
+                "calendar_event_tool", "calendar_event_create" -> "Открываю календарь для сохранения события."
                 else -> "Выполняю действие."
             }
         }
@@ -41,9 +41,7 @@ internal object KsenaxAgentTurnPresenter {
                 result.toolResult.executed.forEach { toolResult ->
                     add(
                         when (toolResult) {
-                            is KsenaxToolResult.Success ->
-                                "Успешно. " +
-                                    toolResult.message.ifBlank { "Действие выполнено." }
+                            is KsenaxToolResult.Success -> toolResult.message.ifBlank { "Инструмент завершил вызов." }
                             is KsenaxToolResult.Failure ->
                                 "Не удалось выполнить действие: ${toolResult.reason}"
                         },
@@ -53,8 +51,9 @@ internal object KsenaxAgentTurnPresenter {
                     add("Действие отклонено: ${denied.reason}")
                 }
                 result.toolResult.pendingConfirmation.forEach { pending ->
-                    add("Для действия нужно подтверждение: ${pending.reason}")
+                    add("Действие не выполнено: ${pending.reason} Подтверждение в этом интерфейсе пока недоступно.")
                 }
+                result.terminationReason?.let { add(it) }
             }
             lines.joinToString(separator = "\n").ifBlank { "Действие завершено." }
         }

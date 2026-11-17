@@ -1,32 +1,32 @@
 package com.kolesnikovprod.ksetaorch.storage.chat.domain
 
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredChat
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredMessage
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredChat
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredMessage
 import kotlinx.coroutines.flow.Flow
 
 /**
  * Контракт постоянного хранилища чатов.
  *
- * Domain-слой не знает, используется ли Room, файл или другая реализация.
+ * Доменный слой не знает, используется ли Room, файл или другая реализация.
  *
  * @since 0.2
  * @author Stephan Kolesnikov
  */
-interface KsenaxChatRepository {
+interface OKxChatRepository {
 
     /**
      * Реактивный список всех сохранённых чатов.
      *
      * @since 0.2
      */
-    val chats: Flow<List<KsenaxStoredChat>>
+    val chats: Flow<List<OKxStoredChat>>
 
     /**
      * Наблюдает за одним чатом или возвращает `null`, если он не найден.
      *
      * @since 0.2
      */
-    fun observeChat(chatId: Long): Flow<KsenaxStoredChat?>
+    fun observeChat(chatId: Long): Flow<OKxStoredChat?>
 
     /**
      * Создаёт новый чат или сохраняет полное состояние существующего.
@@ -35,20 +35,20 @@ interface KsenaxChatRepository {
      *
      * @since 0.2
      */
-    suspend fun saveChat(chat: KsenaxStoredChat): Long
+    suspend fun saveChat(chat: OKxStoredChat): Long
 
     /**
      * Добавляет сообщение в конец существующего чата.
-     *
+     * // todo: контракт недостаточно точно описывает поведение при ошибках. Что, если chatId не существует?
      * @return постоянный идентификатор сохранённого сообщения.
      *
      * @since 0.2
      */
-    suspend fun appendMessage(chatId: Long, message: KsenaxStoredMessage): Long
+    suspend fun appendMessage(chatId: Long, message: OKxStoredMessage): Long
 
     /**
      * Переименовывает существующий чат без перезаписи его сообщений.
-     *
+     * // todo: тут тоже непонятно, если чат найден, операция должна выбрасывать исключения, возвращать false или молча завершаться? Разрули этот вопрос
      * @since 0.2
      */
     suspend fun renameChat(

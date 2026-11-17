@@ -16,6 +16,7 @@ import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelFunctionRespo
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelFunctionCall
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxLiteRtAudioBackend
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRequest
+import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelContextBudget
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelResponse
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelAudioInputCapability
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
@@ -25,7 +26,6 @@ import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelStreamEvent
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelTaskProfile
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxVoiceMessage
 import com.kolesnikovprod.ksetaorch.communication.model.transcription.KsenaxVoiceTranscriptionPrompt
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
@@ -34,6 +34,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import java.io.File
 
 private const val NANOSECONDS_PER_MILLISECOND = 1_000_000L
@@ -210,10 +212,13 @@ internal class LiteRtModelSessionEngine(
     ): KsenaxModelResponse {
         // Fail fast: CHAT не должен случайно попасть в one-shot conversation.
         validateStateless(request)
+        requireInputMemoryBudget(request.systemInstruction, request.prompt)
 
         return inferenceMutex.withLock {
+            requireInputMemoryBudget(request.systemInstruction, request.prompt)
             initEngineIfNeeded()
             withContext(Dispatchers.Default) {
+                currentCoroutineContext().ensureActive()
                 val startedAtNanos = System.nanoTime()
                 val conversation = if (request.profile == KsenaxModelTaskProfile.ROUTER) {
                     NativeConversationFactory.create(requireNotNullEngine(), ConversationConfig(
@@ -224,13 +229,18 @@ internal class LiteRtModelSessionEngine(
                 } else createConversation(request.systemInstruction)
                 val text = conversation.use { oneShotConversation ->
                     try {
+                        currentCoroutineContext().ensureActive()
                         when (request.profile) {
                             KsenaxModelTaskProfile.ROUTER,
                             KsenaxModelTaskProfile.TEXT_GENERATION     -> {
                                 val responseText = StringBuilder()
+                                val responseGuard = ResponseSizeGuard(contextBudget())
                                 oneShotConversation.sendMessageAsync(request.prompt)
                                     .collect { message ->
-                                        responseText.append(message.toString())
+                                        val delta = message.toString()
+                                        responseGuard.add(delta)
+                                        message.channels.values.forEach(responseGuard::checkUnbuffered)
+                                        responseText.append(delta)
                                     }
                                 responseText.toString()
                             }
@@ -251,9 +261,9 @@ internal class LiteRtModelSessionEngine(
                                 error("CHAT profile must use askPersistent(), not askStateless().")
                             }
                         }
-                    } catch (cancellation: CancellationException) {
+                    } catch (error: Throwable) {
                         runCatching { oneShotConversation.cancelProcess() }
-                        throw cancellation
+                        throw error
                     }
                 }
                 val latencyMs = (System.nanoTime() - startedAtNanos) /
@@ -289,26 +299,39 @@ internal class LiteRtModelSessionEngine(
     ): Flow<KsenaxModelStreamEvent> = flow {
         // Проверка и запуск engine происходят при collect, потому что Flow холодный.
         validatePersistent(request)
+        requireInputMemoryBudget(request.systemInstruction, request.prompt)
 
         convMutex.withLock {
             inferenceMutex.withLock {
+                // Flow мог быть собран до смены runtime config. Snapshot проверяется
+                // на актуальном окне под тем же lock, что и configureRuntime.
+                requireInputMemoryBudget(request.systemInstruction, request.prompt)
+                if (request.replacePersistentContext) {
+                    contextBudget().requireConservativeInput(
+                        request.systemInstruction.toByteArray(Charsets.UTF_8).size.toLong() +
+                            request.prompt.toByteArray(Charsets.UTF_8).size,
+                    )
+                }
                 initEngineIfNeeded()
-                val conversation = getOrCreateActiveConversation(request.systemInstruction)
+                currentCoroutineContext().ensureActive()
+                val conversation = getOrCreateActiveConversation(request)
                 val responseText = StringBuilder()
+                val responseGuard = ResponseSizeGuard(contextBudget())
                 val startedAtNanos = System.nanoTime()
 
                 try {
+                    currentCoroutineContext().ensureActive()
                     conversation.sendMessageAsync(request.prompt).collect { message ->
                         val textDelta = message.toString()
+                        message.channels.values.forEach(responseGuard::checkUnbuffered)
                         if (textDelta.isNotEmpty()) {
+                            responseGuard.add(textDelta)
                             responseText.append(textDelta)
                             emit(KsenaxModelStreamEvent.TextDelta(textDelta))
                         }
                     }
                 } catch (error: Throwable) {
-                    if (error is CancellationException) {
-                        runCatching { conversation.cancelProcess() }
-                    }
+                    runCatching { conversation.cancelProcess() }
                     // LiteRT-LM 0.13.1 не гарантирует rollback незавершённого turn-а.
                     clearActiveConversation()
                     throw error
@@ -331,8 +354,18 @@ internal class LiteRtModelSessionEngine(
     override suspend fun askFunctions(
         request: KsenaxModelFunctionRequest,
     ): KsenaxModelFunctionResponse = withContext(Dispatchers.Default) {
+        val rawBytes = request.systemInstruction.toByteArray(Charsets.UTF_8).size.toLong() +
+            request.userMessage.toByteArray(Charsets.UTF_8).size +
+            request.functions.sumOf { declaration ->
+                declaration.name.toByteArray(Charsets.UTF_8).size.toLong() +
+                    declaration.description.toByteArray(Charsets.UTF_8).size +
+                    (declaration.parametersJson?.toByteArray(Charsets.UTF_8)?.size ?: 0)
+            }
+        contextBudget().requireInputPayload(rawBytes)
         inferenceMutex.withLock {
+            contextBudget().requireInputPayload(rawBytes)
             initEngineIfNeeded()
+            currentCoroutineContext().ensureActive()
             NativeConversationFactory.create(requireNotNullEngine(),
                 ConversationConfig(
                     systemInstruction = Contents.of(request.systemInstruction),
@@ -344,16 +377,23 @@ internal class LiteRtModelSessionEngine(
             ).use { conversation ->
                 val started = System.nanoTime()
                 val calls = mutableListOf<KsenaxModelFunctionCall>()
+                val responseGuard = ResponseSizeGuard(contextBudget())
                 try {
+                    currentCoroutineContext().ensureActive()
                     conversation.sendMessageAsync(request.userMessage).collect { message ->
+                        responseGuard.add(message.toString())
+                        message.channels.values.forEach(responseGuard::checkUnbuffered)
                         calls += message.toolCalls.map { call ->
-                            KsenaxModelFunctionCall(call.name, call.arguments.toFunctionJson().toString())
+                            val arguments = call.arguments.toFunctionJson().toString()
+                            responseGuard.add(call.name)
+                            responseGuard.add(arguments)
+                            KsenaxModelFunctionCall(call.name, arguments)
                         }
                     }
                     KsenaxModelFunctionResponse(calls, (System.nanoTime() - started) / NANOSECONDS_PER_MILLISECOND)
-                } catch (cancellation: CancellationException) {
+                } catch (error: Throwable) {
                     runCatching { conversation.cancelProcess() }
-                    throw cancellation
+                    throw error
                 }
             }
         }
@@ -366,25 +406,32 @@ internal class LiteRtModelSessionEngine(
         require(normalizedText.isNotEmpty()) {
             "Ephemeral user text must not be blank."
         }
+        requireInputMemoryBudget(normalizedText)
         inferenceMutex.withLock {
+            requireInputMemoryBudget(normalizedText)
             initEngineIfNeeded()
+            currentCoroutineContext().ensureActive()
             val conversation = NativeConversationFactory.create(requireNotNullEngine(),
                 ConversationConfig(),
             )
             val responseText = StringBuilder()
+            val responseGuard = ResponseSizeGuard(contextBudget())
             val startedAtNanos = System.nanoTime()
 
             try {
+                currentCoroutineContext().ensureActive()
                 conversation.sendMessageAsync(normalizedText).collect { message ->
                     val textDelta = message.toString()
+                    message.channels.values.forEach(responseGuard::checkUnbuffered)
                     if (textDelta.isNotEmpty()) {
+                        responseGuard.add(textDelta)
                         responseText.append(textDelta)
                         emit(KsenaxModelStreamEvent.TextDelta(textDelta))
                     }
                 }
-            } catch (cancellation: CancellationException) {
+            } catch (error: Throwable) {
                 runCatching { conversation.cancelProcess() }
-                throw cancellation
+                throw error
             } finally {
                 runCatching { conversation.close() }
             }
@@ -451,6 +498,13 @@ internal class LiteRtModelSessionEngine(
         "LiteRT-LM Engine is not initialized"
     }
 
+    private fun contextBudget(): KsenaxModelContextBudget =
+        KsenaxModelContextBudget.fromRuntime(configuredRuntime)
+
+    private fun requireInputMemoryBudget(vararg parts: String) {
+        contextBudget().requireInputPayload(parts.sumOf { it.toByteArray(Charsets.UTF_8).size.toLong() })
+    }
+
     /**
      * Проверяет пути перед созданием LiteRT-LM engine.
      *
@@ -507,23 +561,24 @@ internal class LiteRtModelSessionEngine(
      * сохраняет её историю. Если instruction поменялась, метод создаёт новую
      * conversation, потому что старая история собрана под другой системный
      * контракт.
+     * Полный снимок request.replacePersistentContext всегда заменяет старый KV.
      *
      * @since 0.2
      */
-    private fun getOrCreateActiveConversation(systemInstruction: String): Conversation {
+    private fun getOrCreateActiveConversation(request: KsenaxModelRequest): Conversation {
         val existingConversation = activeConversation
         if (
-            existingConversation != null &&
-            activeConversationSystemInstruction == systemInstruction
+            PersistentConversationReusePolicy.canReuse(existingConversation != null,
+                activeConversationSystemInstruction, request)
         ) {
-            return existingConversation
+            return requireNotNull(existingConversation)
         }
 
         clearActiveConversation()
 
-        return createConversation(systemInstruction).also { conversation ->
+        return createConversation(request.systemInstruction).also { conversation ->
             activeConversation                  = conversation
-            activeConversationSystemInstruction = systemInstruction
+            activeConversationSystemInstruction = request.systemInstruction
         }
     }
 
@@ -552,6 +607,7 @@ internal class LiteRtModelSessionEngine(
      * @author Stephan Kolesnikov
      */
     private fun validateStateless(request: KsenaxModelRequest) {
+        require(!request.replacePersistentContext) { "replacePersistentContext is only valid for CHAT requests." }
         requireSystemInstruction(request)
 
         when (request.profile) {

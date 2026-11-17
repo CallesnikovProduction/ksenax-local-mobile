@@ -1,6 +1,6 @@
 package com.kolesnikovprod.ksetaorch.communication.work.planning
 
-import kotlinx.serialization.json.Json
+import com.kolesnikovprod.ksetaorch.communication.work.serialization.BoundedJsonObjectReader
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -14,21 +14,16 @@ import kotlinx.serialization.json.jsonPrimitive
  */
 internal object G4PlanningResponseParser {
 
-    private val json = Json {
-        ignoreUnknownKeys = true
-        isLenient = false
-    }
-
     fun parse(
         rawText: String,
         allowedActionNames: Set<String>,
     ): PlanningParseResult {
         if (rawText.isBlank()) return failure(rawText, "Planner response is blank.")
         if (allowedActionNames.isEmpty()) return failure(rawText, "Planner has no allowed actions.")
+        if (rawText.length > MAX_RESPONSE_CHARACTERS) return failure(rawText, "Planner response exceeds the format budget.")
 
         val root = try {
-            json.parseToJsonElement(rawText.extractJsonObject()) as? JsonObject
-                ?: return failure(rawText, "Planner response root must be a JSON object.")
+            BoundedJsonObjectReader.read(rawText.extractJsonObject(), MAX_RESPONSE_CHARACTERS)
         } catch (error: IllegalArgumentException) {
             return failure(rawText, error.message ?: "Planner response is not valid JSON.")
         }
@@ -52,6 +47,7 @@ internal object G4PlanningResponseParser {
         root: JsonObject,
         allowedActionNames: Set<String>,
     ): PlanningParseResult {
+        root.requireFields(setOf("type", "steps", "comment"))
         val stepsJson = root["steps"] as? JsonArray
             ?: throw IllegalArgumentException("Plan response must contain `steps` array.")
         require(stepsJson.isNotEmpty()) {
@@ -64,6 +60,9 @@ internal object G4PlanningResponseParser {
         val steps = stepsJson.mapIndexed { index, element ->
             val step = element as? JsonObject
                 ?: throw IllegalArgumentException("Plan step must be a JSON object.")
+            step.requireFields(setOf("id", "action", "action_name", "instruction", "command", "input", "comment"))
+            require(!("action" in step && "action_name" in step)) { "Plan step must use only one action field." }
+            require(!("instruction" in step && "command" in step)) { "Plan step must use only one instruction field." }
             val actionName = step.nonBlankString("action")
                 ?: step.nonBlankString("action_name")
                 ?: throw IllegalArgumentException("Plan step action must not be blank.")
@@ -97,17 +96,20 @@ internal object G4PlanningResponseParser {
         )
     }
 
-    private fun parseClarification(root: JsonObject): PlanningParseResult =
-        success(
+    private fun parseClarification(root: JsonObject): PlanningParseResult {
+        root.requireFields(setOf("type", "question", "comment"))
+        return success(
             KsenaxWorkPlan.Clarification(
                 question = root.nonBlankString("question")
                     ?: throw IllegalArgumentException("Clarification must contain question."),
                 plannerComment = root.nonBlankString("comment"),
             )
         )
+    }
 
-    private fun parseRefusal(root: JsonObject): PlanningParseResult =
-        success(
+    private fun parseRefusal(root: JsonObject): PlanningParseResult {
+        root.requireFields(setOf("type", "reason", "code", "comment"))
+        return success(
             KsenaxWorkPlan.Refusal(
                 reason = root.nonBlankString("reason")
                     ?: throw IllegalArgumentException("Refusal must contain reason."),
@@ -115,6 +117,7 @@ internal object G4PlanningResponseParser {
                 plannerComment = root.nonBlankString("comment"),
             )
         )
+    }
 
     private fun success(plan: KsenaxWorkPlan): PlanningParseResult =
         PlanningParseResult.Success(plan)
@@ -126,6 +129,11 @@ internal object G4PlanningResponseParser {
         )
 
     private const val MAX_PLAN_STEPS = 32
+    private const val MAX_RESPONSE_CHARACTERS = 65_536
+}
+
+private fun JsonObject.requireFields(allowed: Set<String>) {
+    require(keys.all { it in allowed }) { "Planner object contains unsupported fields." }
 }
 
 private fun JsonObject.nonBlankString(name: String): String? =

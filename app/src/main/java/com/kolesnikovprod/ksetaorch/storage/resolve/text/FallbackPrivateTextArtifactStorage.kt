@@ -6,10 +6,16 @@ import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileFormat.Companion.readB
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileFormat.FileNameFormatResolution
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileResolver
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileResolver.Companion.ensureWorkspaceZoneMarkerFile
+import com.kolesnikovprod.ksetaorch.storage.TextFileTransactions
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileLocation
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileReadResult
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileStorageKind
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileWriteResult
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
@@ -38,20 +44,90 @@ class FallbackPrivateTextArtifactStorage(
     private val directoryName: String = DEFAULT_PRIVATE_TEXT_ARTIFACT_DIRECTORY,
 ) : KsenaxTextFileResolver {
 
+    init {
+        TextStoragePaths.requireSingleName(directoryName)
+    }
+
     private val appContext = context.applicationContext
 
     override val destinationDescription: String = "app-private filesDir/$directoryName"
 
-    override suspend fun readText(
+    override suspend fun readText(fileName: String): KsenaxTextFileReadResult =
+        withContext(Dispatchers.IO) {
+            try {
+                TextFileTransactions.run { readTextUnlocked(fileName) }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (exception: Exception) {
+                KsenaxTextFileReadResult.Failure(
+                    exception.message ?: "Не удалось прочитать app-private файл.",
+                )
+            }
+        }
+
+    override suspend fun writeText(
+        fileName: String,
+        text: String,
+        format: KsenaxTextFileFormat,
+    ): KsenaxTextFileWriteResult = withContext(Dispatchers.IO) {
+        try {
+            TextFileTransactions.run { writeTextUnlocked(fileName, text, format) }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (exception: Exception) {
+            KsenaxTextFileWriteResult.Failure(
+                exception.message ?: "Не удалось записать app-private файл.",
+            )
+        }
+    }
+
+    /**
+     * Обновляет текст под общей блокировкой канонической private-директории.
+     *
+     * @since 0.4
+     */
+    override suspend fun updateText(
+        fileName: String,
+        format: KsenaxTextFileFormat,
+        transform: (String?) -> String,
+    ): KsenaxTextFileWriteResult = withContext(Dispatchers.IO) {
+        try {
+            val targetFileName = normalizeTargetFileName(fileName, format)
+                ?: return@withContext KsenaxTextFileWriteResult.Failure(
+                    "Неподдерживаемое или небезопасное имя текстового файла: $fileName",
+                )
+            TextFileTransactions.run {
+                currentCoroutineContext().ensureActive()
+                TextFileTransactions.update(
+                    read = { readTextUnlocked(targetFileName) },
+                    write = { writeTextUnlocked(targetFileName, it, format) },
+                    transform = transform,
+                )
+            }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (exception: Exception) {
+            KsenaxTextFileWriteResult.Failure(
+                exception.message ?: "Не удалось обновить app-private файл.",
+            )
+        }
+    }
+
+    /**
+     * Читает файл внутри уже захваченной транзакции директории без повторного lock.
+     *
+     * @since 0.4
+     */
+    private suspend fun readTextUnlocked(
         fileName:   String
     ): KsenaxTextFileReadResult {
         val targetFileName = normalizeExistingFileName(fileName)
             ?: return KsenaxTextFileReadResult.Failure(
                 message = "Неподдерживаемое или небезопасное имя текстового файла: $fileName"
             )
-        val targetFile = File(resolveDirectory(appContext), targetFileName)
-
         return try {
+            currentCoroutineContext().ensureActive()
+            val targetFile = resolveTargetFile(targetFileName)
             if (targetFile.isFile) {
                 KsenaxTextFileReadResult.Success(
                     text     = targetFile.readBufferedUtf8Text(),
@@ -62,6 +138,8 @@ class FallbackPrivateTextArtifactStorage(
                     fileName = targetFileName
                 )
             }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (exception: Exception) {
             KsenaxTextFileReadResult.Failure(
                 message = exception.message ?: "Не удалось прочитать app-private файл.",
@@ -69,7 +147,12 @@ class FallbackPrivateTextArtifactStorage(
         }
     }
 
-    override suspend fun writeText(
+    /**
+     * Записывает файл внутри уже захваченной транзакции с проверками пути и отмены.
+     *
+     * @since 0.4
+     */
+    private suspend fun writeTextUnlocked(
         fileName:   String,
         text:       String,
         format:     KsenaxTextFileFormat,
@@ -80,10 +163,11 @@ class FallbackPrivateTextArtifactStorage(
         ) ?: return KsenaxTextFileWriteResult.Failure(
             message = "Неподдерживаемое или небезопасное имя текстового файла: $fileName",
         )
-        val directory = resolveDirectory(appContext)
-        val targetFile = File(directory, targetFileName)
-
         return try {
+            currentCoroutineContext().ensureActive()
+            val directory = resolveDirectory(appContext)
+            TextStoragePaths.resolveChild(directory, targetFileName)
+            currentCoroutineContext().ensureActive()
             directory.mkdirs()
 
             if (!directory.isDirectory) {
@@ -92,7 +176,10 @@ class FallbackPrivateTextArtifactStorage(
                 )
             }
 
-            directory.ensureWorkspaceZoneMarkerFile()
+            val targetFile = resolveTargetFile(targetFileName)
+            val markerFile = resolveTargetFile(KsenaxTextFileResolver.WORKSPACE_ZONE_FILE_NAME)
+            currentCoroutineContext().ensureActive()
+            markerFile.parentFile!!.ensureWorkspaceZoneMarkerFile()
 
             writeTextToTemporaryFileAndReplace(
                 targetFile = targetFile,
@@ -102,6 +189,8 @@ class FallbackPrivateTextArtifactStorage(
             KsenaxTextFileWriteResult.Success(
                 location = targetFile.toTextFileLocation()
             )
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (exception: Exception) {
             KsenaxTextFileWriteResult.Failure(
                 message = exception.message ?: "Не удалось записать app-private файл.",
@@ -119,16 +208,17 @@ class FallbackPrivateTextArtifactStorage(
      *
      * @since 0.2
      */
-    private fun writeTextToTemporaryFileAndReplace(
+    private suspend fun writeTextToTemporaryFileAndReplace(
         targetFile: File,
         text:       String,
     ) {
-        val temporaryFile = File(
-            targetFile.parentFile,
+        val temporaryFile = TextStoragePaths.resolveChild(
+            resolveDirectory(appContext),
             targetFile.name.toTemporarySiblingFileName(),
         )
 
         try {
+            currentCoroutineContext().ensureActive()
             temporaryFile.writeText(
                 text = text,
                 charset = Charsets.UTF_8,
@@ -138,8 +228,16 @@ class FallbackPrivateTextArtifactStorage(
                 targetFile    = targetFile,
             )
         } finally {
-            if (temporaryFile.isFile) {
-                temporaryFile.delete()
+            // Cleanup не должен маскировать отмену или исходную ошибку записи.
+            try {
+                val safeTemporaryFile = resolveTargetFile(temporaryFile.name)
+                if (safeTemporaryFile.isFile) {
+                    safeTemporaryFile.delete()
+                }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                // При изменившемся пути безопаснее оставить temp, чем следовать ссылке.
             }
         }
     }
@@ -154,10 +252,13 @@ class FallbackPrivateTextArtifactStorage(
      *
      * @since 0.2
      */
-    private fun moveTemporaryFileToTarget(
+    private suspend fun moveTemporaryFileToTarget(
         temporaryFile: File,
         targetFile:    File,
     ) {
+        resolveTargetFile(targetFile.name)
+        resolveTargetFile(temporaryFile.name)
+        currentCoroutineContext().ensureActive()
         try {
             Files.move(
                 temporaryFile.toPath(),
@@ -166,6 +267,9 @@ class FallbackPrivateTextArtifactStorage(
                 StandardCopyOption.REPLACE_EXISTING,
             )
         } catch (exception: AtomicMoveNotSupportedException) {
+            resolveTargetFile(targetFile.name)
+            resolveTargetFile(temporaryFile.name)
+            currentCoroutineContext().ensureActive()
             Files.move(
                 temporaryFile.toPath(),
                 targetFile.toPath(),
@@ -196,8 +300,16 @@ class FallbackPrivateTextArtifactStorage(
      * @since 0.2
      */
     private fun resolveDirectory(appContext: Context): File {
-        return File(appContext.filesDir, directoryName)
+        return TextStoragePaths.resolveChild(appContext.filesDir, directoryName)
     }
+
+    /**
+     * Повторно проверяет директорию от доверенного filesDir, затем её прямого потомка.
+     *
+     * @since 0.4
+     */
+    private fun resolveTargetFile(fileName: String): File =
+        TextStoragePaths.resolveChild(resolveDirectory(appContext), fileName)
 
     /**
      * Нормализует имя файла для чтения уже существующего артефакта.

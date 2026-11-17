@@ -4,6 +4,10 @@ import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileReadResult
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileWriteResult
 import java.io.File
 import java.io.InputStream
+import com.kolesnikovprod.ksetaorch.storage.resolve.text.TextStoragePaths
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 
 /**
  * Контракт границы ответственности за работу с текстовыми артефактами,
@@ -162,6 +166,10 @@ interface KsenaxTextFileResolver {
             return workspaceZoneDisplayNamePattern.matches(displayName)
         }
 
+        /** Удалять можно лишь marker-дубликат с тем же полным текстом. @since 0.4 */
+        fun isRedundantWorkspaceZoneMarker(existingText: String, candidateText: String): Boolean =
+            existingText == candidateText
+
         private fun workspaceDirectoryEntry(destinationDescription: String): String {
             val normalizedDestination = destinationDescription.trim()
             require(normalizedDestination.isNotBlank()) {
@@ -180,21 +188,21 @@ interface KsenaxTextFileResolver {
          * @since 0.2
          */
         fun File.ensureWorkspaceZoneMarkerFile() {
-            val markerFile = File(this, WORKSPACE_ZONE_FILE_NAME)
-            val markerText = if (markerFile.isFile) {
-                ensureWorkspaceDirectoryEntry(
-                    existingText = markerFile.readText(Charsets.UTF_8),
-                    destinationDescription = absolutePath,
-                )
-            } else {
-                workspaceZoneDocumentText(absolutePath)
-            }
+            synchronized(workspaceZoneInitializationLock) {
+                val markerFile = TextStoragePaths.resolveChild(this, WORKSPACE_ZONE_FILE_NAME)
+                val existingText = if (markerFile.isFile) markerFile.readText(Charsets.UTF_8) else null
+                val markerText = existingText?.let {
+                    ensureWorkspaceDirectoryEntry(it, absolutePath)
+                } ?: workspaceZoneDocumentText(absolutePath)
+                if (existingText == markerText) return
 
-            if (!markerFile.isFile || markerFile.readText(Charsets.UTF_8) != markerText) {
-                markerFile.writeText(
-                    text = markerText,
-                    charset = Charsets.UTF_8,
-                )
+                val temporary = File.createTempFile(".ksenax-zone-", ".tmp", this)
+                try {
+                    temporary.writeText(markerText, Charsets.UTF_8)
+                    Files.move(temporary.toPath(), markerFile.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+                } finally {
+                    temporary.delete()
+                }
             }
         }
     }
@@ -241,6 +249,21 @@ interface KsenaxTextFileResolver {
     ): KsenaxTextFileWriteResult
 
     /**
+     * Читает и заменяет текст в одной process-local транзакции директории.
+     * Transform получает null для отсутствующего файла. Ошибка чтения запрещает
+     * запись. Callback не должен выполнять IO или повторно вызывать resolver.
+     * Реализация без поддержки транзакции обязана отказать, а не имитировать её.
+     * @since 0.4
+     */
+    suspend fun updateText(
+        fileName: String,
+        format: KsenaxTextFileFormat,
+        transform: (String?) -> String,
+    ): KsenaxTextFileWriteResult = KsenaxTextFileWriteResult.Failure(
+        "Этот resolver не поддерживает транзакционное обновление текста."
+    )
+
+    /**
      * Проверяет, что входная строка является только именем файла, а не путём.
      *
      * Это общая safety-проверка для всех backend-ов: app-private, MediaStore и
@@ -264,6 +287,7 @@ interface KsenaxTextFileResolver {
      * - `note.`
      * - `folder/note.md`
      * - `folder\note.md`
+     * - имя с NUL или зарезервированное имя marker-а (`there.ksenaxzone.txt`)
      *
      * Имена вроде `note.pdf` проходят эту safety-проверку как одиночное имя
      * файла, но затем должны быть отклонены на уровне
@@ -277,7 +301,9 @@ interface KsenaxTextFileResolver {
                 this != ".." &&
                 !this.endsWith('.') &&
                 !this.contains('/') &&
-                !this.contains('\\')
+                !this.contains('\\') &&
+                !this.contains('\u0000') &&
+                !isWorkspaceZoneMarkerDisplayName(this)
     }
 }
 

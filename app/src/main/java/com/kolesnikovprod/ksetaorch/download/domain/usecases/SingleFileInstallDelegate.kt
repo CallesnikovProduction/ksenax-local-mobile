@@ -161,12 +161,13 @@ internal class SingleFileInstallDelegate(
         }
     }
 
-    override fun deleteLocalArtifacts(): Boolean {
-        val isModelDeleted = downloadGateway.deleteModelFile()
-        val isRuntimeCacheDeleted = downloadGateway.deleteRuntimeCacheDirectory()
-
-        return isModelDeleted && isRuntimeCacheDeleted
-    }
+    /**
+     * Отказывает в удалении: composition root ещё не доказывает отсутствие
+     * обращений runtime и активных transfer/install-операций.
+     * Модель, runtime-cache и сохранённый download id остаются без изменений.
+     * @since 0.4
+     */
+    override fun deleteLocalArtifacts(): Boolean = false
 
     override suspend fun hasInstallCandidate(): Boolean {
         return withContext(Dispatchers.IO) {

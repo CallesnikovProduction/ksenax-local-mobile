@@ -1,21 +1,21 @@
 package com.kolesnikovprod.ksetaorch.ui.main.model
 
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxMessageRole
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredChat
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredChatMode
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxMessageRole
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredChat
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredChatMode
 
-internal fun KsenaxStoredChat.toPresentationChat(): KsenaxChat {
+internal fun OKxStoredChat.toPresentationChat(): KsenaxChat {
     return KsenaxChat(
         id       = id,
         mode     = when (mode) {
-            KsenaxStoredChatMode.Basic   -> ChatMode.Basic
-            KsenaxStoredChatMode.Agentic -> ChatMode.Agentic
+            OKxStoredChatMode.Basic   -> ChatMode.Basic
+            OKxStoredChatMode.Agentic -> ChatMode.Agentic
         },
         title    = title,
         messages = messages.map { message ->
             KsenaxMessage(
                 text                     = message.text,
-                isUser                   = message.role == KsenaxMessageRole.User,
+                isUser                   = message.role == OKxMessageRole.User,
                 generationDurationMillis = message.generationDurationMillis,
                 isFinalAgenticStep       = message.isFinalAgenticStep,
             )

@@ -5,7 +5,12 @@ import com.kolesnikovprod.ksetaorch.communication.tools.contracts.KsenaxRawToolA
 import com.kolesnikovprod.ksetaorch.communication.tools.contracts.KsenaxToolCall
 import com.kolesnikovprod.ksetaorch.communication.tools.contracts.KsenaxToolExecutor
 import com.kolesnikovprod.ksetaorch.communication.tools.contracts.KsenaxToolResult
-import org.json.JSONObject
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 
 /**
  * Исполнитель коротких FunctionGemma-вызовов `torch_on{}`, `torch_off{}` и
@@ -19,16 +24,21 @@ import org.json.JSONObject
  * @since 0.2
  * @author Stephan Kolesnikov
  */
-class TorchExecutor(context: Context) : KsenaxToolExecutor {
+class TorchExecutor internal constructor(
+    private val flashlightToolExecutor: KsenaxToolExecutor,
+    private val readTorchState: suspend () -> Boolean?,
+) : KsenaxToolExecutor {
 
-    private val flashlightToolExecutor = FlashlightToolExecutor(context)
+    constructor(context: Context) : this(FlashlightToolExecutor(context))
 
-    override suspend fun execute(call: KsenaxToolCall): KsenaxToolResult {
+    private constructor(executor: FlashlightToolExecutor) : this(executor, executor::currentTorchEnabled)
+
+    override suspend fun execute(call: KsenaxToolCall): KsenaxToolResult = hardwareMutex.withLock {
         val hasNoArguments = runCatching {
-            JSONObject(call.arguments.JSONtoString()).length() == 0
+            (Json.parseToJsonElement(call.arguments.JSONtoString()) as? JsonObject)?.isEmpty() == true
         }.getOrDefault(false)
         if (!hasNoArguments) {
-            return KsenaxToolResult.Failure(
+            return@withLock KsenaxToolResult.Failure(
                 callId    = call.id,
                 toolName  = call.name,
                 reason    = "One-shot torch functions accept only an empty arguments object.",
@@ -39,9 +49,18 @@ class TorchExecutor(context: Context) : KsenaxToolExecutor {
         val enabled = when (call.name) {
             TorchToolOneShot.On.codeName  -> true
             TorchToolOneShot.Off.codeName -> false
-            TorchToolOneShot.Toggle.codeName -> !lastRequestedTorchEnabled
+            TorchToolOneShot.Toggle.codeName -> {
+                val currentState = readTorchState()
+                    ?: return@withLock KsenaxToolResult.Failure(
+                        callId = call.id,
+                        toolName = call.name,
+                        reason = "Не удалось определить текущее состояние фонарика. Укажи включение или выключение явно.",
+                        errorCode = "TORCH_STATE_UNAVAILABLE",
+                    )
+                !currentState
+            }
             else                         -> {
-                return KsenaxToolResult.Failure(
+                return@withLock KsenaxToolResult.Failure(
                     callId    = call.id,
                     toolName  = call.name,
                     reason    = "TorchExecutor cannot execute tool: ${call.name}.",
@@ -57,13 +76,8 @@ class TorchExecutor(context: Context) : KsenaxToolExecutor {
             ),
         )
 
-        return flashlightToolExecutor.execute(legacyCall)
-            .also { result ->
-                if (result is KsenaxToolResult.Success) {
-                    lastRequestedTorchEnabled = enabled
-                }
-            }
-            .withToolName(call.name)
+        currentCoroutineContext().ensureActive()
+        flashlightToolExecutor.execute(legacyCall).withToolName(call.name)
     }
 
     /**
@@ -80,7 +94,7 @@ class TorchExecutor(context: Context) : KsenaxToolExecutor {
         }
 
     private companion object {
-        @Volatile
-        private var lastRequestedTorchEnabled: Boolean = false
+        // Несколько workspace-runtime используют один физический фонарик.
+        private val hardwareMutex = Mutex()
     }
 }

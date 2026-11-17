@@ -18,9 +18,9 @@ import com.kolesnikovprod.ksetaorch.communication.orchestration.basechat.KsenaxB
 import com.kolesnikovprod.ksetaorch.communication.orchestration.basechat.KsenaxTemporaricChatCoordinator
 import com.kolesnikovprod.ksetaorch.download.domain.usecases.KsenaxGemma4E2BInstallUseCase
 import com.kolesnikovprod.ksetaorch.download.domain.usecases.KsenaxFunctionGemmaInstallUseCase
-import com.kolesnikovprod.ksetaorch.storage.chat.data.RoomKsenaxChatRepository
-import com.kolesnikovprod.ksetaorch.storage.chat.data.local.KsenaxChatDatabase
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.KsenaxChatRepository
+import com.kolesnikovprod.ksetaorch.storage.chat.data.RoomOKxChatRepository
+import com.kolesnikovprod.ksetaorch.storage.chat.data.local.OKxChatDatabase
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.OKxChatRepository
 import com.kolesnikovprod.ksetaorch.ui.controllers.KsenaxAgentRuntimeController
 import com.kolesnikovprod.ksetaorch.ui.controllers.KsenaxAgenticWorkController
 import com.kolesnikovprod.ksetaorch.ui.controllers.modelvalidation.KsenaxCompositeModelIntegrityVerifier
@@ -111,16 +111,16 @@ class KsenaxAndroidApplication : Application(), ModelProviderDependencies {
      *
      * @since 0.2
      */
-    val chatDatabase: KsenaxChatDatabase by lazy {
-        KsenaxChatDatabase.create(this)
+    val chatDatabase: OKxChatDatabase by lazy {
+        OKxChatDatabase.create(this)
     }
 
     /**
      * Репозиторий поверх базы.
      * @since 0.2
      */
-    val chatRepository: KsenaxChatRepository by lazy {
-        RoomKsenaxChatRepository(chatDatabase)
+    val chatRepository: OKxChatRepository by lazy {
+        RoomOKxChatRepository(chatDatabase)
     }
 
     /*

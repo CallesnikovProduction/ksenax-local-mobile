@@ -8,10 +8,16 @@ import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileFormat
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileFormat.Companion.readBufferedUtf8Text
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileFormat.FileNameFormatResolution
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileResolver
+import com.kolesnikovprod.ksetaorch.storage.TextFileTransactions
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileLocation
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileReadResult
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileStorageKind
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileWriteResult
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
 /**
  * SAF *(SAF — Storage Access Framework)* хранилище для директории, которую пользователь выбрал вручную.
@@ -38,7 +44,38 @@ class UserSelectedTextWorkspaceStorage(
     private val appContext = context.applicationContext
     override val destinationDescription: String = workspaceDisplayName
 
-    override suspend fun readText(
+    override suspend fun readText(fileName: String): KsenaxTextFileReadResult =
+        withContext(Dispatchers.IO) {
+            TextFileTransactions.run { readTextUnlocked(fileName) }
+        }
+
+    override suspend fun writeText(
+        fileName: String, text: String, format: KsenaxTextFileFormat,
+    ): KsenaxTextFileWriteResult = withContext(Dispatchers.IO) {
+        TextFileTransactions.run {
+            currentCoroutineContext().ensureActive()
+            writeTextUnlocked(fileName, text, format)
+        }
+    }
+
+    override suspend fun updateText(
+        fileName: String, format: KsenaxTextFileFormat, transform: (String?) -> String,
+    ): KsenaxTextFileWriteResult = withContext(Dispatchers.IO) {
+        val targetName = normalizeTargetFileName(fileName, format)
+            ?: return@withContext KsenaxTextFileWriteResult.Failure("Небезопасное имя текстового файла: $fileName")
+        TextFileTransactions.run {
+            TextFileTransactions.update(
+                read = { readTextUnlocked(targetName) },
+                write = { text ->
+                    currentCoroutineContext().ensureActive()
+                    writeTextUnlocked(targetName, text, format)
+                },
+                transform = transform,
+            )
+        }
+    }
+
+    private suspend fun readTextUnlocked(
         fileName: String
     ): KsenaxTextFileReadResult {
         val targetFileName = normalizeExistingFileName(fileName)
@@ -63,6 +100,7 @@ class UserSelectedTextWorkspaceStorage(
                 )
             )
         } catch (exception: Exception) {
+            if (exception is CancellationException) throw exception
             KsenaxTextFileReadResult.Failure(
                 message = exception.message
                     ?: "Не удалось прочитать файл из выбранной пользователем директории.",
@@ -70,7 +108,7 @@ class UserSelectedTextWorkspaceStorage(
         }
     }
 
-    override suspend fun writeText(
+    private suspend fun writeTextUnlocked(
         fileName: String,
         text:     String,
         format:   KsenaxTextFileFormat,
@@ -89,12 +127,14 @@ class UserSelectedTextWorkspaceStorage(
                 )
 
             val existingUri = findSafDocumentUri(targetFileName)
+            val jobContext = currentCoroutineContext()
             val documentUri = if (existingUri != null) {
                 replaceExistingSafDocumentThroughTemporaryDocument(
                     existingUri = existingUri,
                     fileName    = targetFileName,
                     text        = text,
                     mimeType    = format.mimeType,
+                    checkActive = { jobContext.ensureActive() },
                 ) ?: return KsenaxTextFileWriteResult.Failure(
                     message = "Не удалось безопасно перезаписать SAF-файл: $targetFileName",
                 )
@@ -110,11 +150,13 @@ class UserSelectedTextWorkspaceStorage(
                     )
                 }
 
-                if (!writeTextToSafDocument(createdUri, text)) {
+                try {
+                    check(writeTextToSafDocument(createdUri, text)) { "Не удалось открыть поток записи SAF-файла." }
+                    jobContext.ensureActive()
+                    check(readSafDocumentDisplayName(createdUri) == targetFileName) { "SAF изменил имя файла." }
+                } catch (exception: Exception) {
                     deleteSafDocument(createdUri)
-                    return KsenaxTextFileWriteResult.Failure(
-                        message = "Не удалось открыть поток записи SAF-файла.",
-                    )
+                    throw exception
                 }
 
                 createdUri
@@ -127,6 +169,7 @@ class UserSelectedTextWorkspaceStorage(
                 )
             )
         } catch (exception: Exception) {
+            if (exception is CancellationException) throw exception
             KsenaxTextFileWriteResult.Failure(
                 message = exception.message
                     ?: "Не удалось записать файл в выбранную пользователем директорию.",
@@ -151,46 +194,27 @@ class UserSelectedTextWorkspaceStorage(
         fileName:    String,
         text:        String,
         mimeType:    String,
+        checkActive: () -> Unit = {},
     ): Uri? {
         val temporaryUri = createSafDocument(
             fileName = fileName.toTemporarySiblingFileName(),
             mimeType = mimeType,
         ) ?: return null
-        var backupUri: Uri? = null
-
-        return try {
-            if (!writeTextToSafDocument(temporaryUri, text)) {
-                deleteSafDocument(temporaryUri)
-                return null
-            }
-
-            val backupName = fileName.toBackupSiblingFileName()
-            backupUri = renameSafDocument(existingUri, backupName)
-                ?: run {
-                    deleteSafDocument(temporaryUri)
-                    return null
-                }
-            val backupDocumentUri = backupUri
-                ?: return null
-            val promotedUri = renameSafDocument(temporaryUri, fileName)
-
-            if (promotedUri != null) {
-                deleteSafDocument(backupDocumentUri)
-                promotedUri
-            } else {
-                renameSafDocument(backupDocumentUri, fileName)
-                deleteSafDocument(temporaryUri)
-                null
-            }
-        } catch (exception: Exception) {
-            backupUri?.let { backupDocumentUri ->
-                runCatching {
-                    renameSafDocument(backupDocumentUri, fileName)
-                }
-            }
-            deleteSafDocument(temporaryUri)
-            null
-        }
+        val backupName = fileName.toBackupSiblingFileName()
+        return DocumentReplacement.replace(
+            original = existingUri,
+            temporary = temporaryUri,
+            writeTemporary = { uri ->
+                checkActive()
+                check(writeTextToSafDocument(uri, text)) { "Не удалось записать SAF-документ." }
+                checkActive()
+            },
+            moveToBackup = { uri -> checkActive(); renameSafDocument(uri, backupName) },
+            promote = { uri -> checkActive(); renameSafDocument(uri, fileName) },
+            restore = { uri -> renameSafDocument(uri, fileName) },
+            delete = ::deleteSafDocument,
+            verifyPromotion = { uri -> readSafDocumentDisplayName(uri) == fileName },
+        )
     }
 
     /**
@@ -216,6 +240,7 @@ class UserSelectedTextWorkspaceStorage(
                 )
             )
         } catch (exception: Exception) {
+            if (exception is CancellationException) throw exception
             KsenaxTextFileWriteResult.Failure(
                 message = exception.message
                     ?: "Не удалось инициализировать выбранную пользователем директорию.",
@@ -308,21 +333,27 @@ class UserSelectedTextWorkspaceStorage(
                     existingText = existingText,
                     destinationDescription = destinationDescription,
                 )
-                if (
-                    updatedText != existingText &&
-                    !writeTextToSafDocument(marker.uri, updatedText)
-                ) {
-                    return@synchronized null
-                }
+                val currentMarkerUri = if (updatedText != existingText) {
+                    replaceExistingSafDocumentThroughTemporaryDocument(
+                        marker.uri, KsenaxTextFileResolver.WORKSPACE_ZONE_FILE_NAME,
+                        updatedText, KsenaxTextFileResolver.WORKSPACE_ZONE_MIME_TYPE,
+                    ) ?: return@synchronized null
+                } else marker.uri
 
                 val duplicateDocuments = markerDocuments.filterNot { it.uri == marker.uri }
                 val duplicatesDeleted = duplicateDocuments
-                    .map { deleteSafDocument(it.uri) }
+                    .map { duplicate ->
+                        val candidateText = readTextFromSafDocument(duplicate.uri)
+                        if (candidateText != null && (
+                            KsenaxTextFileResolver.isRedundantWorkspaceZoneMarker(existingText, candidateText) ||
+                            KsenaxTextFileResolver.isRedundantWorkspaceZoneMarker(updatedText, candidateText)
+                        )) deleteSafDocument(duplicate.uri) else true
+                    }
                     .all { it }
                 if (!duplicatesDeleted) {
                     return@synchronized null
                 }
-                return@synchronized marker.uri
+                return@synchronized currentMarkerUri
             }
 
             val legacyText = markerDocuments.firstOrNull()?.let { legacyMarker ->
@@ -356,7 +387,14 @@ class UserSelectedTextWorkspaceStorage(
             }
 
             val legacyDocumentsDeleted = markerDocuments
-                .map { deleteSafDocument(it.uri) }
+                .map { duplicate ->
+                    val candidateText = readTextFromSafDocument(duplicate.uri)
+                    if (candidateText != null && (
+                        KsenaxTextFileResolver.isRedundantWorkspaceZoneMarker(markerText, candidateText) ||
+                        legacyText != null &&
+                            KsenaxTextFileResolver.isRedundantWorkspaceZoneMarker(legacyText, candidateText)
+                    )) deleteSafDocument(duplicate.uri) else true
+                }
                 .all { it }
             if (!legacyDocumentsDeleted) {
                 return@synchronized null

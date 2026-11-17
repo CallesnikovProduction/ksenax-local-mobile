@@ -1,0 +1,5 @@
+# Rebuildable caches and machine-local paths; retain shared graph artifacts.
+cache/
+.graphify_*
+!.graphify_labels.json
+*.stale

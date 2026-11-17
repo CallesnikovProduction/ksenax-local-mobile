@@ -3,6 +3,7 @@ package com.kolesnikovprod.ksetaorch.communication.work.routing
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRequest
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelTaskProfile
 import com.kolesnikovprod.ksetaorch.communication.work.oneshot.KsenaxOneShotDeclaration
+import com.kolesnikovprod.ksetaorch.communication.work.serialization.BoundedJsonObjectReader
 import java.time.ZonedDateTime
 import kotlinx.serialization.json.*
 
@@ -95,38 +96,5 @@ internal class QwenRoutingProtocol(private val actions: List<KsenaxOneShotDeclar
         }
     }
 
-    private fun readObject(text: String): JsonObject {
-        require(text.length <= 16_384) { "Routing response exceeds the format budget." }
-        val source = text.trim()
-        rejectDuplicateKeys(source)
-        return Json.parseToJsonElement(source) as? JsonObject ?: error("Routing response must be one JSON object.")
-    }
-
-    // Ограничиваем глубину до Json-parser-а и запрещаем повторные ключи,
-    // включая эквивалентные Unicode-escape и вложенные arguments.
-    private fun rejectDuplicateKeys(source: String) {
-        val stack = mutableListOf<MutableSet<String>?>()
-        var i = 0
-        while (i < source.length) {
-            when (source[i]) {
-                '{', '[' -> {
-                    require(stack.size < 32) { "Routing JSON is too deeply nested." }
-                    stack.add(if (source[i] == '{') mutableSetOf() else null)
-                }
-                '}', ']' -> { require(stack.isNotEmpty()); stack.removeAt(stack.lastIndex) }
-                '"' -> {
-                    val start = i++
-                    while (i < source.length && source[i] != '"') { if (source[i] == '\\') i++; i++ }
-                    require(i < source.length) { "Unterminated routing JSON string." }
-                    var next = i + 1
-                    while (next < source.length && source[next].isWhitespace()) next++
-                    if (next < source.length && source[next] == ':') {
-                        val key = Json.decodeFromString<String>(source.substring(start, i + 1))
-                        require(requireNotNull(stack.lastOrNull()).add(key)) { "Duplicate routing argument: $key." }
-                    }
-                }
-            }
-            i++
-        }
-    }
+    private fun readObject(text: String): JsonObject = BoundedJsonObjectReader.read(text, maxCharacters = 16_384)
 }

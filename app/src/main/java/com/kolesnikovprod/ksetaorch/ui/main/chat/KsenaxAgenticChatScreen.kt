@@ -111,7 +111,9 @@ fun KsenaxAgenticChatScreen(
     }
 
     BackHandler {
-        if (uiState.isScreenBlocked) {
+        if (sidePanelState.isOpen || sidePanelState.revealProgress > 0f) {
+            sidePanelState.close()
+        } else if (uiState.isScreenBlocked) {
             cancelVerificationAndExit()
         } else {
             viewModel.onNewChatClick()
@@ -214,6 +216,7 @@ fun KsenaxAgenticChatScreen(
                     viewModel.onChatSelected(chat.id)
                     sidePanelState.snapClosed()
                 } else {
+                    viewModel.onLeaveForNavigation()
                     onBasicChatSelected(chat.id)
                 }
             },
@@ -231,6 +234,7 @@ fun KsenaxAgenticChatScreen(
             },
             onSettingsClick = {
                 sidePanelState.snapClosed()
+                viewModel.onLeaveForNavigation()
                 onSettingsRequested(KsenaxSettingsPage.Main)
             },
             modifier = Modifier

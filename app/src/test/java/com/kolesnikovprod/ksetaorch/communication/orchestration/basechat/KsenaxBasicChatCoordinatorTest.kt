@@ -19,7 +19,7 @@ class KsenaxBasicChatCoordinatorTest {
         val flow = KsenaxBasicChatCoordinator(session, "role").streamReply("  input  ")
         assertTrue(session.persistent.isEmpty())
         assertEquals(listOf(KsenaxChatStreamEvent.TextDelta("raw "), KsenaxChatStreamEvent.Completed("raw answer", 42)), flow.toList())
-        assertEquals(KsenaxModelRequest("input", "role", KsenaxModelTaskProfile.CHAT), session.persistent.single())
+        assertEquals(KsenaxModelRequest("input", "role", KsenaxModelTaskProfile.CHAT, replacePersistentContext = true), session.persistent.single())
         assertTrue(session.ephemeral.isEmpty())
     }
 
@@ -59,5 +59,73 @@ ASSISTANT: answer
         session.reply = { flow { throw cancellation } }
         try { KsenaxTemporaricChatCoordinator(session).streamReply("B").toList(); fail("Expected cancellation") }
         catch (caught: CancellationException) { assertSame(cancellation, caught) }
+    }
+
+    @Test fun `model context keeps recent complete turns without trimming stored history`() = runBlocking {
+        val session = ChatTestSession()
+        val oldQuestion = "OLD_QUESTION_" + "x".repeat(2_000)
+        val oldAnswer = "OLD_ANSWER_" + "y".repeat(2_000)
+        val history = listOf(
+            KsenaxBasicChatHistoryMessage(KsenaxBasicChatRole.User, oldQuestion),
+            KsenaxBasicChatHistoryMessage(KsenaxBasicChatRole.Assistant, oldAnswer),
+            KsenaxBasicChatHistoryMessage(KsenaxBasicChatRole.User, "recent question"),
+            KsenaxBasicChatHistoryMessage(KsenaxBasicChatRole.Assistant, "recent answer"),
+        )
+
+        KsenaxBasicChatCoordinator(session, "role").streamReply("current request", history).toList()
+
+        val request = session.persistent.single()
+        assertEquals("current request", request.prompt)
+        assertFalse(request.systemInstruction.contains("OLD_QUESTION_"))
+        assertFalse(request.systemInstruction.contains("OLD_ANSWER_"))
+        assertTrue(request.systemInstruction.contains("USER: recent question"))
+        assertTrue(request.systemInstruction.contains("ASSISTANT: recent answer"))
+        assertEquals(oldQuestion, history.first().text)
+        assertEquals(4, history.size)
+    }
+
+    @Test fun `oversized current request is rejected instead of truncated or sent`() {
+        val session = ChatTestSession()
+        assertThrows(IllegalArgumentException::class.java) {
+            KsenaxBasicChatCoordinator(session, "role").streamReply("я".repeat(100_000))
+        }
+        assertTrue(session.persistent.isEmpty())
+    }
+
+    @Test fun `history never includes an orphaned assistant or incomplete user turn`() = runBlocking {
+        val session = ChatTestSession()
+        val history = listOf(
+            KsenaxBasicChatHistoryMessage(KsenaxBasicChatRole.Assistant, "orphan answer"),
+            KsenaxBasicChatHistoryMessage(KsenaxBasicChatRole.User, "complete question"),
+            KsenaxBasicChatHistoryMessage(KsenaxBasicChatRole.Assistant, "complete answer"),
+            KsenaxBasicChatHistoryMessage(KsenaxBasicChatRole.User, "incomplete question"),
+        )
+        KsenaxBasicChatCoordinator(session, "role").streamReply("next", history).toList()
+        val instruction = session.persistent.single().systemInstruction
+        assertFalse(instruction.contains("orphan answer"))
+        assertFalse(instruction.contains("incomplete question"))
+        assertTrue(instruction.contains("complete question"))
+        assertTrue(instruction.contains("complete answer"))
+    }
+
+    @Test fun `current multibyte request takes priority over history and is preserved completely`() = runBlocking {
+        val session = ChatTestSession()
+        val current = "я".repeat(250)
+        val history = listOf(
+            KsenaxBasicChatHistoryMessage(KsenaxBasicChatRole.User, "previous question"),
+            KsenaxBasicChatHistoryMessage(KsenaxBasicChatRole.Assistant, "previous answer"),
+        )
+        KsenaxBasicChatCoordinator(session, "role").streamReply(current, history).toList()
+        assertEquals(current, session.persistent.single().prompt)
+        assertEquals("role", session.persistent.single().systemInstruction)
+        assertTrue(session.persistent.single().replacePersistentContext)
+    }
+
+    @Test fun `oversized system role is not allowed to consume the current request budget`() {
+        val session = ChatTestSession()
+        assertThrows(IllegalArgumentException::class.java) {
+            KsenaxBasicChatCoordinator(session, "x".repeat(1_000)).streamReply("next")
+        }
+        assertTrue(session.persistent.isEmpty())
     }
 }

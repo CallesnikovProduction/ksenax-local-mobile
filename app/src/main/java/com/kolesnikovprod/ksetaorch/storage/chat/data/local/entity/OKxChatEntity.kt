@@ -3,7 +3,7 @@ package com.kolesnikovprod.ksetaorch.storage.chat.data.local.entity
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredChatMode
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredChatMode
 
 /**
  * Строка таблицы `chats` с метаданными одного сохранённого диалога.
@@ -21,23 +21,34 @@ import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredChatMo
  * @since 0.2
  * @author Stephan Kolesnikov
  */
-@Entity(tableName = "chats")
-data class KsenaxChatEntity(
+@Entity(
+    tableName = "chats"
+)
+data class OKxChatEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0L,
 
-    val mode: KsenaxStoredChatMode,
+    val mode: OKxStoredChatMode,
     val title: String,
 
-    @ColumnInfo(name = "workspace_tree_uri")
+    @ColumnInfo(
+        name = "workspace_tree_uri"
+    )
     val workspaceTreeUri: String? = null,
 
-    @ColumnInfo(name = "workspace_display_path")
+    @ColumnInfo(
+        name = "workspace_display_path"
+    )
     val workspaceDisplayPath: String? = null,
 
-    @ColumnInfo(name = "created_at_epoch_millis")
+    @ColumnInfo(
+        name = "created_at_epoch_millis"
+    )
     val createdAtEpochMillis: Long,
 
-    @ColumnInfo(name = "updated_at_epoch_millis", index = true)
+    @ColumnInfo(
+        name  = "updated_at_epoch_millis",
+        index = true
+    )
     val updatedAtEpochMillis: Long,
 )

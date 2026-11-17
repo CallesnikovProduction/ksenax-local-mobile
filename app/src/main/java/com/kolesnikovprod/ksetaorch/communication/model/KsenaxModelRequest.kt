@@ -18,4 +18,10 @@ data class KsenaxModelRequest(
     val systemInstruction: String,
     val profile:           KsenaxModelTaskProfile,
     val voiceMessage:      KsenaxVoiceMessage? = null,
+    /**
+     * CHAT-контекст является полным снимком: старый KV не должен дополнять его.
+     * Сброс выполняется атомарно внутри model-session до отправки нового turn-а.
+     * @since 0.4
+     */
+    val replacePersistentContext: Boolean = false,
 )

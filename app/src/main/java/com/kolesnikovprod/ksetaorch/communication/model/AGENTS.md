@@ -59,6 +59,7 @@ LiteRT-LM живёт в `internal/litert/LiteRtModelSessionEngine`.
 | `KsenaxModelSession.kt` | Главный runtime-контракт. |
 | `LiteRtKsenaxModelSession.kt` | Публичный фасад LiteRT-LM session. |
 | `KsenaxModelRuntimeConfig.kt` | Изменяемые параметры engine. |
+| `KsenaxModelContextBudget.kt` | Консервативный отбор chat-контекста и отдельные byte ceilings для model IO. |
 | `KsenaxModelSessionCapabilities.kt` | Возможности модели и runtime. |
 | `KsenaxLiteRtAudioBackend.kt` | Выбор LiteRT audio backend. |
 | `KsenaxModelRequest.kt` | Общий DTO модельного запроса. |
@@ -68,6 +69,8 @@ LiteRT-LM живёт в `internal/litert/LiteRtModelSessionEngine`.
 | `KsenaxVoiceMessage.kt` | Ссылка на audio-файл и его metadata. |
 | `transcription/KsenaxVoiceTranscriptionPrompt.kt` | Публичный prompt-контракт транскрибации. |
 | `internal/litert/LiteRtModelSessionEngine.kt` | Engine, conversations, mutex и валидация. |
+| `internal/litert/ResponseSizeGuard.kt` | Суммарный предел накопления ответа и function arguments. |
+| `internal/litert/PersistentConversationReusePolicy.kt` | Запрет reuse KV для полного снимка контекста. |
 | `internal/transcription/RussianVoiceTranscriptionPrompt.kt` | Русский transcription prompt по умолчанию. |
 | `MODEL-SESSION MODULE.md` | Подробная учебная заметка. |
 
@@ -124,6 +127,16 @@ modelSession.streamPersistent(
 Flow холодный. Inference начинается только после `collect`. Caller дописывает
 каждый `TextDelta` и завершает turn по `Completed`.
 
+@since 0.4: `KsenaxModelRequest.replacePersistentContext=true` означает полный
+снимок CHAT-контекста. Session атомарно закрывает старую conversation под
+`convMutex` и создаёт новую, даже если system instruction не изменилась.
+Basic передаёт этот флаг для каждого bounded snapshot истории. Значение
+`false` по умолчанию сохраняет обычный reuse для остальных callers; stateless
+API отклоняет флаг. Отдельный reset-call перед отправкой не нужен.
+Перед native initialization snapshot повторно проверяется по актуальному
+runtime config внутри `inferenceMutex`: созданный до уменьшения окна Flow
+не может использовать старый allowance. UP не обрезается, возвращается ошибка.
+
 ### Temporaric
 
 Используй `streamEphemeral(userText)`.
@@ -177,6 +190,33 @@ LiteRT-LM считает это общим бюджетом `input + output` и 
 
 Core default равен `1024`. Явное значение `null` оставляет размер из metadata
 модели или дефолт runtime. Положительное число задаёт явный бюджет.
+
+### Прикладные пределы контекста и памяти
+
+@since 0.4
+
+SDK 0.13.1 не публикует tokenizer API или отдельный Kotlin decode-token limit.
+`getTokenCount` сообщает уже заполненный KV-cache, не размер будущего запроса.
+`KsenaxModelContextBudget` явно отделяет консервативный byte allowance для
+истории Basic от generous memory ceilings native input/output. Не применять
+правило «один байт = один токен» к полному FG-каталогу.
+
+Basic оставляет только целые последние пары user/assistant, учитывая system,
+текущий UP и reserve для template/generation. История Room не изменяется;
+слишком большой текущий UP отклоняется целиком. Это консервативный fallback,
+не точное измерение токенов. При неизвестном metadata-limit используется 1024.
+
+Runtime до открытия модели ограничивает суммарный payload входа: system, UP
+и объявления функций. Точный размер SDK serialization и токенов не измеряется;
+после ожидания `inferenceMutex` все входы повторно проверяются по текущему config.
+production не вызывает диагностический `renderMessageIntoString` на живой
+conversation. Text streams и native arguments имеют общий конечный response
+ceiling; разорванные surrogate pairs не позволяют его обойти. Небуферизуемые
+channels проверяются по одному snapshot, без повторного суммирования.
+Byte ceilings не заменяют `EngineConfig.maxNumTokens` и не гарантируют decode-limit.
+После блокирующей инициализации проверяется отмена; при любой ошибке сборщика
+вызывается `cancelProcess`, а одноразовая conversation закрывается. Persistent
+conversation при такой ошибке сбрасывается. Voice serialization не изменялась.
 
 LiteRT-LM не меняет `EngineConfig` у работающего engine. Поэтому
 `configureRuntime`:
@@ -336,3 +376,6 @@ runtime и безопасно владеть его ресурсами».
   tool execution в него не входят.
 - Поведение streaming, cancellation и больших KV-cache нужно измерять на
   реальном устройстве, а не только unit-тестами.
+- Точный preflight token count и native max output tokens отсутствуют в Kotlin
+  API 0.13.1; byte-пределы и reserves не объявляются точным подсчётом. Перед
+  изменением tokenizer/runtime нужно повторить serialization/device проверки.

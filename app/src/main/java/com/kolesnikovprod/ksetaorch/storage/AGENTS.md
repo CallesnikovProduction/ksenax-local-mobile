@@ -1,157 +1,73 @@
-# AGENTS.md
+# AGENTS.md — OpenKsenax Storage
 
-## Назначение
+## Scope
 
-`storage` хранит текстовые артефакты Ksenax: заметки, markdown-файлы, plain-text файлы и другие результаты агентных tools.
+This file applies to the `storage` package and its subpackages.
 
-Tool не выбирает папку и не работает с Android API напрямую. Tool вызывает `KsenaxTextFileResolver`, получает DTO и показывает пользователю понятный результат. Storage берёт на себя Android-реализм: `File`, `MediaStore`, SAF, URI, разрешения и ошибки доступа.
+## Working principles
 
-## Пакеты и файлы
+- Treat the current source code as the source of truth for implemented behavior.
+- Do not assume that existing documentation accurately reflects the implementation.
+- Do not introduce architectural changes, refactoring, or new abstractions without a task-specific justification.
+- Inspect relevant callers and dependencies before modifying a public contract.
+- Preserve existing user data and storage compatibility unless explicitly instructed otherwise.
+- Do not claim that functionality is implemented or verified without supporting evidence.
 
-- `KsenaxTextFileResolver.kt` - главный контракт текстового storage, enum форматов и общие helper-ы.
-- `dto/KsenaxTextFileLocation.kt` - место файла плюс `KsenaxTextFileStorageKind`.
-- `dto/KsenaxTextFileReadResult.kt` - результат чтения: `Success`, `NotFound`, `Failure`.
-- `dto/KsenaxTextFileWriteResult.kt` - результат записи: `Success`, `Failure`.
-- `resolve/text/FallbackPrivateTextArtifactStorage.kt` - fallback в `Context.filesDir/<directoryName>`.
-- `resolve/text/DocumentsFolderTextFileManager.kt` - видимая папка `Documents\ksenax-workspace`; временный MVP-backend.
-- `resolve/text/UserSelectedTextWorkspaceStorage.kt` - SAF-backed рабочая папка, выбранная пользователем и сохранённая в Agentic-чате.
+## Architecture
 
-## Контракт Resolver
+Architecture-specific rules will be added incrementally after reviewing the corresponding source code.
 
-`KsenaxTextFileResolver` даёт общий API для всех backend-ов:
+Do not infer implementation details from package names, previous documentation, or planned architecture.
 
-- `val destinationDescription: String` - строка для UI и логов. Не парсить как путь и не использовать как backend-id.
-- `suspend fun readText(fileName: String): KsenaxTextFileReadResult` - читает только одиночное имя файла внутри текущей директории.
-- `suspend fun writeText(fileName: String, text: String, format: KsenaxTextFileFormat): KsenaxTextFileWriteResult` - пишет текст и сверяет имя с форматом.
-- `fun String.isSafeSingleFileName(): Boolean` - safety-check имени файла. Отклоняет пустые строки, `.`, `..`, завершающую точку, `/` и `\`.
+## Chat storage — Room repository
 
-Контракт считает `fileName` именем файла, а не путём. Подпапки пока запрещены. Если понадобится `folder/note.md`, сначала опиши policy: где можно создавать подпапки, как нормализовать имена и как возвращать location.
+- `RoomOKxChatRepository` implements `OKxChatRepository` using `KsenaxChatDatabase` and its DAO.
+- Expose domain models through the repository contract; do not leak Room entities to consumers.
+- Keep multi-step persistence operations inside Room transactions.
+- `saveChat()` currently replaces the entire message history; inspect its callers before changing this behavior.
+- `appendMessage()` calculates the next message position, inserts the message, and updates chat metadata within one transaction.
+- Keep entity/domain mapping separate from UI mapping.
+- Prefer extracting cohesive mapping functions over adding unnecessary mapper interfaces or services.
 
-## Форматы
+## Chat storage — DAO
 
-`KsenaxTextFileFormat` сейчас поддерживает:
+- `OKxChatDao` is the Room DAO for chat and message tables.
+- Keep SQL queries and direct entity operations in the DAO; coordinate multi-step persistence workflows in `RoomOKxChatRepository`.
+- Relation queries use `@Transaction` for consistent chat/message reads.
+- `nextMessagePosition()` returns `COALESCE(MAX(position), -1) + 1` for a given chat.
+- Do not invoke `deleteMessages()` as an independent history-replacement workflow; keep it inside a transaction with the corresponding inserts.
+- Before changing chat ordering, timestamps, or message positions, inspect repository behavior and database constraints.
 
-- `MARKDOWN`: `md`, `markdown`, MIME `text/markdown`.
-- `PLAIN_TEXT`: `txt`, MIME `text/plain`.
+**## Chat repository contract
 
-`KsenaxTextFileFormat.resolveFileName(fileName)` возвращает:
+- `OKxChatRepository` is the storage-facing domain contract for chat persistence.
+- Consumers depend on the repository interface, not on Room DAO, database, or entities.
+- Keep Room-specific mapping and transaction details in `RoomOKxChatRepository`.
+- Preserve the distinction between reactive reads (`Flow`) and suspending write operations.
+- Define missing-record and failure semantics explicitly before changing the public API.**
 
-- `MissingExtension` для `note`.
-- `Supported(format, extension)` для `note.md`, `note.markdown`, `note.txt`.
-- `UnsupportedExtension(extension)` для `note.pdf` и других неподдерживаемых расширений.
+## Chat domain models
 
-При записи backend может добавить расширение из `format`, если расширения нет. Если расширение есть и конфликтует с `format`, backend должен вернуть `Failure`. Не превращать `note.pdf` в `note.pdf.md`.
+- `OKxStoredChat` and `OKxStoredMessage` are persistence-domain models; keep them independent of Room entities and presentation state.
+- `0L` denotes an unsaved chat/message ID.
+- Message order is defined by `OKxStoredChat.messages`; `saveChat()` maps list indices to database positions.
+- `workspaceDisplayPath` is display-only; never use it to access files.
+- Enum names are persisted as SQLite strings. Renaming `OKxStoredChatMode` or `OKxMessageRole` values requires a data migration.
+- Preserve existing serialized values and defaults unless the storage contract is intentionally migrated.
 
-## Marker рабочей области
+## Chat persistence entities
 
-Каждый backend, который пишет в директорию, создаёт `there.ksenaxzone`.
+- `OKxChatEntity` maps to `chats`; `OKxMessageEntity` maps to `chat_messages`.
+- `chat_messages.chat_id` references `chats.id` with `ON DELETE CASCADE`.
+- `(chat_id, position)` is unique; message ordering is maintained by the repository.
+- Keep SQLite table and column names stable during Kotlin class renames.
+- Any entity or index change requires reviewing the Room schema version, migrations, and exported schema files.
+- Do not introduce destructive migrations for persisted chat history without explicit approval.
 
-Имя, MIME и текст marker-файла лежат в `KsenaxTextFileResolver`:
+## Chat relation model
 
-- `WORKSPACE_ZONE_FILE_NAME = "there.ksenaxzone"`.
-- `WORKSPACE_ZONE_MIME_TYPE = "application/octet-stream"`.
-- `WORKSPACE_ZONE_DOCUMENT_TEXT` - короткая памятка для пользователя.
-- `File.ensureWorkspaceZoneMarkerFile()` - helper для обычных `File`-директорий.
-
-Marker нужен, чтобы пользователь и UI видели: папка инициализирована как рабочая область Ksenax. Это не конфиг, не секрет и не база состояния. Новый marker получает текущую директорию в конце текста. Существующему marker-у storage сохраняет содержимое и дописывает отсутствующую строку директории. SAF и MediaStore оставляют один документ с точным именем `there.ksenaxzone`, удаляя только его дубликаты.
-
-Generic MIME выбран намеренно: с `text/plain` Android provider сопоставляет MIME с расширением и превращает нестандартное имя в `there.ksenaxzone.txt`, а при конфликте создаёт `there.ksenaxzone (N).txt`. Текст внутри marker-а по-прежнему записывается как UTF-8.
-
-`KsenaxTextFileResolver.isWorkspaceZoneMarkerDisplayName()` распознаёт точное имя и старые provider-имена с `.txt`. При следующей инициализации MediaStore/SAF backend сохраняет текст первого marker-а, создаёт канонический `there.ksenaxzone` и удаляет legacy-дубликаты. Инициализация защищена общим process-local lock, потому что разные чаты могут одновременно создать resolver для одной директории.
-
-## DTO
-
-`KsenaxTextFileLocation`:
-
-- `displayPath` - человекочитаемое место файла. Не использовать как стабильный machine path.
-- `storageKind` - машинная категория backend-а.
-- `uri` - строковый Android URI, если backend его выдаёт.
-
-`KsenaxTextFileStorageKind`:
-
-- `APP_PRIVATE` - `Context.filesDir`.
-- `MEDIA_STORE` - Android 10+ через MediaStore.
-- `PUBLIC_DOCUMENTS` - legacy File API для публичной Documents-папки.
-- `SAF` - папка, выбранная пользователем через Storage Access Framework.
-- `ANDROID_FOLDER` - reserved signal для policy-слоя, если пользователь выбрал системную Android-папку.
-
-`KsenaxTextFileReadResult`:
-
-- `Success(text, location)` - файл прочитан как UTF-8.
-- `NotFound(fileName)` - файла нет в текущем backend-е.
-- `Failure(message)` - ожидаемая ошибка доступа, формата или storage API.
-
-`KsenaxTextFileWriteResult`:
-
-- `Success(location)` - файл записан.
-- `Failure(message)` - запись не выполнена.
-
-## Backend API
-
-`FallbackPrivateTextArtifactStorage(context, directoryName = "tool-artifacts")`:
-
-- Хранит файлы в `context.applicationContext.filesDir/directoryName`.
-- Возвращает `APP_PRIVATE`.
-- Создаёт `there.ksenaxzone` через `File.ensureWorkspaceZoneMarkerFile()`.
-- Нужен как надёжный fallback, когда пользовательская папка ещё не выбрана или SAF недоступен.
-
-`DocumentsFolderTextFileManager(context)`:
-
-- Пишет в `Documents\ksenax-workspace`.
-- Android 10+ использует `MediaStore.Files` и `RELATIVE_PATH`.
-- Android 9- использует `Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)`.
-- Возвращает `MEDIA_STORE` на Android 10+ и `PUBLIC_DOCUMENTS` на Android 9-.
-- Создаёт `there.ksenaxzone`: через MediaStore на Android 10+, через `File` на Android 9-.
-- Используется Agentic-чатом по умолчанию, если пользователь не выбрал SAF-папку.
-- Это MVP-backend для ручной проверки. Целевая UX-модель идёт через SAF.
-
-`UserSelectedTextWorkspaceStorage(context, workspaceTreeUri, workspaceDisplayName)`:
-
-- Работает с уже выбранным SAF `treeUri`.
-- Не запускает picker внутри `readText()` или `writeText()`.
-- `initializeWorkspaceZone()` создаёт `there.ksenaxzone` и возвращает `KsenaxTextFileWriteResult`.
-- `buildDirectoryPickerIntent()` создаёт `Intent.ACTION_OPEN_DOCUMENT_TREE` с read/write/persistable/prefix flags.
-- `takePersistableReadWritePermission(context, treeUri, resultFlags)` сохраняет долгоживущий доступ к выбранной папке.
-- `writeText()` ищет документ по имени, создаёт его при отсутствии и пишет через `ContentResolver.openOutputStream(uri, "wt")`.
-- `readText()` ищет прямого ребёнка выбранной папки и читает через `ContentResolver.openInputStream(uri)`.
-- Возвращает `SAF`; реальная capability лежит в `KsenaxTextFileLocation.uri`.
-
-## UI Flow Для SAF
-
-1. UI запускает `UserSelectedTextWorkspaceStorage.buildDirectoryPickerIntent()`.
-2. Пользователь выбирает папку.
-3. UI получает `treeUri` и `resultFlags`.
-4. UI вызывает `takePersistableReadWritePermission(context, treeUri, resultFlags)`.
-5. UI сохраняет `treeUri.toString()` в настройках приложения.
-6. UI создаёт `UserSelectedTextWorkspaceStorage(context, treeUri, displayName)`.
-7. UI вызывает `initializeWorkspaceZone()` и показывает результат.
-8. Tools дальше работают только через `KsenaxTextFileResolver`.
-
-## Правила Правок
-
-- Не протаскивать `Context`, `ContentResolver`, `Uri`, `MediaStore`, `DocumentsContract` в tools и orchestration.
-- Не использовать `destinationDescription` как путь или backend-id.
-- Не добавлять поддержку нового расширения без обновления `KsenaxTextFileFormat`.
-- Не затирать пользовательский текст в существующем `there.ksenaxzone`; разрешено идемпотентно дописать строку текущей директории.
-- Не возвращать marker-у MIME `text/plain`: это снова включит автоматическую генерацию `.txt` и числовых дубликатов в Android provider-е.
-- Не усекать существующий пользовательский файл напрямую. При overwrite сначала писать новый текст во временный sibling-файл или temporary-документ, затем заменять исходный файл.
-- Не бросать ожидаемые Android storage errors наружу. Возвращать DTO `Failure`.
-- Не трогать чужие модули в этом чате без явного запроса. Сейчас старые вызовы в `ObsidianNotesTool` и `KsenaxHomeViewModel` могут не совпадать с новым API.
-
-## Долги На 2026-06-19
-
-- Решить, нужен ли отдельный policy-check для выбора опасных папок вроде Android/system roots.
-- Синхронизировать старые consumers (`ObsidianNotesTool`, `KsenaxHomeViewModel`) с новым `KsenaxTextFileResolver`.
-
-## Overwrite Policy
-
-MVP-запись через прямой `writeText()` или `openOutputStream(uri, "wt")` поверх существующего файла опасна: сбой в середине записи может оставить пустой или частично записанный файл.
-
-Текущая политика:
-
-- `FallbackPrivateTextArtifactStorage` пишет sibling temp-файл рядом с target и заменяет target через `Files.move`.
-- `DocumentsFolderTextFileManager` на Android 9- делает такой же temp-file replace через `Files.move`.
-- `DocumentsFolderTextFileManager` на Android 10+ пишет temporary MediaStore-документ, переименовывает старый файл в backup, переименовывает temporary-документ в исходное имя и удаляет backup.
-- `UserSelectedTextWorkspaceStorage` делает ту же схему через `DocumentsContract.renameDocument`.
-
-Для `File` backend-ов сначала пробуй `StandardCopyOption.ATOMIC_MOVE`, затем fallback на `REPLACE_EXISTING`, если filesystem не поддерживает atomic move. Для MediaStore и SAF честной POSIX-атомарности нет, поэтому используй staged replace с backup и cleanup.
+- `OKxChatWithMessages` is a Room read model, not a database entity.
+- `@Embedded` maps chat columns; `@Relation` loads messages using `chats.id = chat_messages.chat_id`.
+- Relation results do not guarantee message ordering; sort by `position` when mapping to domain.
+- Use transactional reads for queries that assemble chat/message relations.
+- Before changing `observeChats()`, check whether consumers need full message histories or only chat metadata.

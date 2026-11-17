@@ -1,0 +1,2918 @@
+{
+  ".claude/settings.json": {
+    "mtime": 1793220834.4424994,
+    "seen": 1794921785.8345125,
+    "ast_hash": "25b5ec4566ea3e44fcf51958f08aae11",
+    "semantic_hash": "25b5ec4566ea3e44fcf51958f08aae11"
+  },
+  ".cursor/hooks.json": {
+    "mtime": 1793220834.465495,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8e7a57d3dae1bd223a41712f8d5977eb",
+    "semantic_hash": "8e7a57d3dae1bd223a41712f8d5977eb"
+  },
+  ".entire/settings.json": {
+    "mtime": 1793220417.3526037,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5d1b8599ac4cf69810968b0aa4296a07",
+    "semantic_hash": "5d1b8599ac4cf69810968b0aa4296a07"
+  },
+  ".factory/settings.json": {
+    "mtime": 1793220834.4665654,
+    "seen": 1794921785.8345125,
+    "ast_hash": "158ae2087b9d357d8a7f5e87ad50975e",
+    "semantic_hash": "158ae2087b9d357d8a7f5e87ad50975e"
+  },
+  ".github/hooks/entire.json": {
+    "mtime": 1793220834.4440424,
+    "seen": 1794921785.8345125,
+    "ast_hash": "9af8a09316000592dc06e8600d797e04",
+    "semantic_hash": "9af8a09316000592dc06e8600d797e04"
+  },
+  ".opencode/plugins/entire.ts": {
+    "mtime": 1793220834.4681113,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8ea5934f1291a0c61b06a74fb73531e8",
+    "semantic_hash": "8ea5934f1291a0c61b06a74fb73531e8"
+  },
+  ".pi/extensions/entire/index.ts": {
+    "mtime": 1793220834.4701605,
+    "seen": 1794921785.8345125,
+    "ast_hash": "636e457ea754d7468a84549fd783126d",
+    "semantic_hash": "636e457ea754d7468a84549fd783126d"
+  },
+  "addon-contract/build.gradle.kts": {
+    "mtime": 1785493519.8154194,
+    "seen": 1794921785.8345125,
+    "ast_hash": "74b6924fb308405eec9356e833058332",
+    "semantic_hash": "74b6924fb308405eec9356e833058332"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/AddonExecutionModel.kt": {
+    "mtime": 1785493519.8380804,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7e0a681a2a98753e9a8a95238eb24b72",
+    "semantic_hash": "7e0a681a2a98753e9a8a95238eb24b72"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/AddonId.kt": {
+    "mtime": 1785493519.8390799,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a11bea04dfd86b8f4be1b2027e5ea03b",
+    "semantic_hash": "a11bea04dfd86b8f4be1b2027e5ea03b"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/AddonManifestContract.kt": {
+    "mtime": 1785493519.8400798,
+    "seen": 1794921785.8345125,
+    "ast_hash": "97adaf79117352d125041a818bfc313d",
+    "semantic_hash": "97adaf79117352d125041a818bfc313d"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/AddonProtocol.kt": {
+    "mtime": 1785493519.8400798,
+    "seen": 1794921785.8345125,
+    "ast_hash": "22128255db0f679129f661090ea33d47",
+    "semantic_hash": "22128255db0f679129f661090ea33d47"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/HostCapabilities.kt": {
+    "mtime": 1785493519.8410726,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f9c6c3d465df0dd8e250db82a97a1cf7",
+    "semantic_hash": "f9c6c3d465df0dd8e250db82a97a1cf7"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/HostCapabilityId.kt": {
+    "mtime": 1785493519.843081,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bbfd10b485fb3eb818a949ddf3b220fb",
+    "semantic_hash": "bbfd10b485fb3eb818a949ddf3b220fb"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/management/AddonCommandResult.kt": {
+    "mtime": 1785493519.8445928,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8cc436e96c32406455f53d007980e6bf",
+    "semantic_hash": "8cc436e96c32406455f53d007980e6bf"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/management/AddonManagementContract.kt": {
+    "mtime": 1785493519.845601,
+    "seen": 1794921785.8345125,
+    "ast_hash": "430b4a3172a6e17d83a911f2f0c104d0",
+    "semantic_hash": "430b4a3172a6e17d83a911f2f0c104d0"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/management/AddonManagementResponse.kt": {
+    "mtime": 1785493519.8466077,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e78837c4f89493a831228e5551488e62",
+    "semantic_hash": "e78837c4f89493a831228e5551488e62"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/management/AddonRuntimeStatus.kt": {
+    "mtime": 1785493519.8466077,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7de9b7cff2cd6e85f6fa8abea4b47ef5",
+    "semantic_hash": "7de9b7cff2cd6e85f6fa8abea4b47ef5"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/model/ModelGenerationRequest.kt": {
+    "mtime": 1785493519.8501232,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7796b6135d48ed9d118a1a25445390a7",
+    "semantic_hash": "7796b6135d48ed9d118a1a25445390a7"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/model/ModelGenerationResult.kt": {
+    "mtime": 1785493520.055472,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6617bd47dcd9569e551f541cdb288fd3",
+    "semantic_hash": "6617bd47dcd9569e551f541cdb288fd3"
+  },
+  "addon-contract/src/main/java/dev/openksenax/addons/contract/model/ModelProviderContract.kt": {
+    "mtime": 1785493520.0564802,
+    "seen": 1794921785.8345125,
+    "ast_hash": "069e7e582dce0b434f55dbb0fa1934a4",
+    "semantic_hash": "069e7e582dce0b434f55dbb0fa1934a4"
+  },
+  "addon-contract/src/test/java/dev/openksenax/addons/contract/AddonIdentifiersTest.kt": {
+    "mtime": 1785493520.0605102,
+    "seen": 1794921785.8345125,
+    "ast_hash": "21dede1140c573b93dd5b4a649602d4b",
+    "semantic_hash": "21dede1140c573b93dd5b4a649602d4b"
+  },
+  "addon-contract/src/test/java/dev/openksenax/addons/contract/management/AddonManagementWireValueTest.kt": {
+    "mtime": 1785493520.0615175,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a4f4cad2eba260bb6b137dd58954043c",
+    "semantic_hash": "a4f4cad2eba260bb6b137dd58954043c"
+  },
+  "app/build.gradle.kts": {
+    "mtime": 1791297372.2951152,
+    "seen": 1794921785.8345125,
+    "ast_hash": "657716934af8f7e233e264aa219e4bb3",
+    "semantic_hash": "657716934af8f7e233e264aa219e4bb3"
+  },
+  "app/schemas/com.kolesnikovprod.ksetaorch.storage.chat.data.local.KsenaxChatDatabase/1.json": {
+    "mtime": 1782743735.553863,
+    "seen": 1794921785.8345125,
+    "ast_hash": "69fb88670272affefccec377bb841b29",
+    "semantic_hash": "69fb88670272affefccec377bb841b29"
+  },
+  "app/schemas/com.kolesnikovprod.ksetaorch.storage.chat.data.local.KsenaxChatDatabase/2.json": {
+    "mtime": 1782772163.6182606,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2a894ab6ce7286fb6f22ea361dcd5487",
+    "semantic_hash": "2a894ab6ce7286fb6f22ea361dcd5487"
+  },
+  "app/schemas/com.kolesnikovprod.ksetaorch.storage.chat.data.local.KsenaxChatDatabase/3.json": {
+    "mtime": 1782834645.9870174,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0d283529644b9757d7e6341f18ffec72",
+    "semantic_hash": "0d283529644b9757d7e6341f18ffec72"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/ExampleInstrumentedTest.kt": {
+    "mtime": 1781430532.2905195,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a7b4bd4740e6fe09edfd389616efc885",
+    "semantic_hash": "a7b4bd4740e6fe09edfd389616efc885"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/download/DownloadManagerDeviceTest.kt": {
+    "mtime": 1792049753.2871616,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b0b564d2578aa1a6dce1334aa03865ff",
+    "semantic_hash": "b0b564d2578aa1a6dce1334aa03865ff"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/live/LiveActionModelDiagnosticsTest.kt": {
+    "mtime": 1791532973.3069093,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7f0f28609856ae51b301a7456728914b",
+    "semantic_hash": "7f0f28609856ae51b301a7456728914b"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/live/LiveCandidateModel.kt": {
+    "mtime": 1791289535.7531168,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2e2fb9187f37259fbe801607652ef1f0",
+    "semantic_hash": "2e2fb9187f37259fbe801607652ef1f0"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/live/LiveGateDiagnosticsTest.kt": {
+    "mtime": 1791533768.8238535,
+    "seen": 1794921785.8345125,
+    "ast_hash": "69e3e83acba7dff3411621bf677f5f5c",
+    "semantic_hash": "69e3e83acba7dff3411621bf677f5f5c"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/live/LivePlannerDiagnosticsTest.kt": {
+    "mtime": 1791215483.3659499,
+    "seen": 1794921785.8345125,
+    "ast_hash": "28d7a9fcb36efa0af1af3a393e5eed50",
+    "semantic_hash": "28d7a9fcb36efa0af1af3a393e5eed50"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/live/LiveQwenBasicDiagnosticsTest.kt": {
+    "mtime": 1791294466.1053908,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0bf2f6df02f34f1766f94851fa2618c3",
+    "semantic_hash": "0bf2f6df02f34f1766f94851fa2618c3"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/live/LiveQwenConversation.kt": {
+    "mtime": 1791294464.6489787,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d54d491d3e1ee108ce88e64465342e00",
+    "semantic_hash": "d54d491d3e1ee108ce88e64465342e00"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/live/LiveRoutingCorpus.kt": {
+    "mtime": 1791270870.3512552,
+    "seen": 1794921785.8345125,
+    "ast_hash": "311cf87558f01b192016d6e2616eb659",
+    "semantic_hash": "311cf87558f01b192016d6e2616eb659"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/live/LiveRoutingInstrumentedTest.kt": {
+    "mtime": 1791214569.1573715,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f0729d502c8c19da8e4df3899e29877d",
+    "semantic_hash": "f0729d502c8c19da8e4df3899e29877d"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/live/LiveRoutingProbe.kt": {
+    "mtime": 1791215389.5751958,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0b655b92bb807609c089097ad99b2e07",
+    "semantic_hash": "0b655b92bb807609c089097ad99b2e07"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/live/QwenDiagnosticPrompts.kt": {
+    "mtime": 1791532973.304907,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0cee13375ba138f8915cf4a932d01ae1",
+    "semantic_hash": "0cee13375ba138f8915cf4a932d01ae1"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/KsenaxAndroidApplication.kt": {
+    "mtime": 1792324505.884,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bef45427c83a89cc3499a825a4d80c74",
+    "semantic_hash": "bef45427c83a89cc3499a825a4d80c74"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/MainActivity.kt": {
+    "mtime": 1788534702.0605614,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f759d42ac5c42495d5a060283a3afa89",
+    "semantic_hash": "f759d42ac5c42495d5a060283a3afa89"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/OpenKsenaxAddonGraph.kt": {
+    "mtime": 1786799969.0284722,
+    "seen": 1794921785.8345125,
+    "ast_hash": "db5d1378c4d28c915b4a1006e80aba2e",
+    "semantic_hash": "db5d1378c4d28c915b4a1006e80aba2e"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/banner/AddonBannerRepository.kt": {
+    "mtime": 1788553187.7485695,
+    "seen": 1794921785.8345125,
+    "ast_hash": "94b773964cad7b1444f4e376f86019c5",
+    "semantic_hash": "94b773964cad7b1444f4e376f86019c5"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/AddonCatalog.kt": {
+    "mtime": 1785493520.0716584,
+    "seen": 1794921785.8345125,
+    "ast_hash": "337bddf103094ee5e5354a991eef9d84",
+    "semantic_hash": "337bddf103094ee5e5354a991eef9d84"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/AddonCatalogConfiguration.kt": {
+    "mtime": 1785493520.0726645,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2247bb0b55bbb941d7d1996e71f76717",
+    "semantic_hash": "2247bb0b55bbb941d7d1996e71f76717"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/AddonCatalogEntry.kt": {
+    "mtime": 1785493520.073658,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8339deaf2ef770ec74edab3987d24f5a",
+    "semantic_hash": "8339deaf2ef770ec74edab3987d24f5a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/AddonCatalogException.kt": {
+    "mtime": 1785493520.073658,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ffc6b63f6967a98092b2e2e68dae80d4",
+    "semantic_hash": "ffc6b63f6967a98092b2e2e68dae80d4"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/AddonCatalogSnapshot.kt": {
+    "mtime": 1785493520.0746658,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ae0ffffcbf5092be04c339a4b77efec9",
+    "semantic_hash": "ae0ffffcbf5092be04c339a4b77efec9"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/CatalogRefreshPolicy.kt": {
+    "mtime": 1785493520.0746658,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ead01d35fa8d16e2c48353db2002928a",
+    "semantic_hash": "ead01d35fa8d16e2c48353db2002928a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/DefaultAddonCatalog.kt": {
+    "mtime": 1785493520.0776916,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d113ad9302aacf00cd36b98378fd25a1",
+    "semantic_hash": "d113ad9302aacf00cd36b98378fd25a1"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/cache/AddonCatalogCache.kt": {
+    "mtime": 1785493520.08069,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4b8f62f132348add04d826a088de47fa",
+    "semantic_hash": "4b8f62f132348add04d826a088de47fa"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/cache/FileAddonCatalogCache.kt": {
+    "mtime": 1785493520.08069,
+    "seen": 1794921785.8345125,
+    "ast_hash": "06de2545e3ad45496b6da384cd6d7bf8",
+    "semantic_hash": "06de2545e3ad45496b6da384cd6d7bf8"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/mapping/AddonCatalogMapper.kt": {
+    "mtime": 1785493520.0816896,
+    "seen": 1794921785.8345125,
+    "ast_hash": "22c8399602dffa2a4094206f42a07a94",
+    "semantic_hash": "22c8399602dffa2a4094206f42a07a94"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/mapping/DefaultAddonCatalogMapper.kt": {
+    "mtime": 1788534937.866179,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a9affc4edfffec74c2881e6d666d2c0f",
+    "semantic_hash": "a9affc4edfffec74c2881e6d666d2c0f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/remote/AddonCatalogRemoteSource.kt": {
+    "mtime": 1785493520.0842202,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5f72834e5e7d590d2f78aaa433b58f2a",
+    "semantic_hash": "5f72834e5e7d590d2f78aaa433b58f2a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/remote/KtorAddonCatalogRemoteSource.kt": {
+    "mtime": 1788531983.9900675,
+    "seen": 1794921785.8345125,
+    "ast_hash": "02a06c4a3dc29286b62d3a6ab9825d51",
+    "semantic_hash": "02a06c4a3dc29286b62d3a6ab9825d51"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/serialization/AddonCatalogDecoder.kt": {
+    "mtime": 1785493520.0862198,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8e28d620dc25e20ca5ecacc9c56aab9f",
+    "semantic_hash": "8e28d620dc25e20ca5ecacc9c56aab9f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/serialization/AddonCatalogDocument.kt": {
+    "mtime": 1788534939.719432,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f4ff1f572988ee55a2b53dfe4f391f79",
+    "semantic_hash": "f4ff1f572988ee55a2b53dfe4f391f79"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/validation/AddonCatalogValidator.kt": {
+    "mtime": 1785493520.0872192,
+    "seen": 1794921785.8345125,
+    "ast_hash": "21fc914b06263e669113da045e19d5fa",
+    "semantic_hash": "21fc914b06263e669113da045e19d5fa"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/validation/DefaultAddonCatalogValidator.kt": {
+    "mtime": 1788553719.876775,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2494e972890a2140a7f7ebb28b0efb47",
+    "semantic_hash": "2494e972890a2140a7f7ebb28b0efb47"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/coordination/AddonCoordinator.kt": {
+    "mtime": 1785493520.0902128,
+    "seen": 1794921785.8345125,
+    "ast_hash": "82fb95549e60c817276fdb04fdcdc44f",
+    "semantic_hash": "82fb95549e60c817276fdb04fdcdc44f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/coordination/AddonInstaller.kt": {
+    "mtime": 1785493520.0912192,
+    "seen": 1794921785.8345125,
+    "ast_hash": "252f18cb739a4dd194ad4f8e2d9375c8",
+    "semantic_hash": "252f18cb739a4dd194ad4f8e2d9375c8"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/coordination/AddonPackageUninstaller.kt": {
+    "mtime": 1785493520.0912192,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0e538c76288adae12f07865af4dbd762",
+    "semantic_hash": "0e538c76288adae12f07865af4dbd762"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/coordination/AddonServiceConnector.kt": {
+    "mtime": 1785493520.092217,
+    "seen": 1794921785.8345125,
+    "ast_hash": "9e97bb15e9759d842d2d99c1f22dc614",
+    "semantic_hash": "9e97bb15e9759d842d2d99c1f22dc614"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/coordination/AddonUiLauncher.kt": {
+    "mtime": 1785493520.0943685,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ac029a3e47443eb6bd9c761583a485d6",
+    "semantic_hash": "ac029a3e47443eb6bd9c761583a485d6"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/coordination/DefaultAddonCoordinator.kt": {
+    "mtime": 1785493520.0953672,
+    "seen": 1794921785.8345125,
+    "ast_hash": "94456d2a80620b01f4b5a3ce794656df",
+    "semantic_hash": "94456d2a80620b01f4b5a3ce794656df"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/discovery/AddonDiscovery.kt": {
+    "mtime": 1785493520.0973675,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a12e60ca507f9c58c0ceac6e5dda766d",
+    "semantic_hash": "a12e60ca507f9c58c0ceac6e5dda766d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/discovery/AddonDiscoveryException.kt": {
+    "mtime": 1785493520.0973675,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b734e5aa2565f8b0889c905d1905e466",
+    "semantic_hash": "b734e5aa2565f8b0889c905d1905e466"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/discovery/AddonDiscoverySnapshot.kt": {
+    "mtime": 1785493520.098367,
+    "seen": 1794921785.8345125,
+    "ast_hash": "00de3ae9a139173bbd90f0ebfde9df43",
+    "semantic_hash": "00de3ae9a139173bbd90f0ebfde9df43"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/discovery/AddonPackageIdentityVerifier.kt": {
+    "mtime": 1785493520.0998855,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8d3a72b882ec5d779aea62c844143518",
+    "semantic_hash": "8d3a72b882ec5d779aea62c844143518"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/discovery/DiscoveredAddon.kt": {
+    "mtime": 1785493520.100891,
+    "seen": 1794921785.8345125,
+    "ast_hash": "44b3e7704b3a2e0b2408e5bbfe693f23",
+    "semantic_hash": "44b3e7704b3a2e0b2408e5bbfe693f23"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/discovery/PackageManagerAddonDiscovery.kt": {
+    "mtime": 1788553749.1035342,
+    "seen": 1794921785.8345125,
+    "ast_hash": "714306799988f2645405a64a6fa4ec98",
+    "semantic_hash": "714306799988f2645405a64a6fa4ec98"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/download/AddonArtifactPreparer.kt": {
+    "mtime": 1785493520.1038918,
+    "seen": 1794921785.8345125,
+    "ast_hash": "9f5e2961e96ef6db519da29b90061083",
+    "semantic_hash": "9f5e2961e96ef6db519da29b90061083"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/download/AddonTransferSpeedEstimator.kt": {
+    "mtime": 1785928837.7083433,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0513d1dd4b308ed953c085a73911238b",
+    "semantic_hash": "0513d1dd4b308ed953c085a73911238b"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/download/AndroidAddonApkVerifier.kt": {
+    "mtime": 1788534801.6770225,
+    "seen": 1794921785.8345125,
+    "ast_hash": "1a344dcd43cd2bf4c08f3a83ea497480",
+    "semantic_hash": "1a344dcd43cd2bf4c08f3a83ea497480"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/download/KtorAddonApkDownloader.kt": {
+    "mtime": 1788534940.6506944,
+    "seen": 1794921785.8345125,
+    "ast_hash": "41ef2243db1bf3646ecf8cfac4706844",
+    "semantic_hash": "41ef2243db1bf3646ecf8cfac4706844"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/identity/AddonIdentityPolicy.kt": {
+    "mtime": 1788553718.86506,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c076c07bb6dacd3293b0f79086475892",
+    "semantic_hash": "c076c07bb6dacd3293b0f79086475892"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/modelprovider/AuthorizedModelGenerationCommand.kt": {
+    "mtime": 1785493520.1084576,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a37c6991f452c3504e953a2c3916f193",
+    "semantic_hash": "a37c6991f452c3504e953a2c3916f193"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/modelprovider/KsenaxModelGenerationEngine.kt": {
+    "mtime": 1785493520.109745,
+    "seen": 1794921785.8345125,
+    "ast_hash": "00022795cd9516bdf614ac2f841b1179",
+    "semantic_hash": "00022795cd9516bdf614ac2f841b1179"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/modelprovider/ModelGenerationEngine.kt": {
+    "mtime": 1785493520.109745,
+    "seen": 1794921785.8345125,
+    "ast_hash": "fae1ef0928f743f705019c1cdc49a567",
+    "semantic_hash": "fae1ef0928f743f705019c1cdc49a567"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/modelprovider/ModelProviderCallerAuthorizer.kt": {
+    "mtime": 1788534941.6041808,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2a1259271dd5463954b5e9fc22278160",
+    "semantic_hash": "2a1259271dd5463954b5e9fc22278160"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/modelprovider/ModelProviderIpcResultNormalizer.kt": {
+    "mtime": 1785493520.1122394,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6995a1526b46ee7e773fcd1ac35d584f",
+    "semantic_hash": "6995a1526b46ee7e773fcd1ac35d584f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/modelprovider/ModelProviderRequestStore.kt": {
+    "mtime": 1788534942.5319896,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e9592cf859e5b4486c1edcaa14924668",
+    "semantic_hash": "e9592cf859e5b4486c1edcaa14924668"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/modelprovider/OpenKsenaxModelProviderService.kt": {
+    "mtime": 1785493520.113752,
+    "seen": 1794921785.8345125,
+    "ast_hash": "900ca4ea2483a44a2ae8c5513897a9c7",
+    "semantic_hash": "900ca4ea2483a44a2ae8c5513897a9c7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/presentation/AddonCardUiModel.kt": {
+    "mtime": 1785493520.1158211,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d092d041306253bc3b8a2cdc1406fd8f",
+    "semantic_hash": "d092d041306253bc3b8a2cdc1406fd8f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/presentation/AddonCatalogScreen.kt": {
+    "mtime": 1785493520.1171937,
+    "seen": 1794921785.8345125,
+    "ast_hash": "00ca8c6cd40788cb2c2c1d007030a958",
+    "semantic_hash": "00ca8c6cd40788cb2c2c1d007030a958"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/presentation/AddonCatalogUiState.kt": {
+    "mtime": 1785493520.1178515,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b02b6316c183b47eab24c33d21010fe3",
+    "semantic_hash": "b02b6316c183b47eab24c33d21010fe3"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/presentation/AddonCatalogViewModel.kt": {
+    "mtime": 1788534912.9608283,
+    "seen": 1794921785.8345125,
+    "ast_hash": "614f453139dec78c963bb65a31ddc74f",
+    "semantic_hash": "614f453139dec78c963bb65a31ddc74f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/presentation/AddonInstallConnectionMonitor.kt": {
+    "mtime": 1785493520.1200151,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f177a95bc2829210319f349e4eb3694f",
+    "semantic_hash": "f177a95bc2829210319f349e4eb3694f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/presentation/AddonUiMapper.kt": {
+    "mtime": 1788534978.5695205,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8bbd3756a9e4fe208d729f1257d07e12",
+    "semantic_hash": "8bbd3756a9e4fe208d729f1257d07e12"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/registry/AddonCompatibility.kt": {
+    "mtime": 1785493520.1218908,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d735087513d0cbbaf266d18f7e5e7d8a",
+    "semantic_hash": "d735087513d0cbbaf266d18f7e5e7d8a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/registry/AddonInstallationState.kt": {
+    "mtime": 1785493520.1228907,
+    "seen": 1794921785.8345125,
+    "ast_hash": "91d90ccf939daf4bf8f5a5a2b0281dee",
+    "semantic_hash": "91d90ccf939daf4bf8f5a5a2b0281dee"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/registry/AddonRegistrationResolver.kt": {
+    "mtime": 1785493520.1228907,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f29179044695cbb948fad30d98329b34",
+    "semantic_hash": "f29179044695cbb948fad30d98329b34"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/registry/AddonRegistry.kt": {
+    "mtime": 1786378806.9923134,
+    "seen": 1794921785.8345125,
+    "ast_hash": "43d195ddf6c58e36b5d7583bbeab2ff6",
+    "semantic_hash": "43d195ddf6c58e36b5d7583bbeab2ff6"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/registry/AddonTrustState.kt": {
+    "mtime": 1785493520.1260056,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b252005d84da318bc455d32a470d86e6",
+    "semantic_hash": "b252005d84da318bc455d32a470d86e6"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/registry/DefaultAddonRegistry.kt": {
+    "mtime": 1785493520.1280036,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4abfb8fbe7af7cd349beb159647716f2",
+    "semantic_hash": "4abfb8fbe7af7cd349beb159647716f2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/registry/RegisteredAddon.kt": {
+    "mtime": 1785493520.1280036,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e4a3796a7703450c9a9e79819e6e46c8",
+    "semantic_hash": "e4a3796a7703450c9a9e79819e6e46c8"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/remote/KtorAddonRemoteFileDownloader.kt": {
+    "mtime": 1788534979.513034,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4228a4dde157b9ce383031c9eb153f66",
+    "semantic_hash": "4228a4dde157b9ce383031c9eb153f66"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/storage/AddonFileLayout.kt": {
+    "mtime": 1788553721.0298913,
+    "seen": 1794921785.8345125,
+    "ast_hash": "64cf5e75507a2ddb6afd83e927cb677e",
+    "semantic_hash": "64cf5e75507a2ddb6afd83e927cb677e"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/storage/FileImplAddonLocalStore.kt": {
+    "mtime": 1788534749.0036442,
+    "seen": 1794921785.8345125,
+    "ast_hash": "093f388c24ea79e28c24dd7f78539a63",
+    "semantic_hash": "093f388c24ea79e28c24dd7f78539a63"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/storage/contract/AddonLocalStore.kt": {
+    "mtime": 1788534750.2557552,
+    "seen": 1794921785.8345125,
+    "ast_hash": "9adb75fdf5c9ed25509cb013a1937844",
+    "semantic_hash": "9adb75fdf5c9ed25509cb013a1937844"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/storage/contract/InstalledAddonRecord.kt": {
+    "mtime": 1788534747.6698809,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d963e67d9e236b61ec98c57098b1a572",
+    "semantic_hash": "d963e67d9e236b61ec98c57098b1a572"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/clean/KsenaxRuntimeCacheCleanupManager.kt": {
+    "mtime": 1792082857.501835,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5c5339bac60f5de1a0b5349a48a359df",
+    "semantic_hash": "5c5339bac60f5de1a0b5349a48a359df"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxLiteRtAudioBackend.kt": {
+    "mtime": 1783159714.439152,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f0a1fbae02e99234c942566d66ce66c3",
+    "semantic_hash": "f0a1fbae02e99234c942566d66ce66c3"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelFunctionRequest.kt": {
+    "mtime": 1791114147.0184016,
+    "seen": 1794921785.8345125,
+    "ast_hash": "89749874567a7988b05d6a780d299a2f",
+    "semantic_hash": "89749874567a7988b05d6a780d299a2f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelRequest.kt": {
+    "mtime": 1794939855.464555,
+    "seen": 1794941721.6416016,
+    "ast_hash": "5f9a09f506beb6760634e5fbbf2f3648",
+    "semantic_hash": "5f9a09f506beb6760634e5fbbf2f3648"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelResponse.kt": {
+    "mtime": 1781989888.3898659,
+    "seen": 1794921785.8345125,
+    "ast_hash": "9046995bfa0b6bdf444af25057822ee1",
+    "semantic_hash": "9046995bfa0b6bdf444af25057822ee1"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelRuntimeConfig.kt": {
+    "mtime": 1783349555.6338806,
+    "seen": 1794921785.8345125,
+    "ast_hash": "35a53ac3aa946cb8c1f981fdbdd6ffbf",
+    "semantic_hash": "35a53ac3aa946cb8c1f981fdbdd6ffbf"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelSession.kt": {
+    "mtime": 1794939996.7919266,
+    "seen": 1794941721.6416016,
+    "ast_hash": "03063422989fdc19a3dd6ebab30d41db",
+    "semantic_hash": "03063422989fdc19a3dd6ebab30d41db"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelSessionCapabilities.kt": {
+    "mtime": 1783159940.216795,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8b932a8e5213e20106d38530a33d4c93",
+    "semantic_hash": "8b932a8e5213e20106d38530a33d4c93"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelStreamEvent.kt": {
+    "mtime": 1782768683.7510076,
+    "seen": 1794921785.8345125,
+    "ast_hash": "96310dc69929a5b52ed4cc6b3784b79f",
+    "semantic_hash": "96310dc69929a5b52ed4cc6b3784b79f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelTaskProfile.kt": {
+    "mtime": 1785493520.1340036,
+    "seen": 1794921785.8345125,
+    "ast_hash": "592cc3892f7c9714bf91e2214bfe75bd",
+    "semantic_hash": "592cc3892f7c9714bf91e2214bfe75bd"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxVoiceMessage.kt": {
+    "mtime": 1781991132.0690665,
+    "seen": 1794921785.8345125,
+    "ast_hash": "1317ca2e7e855d185e3ed724e80357dd",
+    "semantic_hash": "1317ca2e7e855d185e3ed724e80357dd"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/LiteRtKsenaxModelSession.kt": {
+    "mtime": 1783164525.3890612,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e9cecb2e0a5e6e910b4ac486174d44c1",
+    "semantic_hash": "e9cecb2e0a5e6e910b4ac486174d44c1"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/internal/litert/FunctionCallAdapter.kt": {
+    "mtime": 1791114197.6098685,
+    "seen": 1794921785.8345125,
+    "ast_hash": "98154316a74f2e3f56c0515e44bd950b",
+    "semantic_hash": "98154316a74f2e3f56c0515e44bd950b"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/internal/litert/LiteRtModelSessionEngine.kt": {
+    "mtime": 1794940811.4401689,
+    "seen": 1794941721.6416016,
+    "ast_hash": "e9598fd66ea1cec75f50dcbb0f469d0c",
+    "semantic_hash": "e9598fd66ea1cec75f50dcbb0f469d0c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/internal/transcription/RussianVoiceTranscriptionPrompt.kt": {
+    "mtime": 1783159752.6779473,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e5d21f89fef57dcfbafc9cfdcc226ba9",
+    "semantic_hash": "e5d21f89fef57dcfbafc9cfdcc226ba9"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/transcription/KsenaxVoiceTranscriptionPrompt.kt": {
+    "mtime": 1781993393.7435377,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ccf2ce5ae7e373b3d0aa754f6c548d93",
+    "semantic_hash": "ccf2ce5ae7e373b3d0aa754f6c548d93"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/orchestration/basechat/KsenaxBasicChatCoordinator.kt": {
+    "mtime": 1794939964.2809637,
+    "seen": 1794941721.6416016,
+    "ast_hash": "e48d04ac64ed40b48a48a9cdadb3f57e",
+    "semantic_hash": "e48d04ac64ed40b48a48a9cdadb3f57e"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/orchestration/basechat/KsenaxChatStreamEvent.kt": {
+    "mtime": 1791297861.8040936,
+    "seen": 1794921785.8345125,
+    "ast_hash": "26055a21d2a7379b8ebc19641130def4",
+    "semantic_hash": "26055a21d2a7379b8ebc19641130def4"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/orchestration/basechat/KsenaxTemporaricChatCoordinator.kt": {
+    "mtime": 1791297862.8933847,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e8b90cb05aafffa196189b4a7b9baca7",
+    "semantic_hash": "e8b90cb05aafffa196189b4a7b9baca7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/AlarmKeywordText.kt": {
+    "mtime": 1788532186.3802226,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4ede04b9290c5a2d257045e76731da8e",
+    "semantic_hash": "4ede04b9290c5a2d257045e76731da8e"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/AlarmOneShotExecutor.kt": {
+    "mtime": 1783432811.699798,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c796e8db361f86123db8ee184a295fe7",
+    "semantic_hash": "c796e8db361f86123db8ee184a295fe7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/AlarmOneShotKeywords.kt": {
+    "mtime": 1788532185.4861462,
+    "seen": 1794921785.8345125,
+    "ast_hash": "64e864976cb1255f77fa6970bcdc32ff",
+    "semantic_hash": "64e864976cb1255f77fa6970bcdc32ff"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/AlarmOneShotProtocol.kt": {
+    "mtime": 1788531129.8994248,
+    "seen": 1794921785.8345125,
+    "ast_hash": "23a686d725a415bf69c5d49133e06144",
+    "semantic_hash": "23a686d725a415bf69c5d49133e06144"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/AlarmOneShotToolModule.kt": {
+    "mtime": 1791219362.7372496,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c9ef84e8ef2e047d7e8f79d9e99afc7d",
+    "semantic_hash": "c9ef84e8ef2e047d7e8f79d9e99afc7d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/AlarmToolExecutor.kt": {
+    "mtime": 1791115395.21288,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4e0e080548e7ff2b141b163f8f13ba63",
+    "semantic_hash": "4e0e080548e7ff2b141b163f8f13ba63"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/AlarmToolOneShot.kt": {
+    "mtime": 1788532182.759523,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4e37fa8fcb316a93dccae37703ea61d9",
+    "semantic_hash": "4e37fa8fcb316a93dccae37703ea61d9"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/AlarmUserPromptDraft.kt": {
+    "mtime": 1788532184.5688856,
+    "seen": 1794921785.8345125,
+    "ast_hash": "fd42948e2f8f61261e917abb170ef599",
+    "semantic_hash": "fd42948e2f8f61261e917abb170ef599"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/keywords/afterhours/AlarmAfterHoursOneShotKeywords.kt": {
+    "mtime": 1783432590.3580227,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7a494618eb393f8a957ff0a929781ce0",
+    "semantic_hash": "7a494618eb393f8a957ff0a929781ce0"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/keywords/afterminutes/AlarmAfterMinutesOneShotKeywords.kt": {
+    "mtime": 1783432591.4835844,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4e809563a0bd2b5c939ac7da4066e471",
+    "semantic_hash": "4e809563a0bd2b5c939ac7da4066e471"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/keywords/atdatetime/AlarmAtDateTimeOneShotKeywords.kt": {
+    "mtime": 1783432592.5779448,
+    "seen": 1794921785.8345125,
+    "ast_hash": "21c88abf3157141d9d64bc9cf5d87a4f",
+    "semantic_hash": "21c88abf3157141d9d64bc9cf5d87a4f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/keywords/attime/AlarmAtTimeOneShotKeywords.kt": {
+    "mtime": 1783432593.6516454,
+    "seen": 1794921785.8345125,
+    "ast_hash": "65b398e981514a1b1fc52624996b680f",
+    "semantic_hash": "65b398e981514a1b1fc52624996b680f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/calendar/CalendarEventOneShot.kt": {
+    "mtime": 1791115896.203586,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5fde934181c13eab621098687cd14704",
+    "semantic_hash": "5fde934181c13eab621098687cd14704"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/calendar/CalendarEventOneShotExecutor.kt": {
+    "mtime": 1788533054.3548255,
+    "seen": 1794921785.8345125,
+    "ast_hash": "33e1c17a49112366c52639c192b94b6a",
+    "semantic_hash": "33e1c17a49112366c52639c192b94b6a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/calendar/CalendarEventOneShotProtocol.kt": {
+    "mtime": 1788531130.7630904,
+    "seen": 1794921785.8345125,
+    "ast_hash": "3665114f575c93f3bf0538f534d5ecd0",
+    "semantic_hash": "3665114f575c93f3bf0538f534d5ecd0"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/calendar/CalendarEventOneShotToolModule.kt": {
+    "mtime": 1791219362.2165082,
+    "seen": 1794921785.8345125,
+    "ast_hash": "15a225ae2c6d715eb1d8c8bd0efc1f71",
+    "semantic_hash": "15a225ae2c6d715eb1d8c8bd0efc1f71"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/calendar/CalendarEventToolExecutor.kt": {
+    "mtime": 1788532524.0220518,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e80a42ac59e5d274c8b3564456c2e7a8",
+    "semantic_hash": "e80a42ac59e5d274c8b3564456c2e7a8"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/calendar/CalendarEventUserPromptDraft.kt": {
+    "mtime": 1788533055.134272,
+    "seen": 1794921785.8345125,
+    "ast_hash": "669c5f830721a82800c2f738eef7b7e0",
+    "semantic_hash": "669c5f830721a82800c2f738eef7b7e0"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/flashlight/FlashlightToolExecutor.kt": {
+    "mtime": 1794938822.5080225,
+    "seen": 1794941721.6416016,
+    "ast_hash": "b3a1b2077e014b01acd25cb9ea57ba6c",
+    "semantic_hash": "b3a1b2077e014b01acd25cb9ea57ba6c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/flashlight/TorchExecutor.kt": {
+    "mtime": 1794938822.3558178,
+    "seen": 1794941721.6416016,
+    "ast_hash": "709fabfc33acd3d4b87542422eef9b31",
+    "semantic_hash": "709fabfc33acd3d4b87542422eef9b31"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/flashlight/TorchOneShotKeywords.kt": {
+    "mtime": 1788532181.9113293,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5d8f3bded848c243da914d0fe1010654",
+    "semantic_hash": "5d8f3bded848c243da914d0fe1010654"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/flashlight/TorchOneShotProtocol.kt": {
+    "mtime": 1788531129.051813,
+    "seen": 1794921785.8345125,
+    "ast_hash": "dc1fee83931ef939da89ef7cb636ebf2",
+    "semantic_hash": "dc1fee83931ef939da89ef7cb636ebf2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/flashlight/TorchToolModule.kt": {
+    "mtime": 1791212639.3542237,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d21a12774a894e422d5fa54f1d9ae2e0",
+    "semantic_hash": "d21a12774a894e422d5fa54f1d9ae2e0"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/flashlight/TorchToolOneShot.kt": {
+    "mtime": 1783424679.4464703,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4b61f7f5c941e435e9a74f8a66f5d3f7",
+    "semantic_hash": "4b61f7f5c941e435e9a74f8a66f5d3f7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/notes/ObsidianNoteOneShot.kt": {
+    "mtime": 1783424651.4656818,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d34b0c24d4d882a03cd569134cfbef33",
+    "semantic_hash": "d34b0c24d4d882a03cd569134cfbef33"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/notes/ObsidianNoteOneShotExecutor.kt": {
+    "mtime": 1783420424.3242958,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e2598160748dfb15c4fb6fae7d36405c",
+    "semantic_hash": "e2598160748dfb15c4fb6fae7d36405c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/notes/ObsidianNoteOneShotProtocol.kt": {
+    "mtime": 1788531131.6257553,
+    "seen": 1794921785.8345125,
+    "ast_hash": "38872c968e170cb06cb82858da51b1bf",
+    "semantic_hash": "38872c968e170cb06cb82858da51b1bf"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/notes/ObsidianNoteOneShotToolModule.kt": {
+    "mtime": 1794938788.7390046,
+    "seen": 1794941721.6416016,
+    "ast_hash": "a85bc4ceb1cb0f1bc499e913fffac1ab",
+    "semantic_hash": "a85bc4ceb1cb0f1bc499e913fffac1ab"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/notes/ObsidianWriterToolExecutor.kt": {
+    "mtime": 1792051489.370661,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d23c61b02b005bfb91cce0657f66b5bc",
+    "semantic_hash": "d23c61b02b005bfb91cce0657f66b5bc"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/notes/utils/ObsidianNoteNaming.kt": {
+    "mtime": 1782302579.7131622,
+    "seen": 1794921785.8345125,
+    "ast_hash": "09b4dce532d4c6eaf64ea905de3239bb",
+    "semantic_hash": "09b4dce532d4c6eaf64ea905de3239bb"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/notes/utils/ObsidianNoteProperties.kt": {
+    "mtime": 1782301879.312884,
+    "seen": 1794921785.8345125,
+    "ast_hash": "681ce541ac4600e88e0fbf6779934d02",
+    "semantic_hash": "681ce541ac4600e88e0fbf6779934d02"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/scheduling/LocalScheduleParser.kt": {
+    "mtime": 1791213584.1092646,
+    "seen": 1794921785.8345125,
+    "ast_hash": "043116b79a16c64354d7ec54e2dcadb7",
+    "semantic_hash": "043116b79a16c64354d7ec54e2dcadb7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/contracts/KsenaxToolArgumentsObject.kt": {
+    "mtime": 1788532521.46034,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c00199912f536400c6ff6a1615d97427",
+    "semantic_hash": "c00199912f536400c6ff6a1615d97427"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/contracts/KsenaxToolCall.kt": {
+    "mtime": 1788532522.3275526,
+    "seen": 1794921785.8345125,
+    "ast_hash": "3b0fed322083dd9c147f8bd2cbf26982",
+    "semantic_hash": "3b0fed322083dd9c147f8bd2cbf26982"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/contracts/KsenaxToolExecutor.kt": {
+    "mtime": 1782167736.4077623,
+    "seen": 1794921785.8345125,
+    "ast_hash": "66fc9f087c7447cfa0de627e66e6fda7",
+    "semantic_hash": "66fc9f087c7447cfa0de627e66e6fda7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/contracts/KsenaxToolResult.kt": {
+    "mtime": 1782168008.1183505,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2dc9392b630c744310a18e8de28ab803",
+    "semantic_hash": "2dc9392b630c744310a18e8de28ab803"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/contracts/KsenaxToolRiskLevel.kt": {
+    "mtime": 1782042348.961096,
+    "seen": 1794921785.8345125,
+    "ast_hash": "15fa928a290b11b8dade2d88933d3229",
+    "semantic_hash": "15fa928a290b11b8dade2d88933d3229"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/driver/KsenaxDeniedToolCall.kt": {
+    "mtime": 1782252893.7033236,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b724b602435d2e3b28a721c40cf110cb",
+    "semantic_hash": "b724b602435d2e3b28a721c40cf110cb"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/driver/KsenaxPendingToolCall.kt": {
+    "mtime": 1782252894.5531268,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b68b9bac04391dacefbb3de40148e3e6",
+    "semantic_hash": "b68b9bac04391dacefbb3de40148e3e6"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/driver/KsenaxToolOrchestrationResult.kt": {
+    "mtime": 1782252895.5064619,
+    "seen": 1794921785.8345125,
+    "ast_hash": "beb070b170afd156ae33bbab12d40246",
+    "semantic_hash": "beb070b170afd156ae33bbab12d40246"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/policy/KsenaxPolicyContext.kt": {
+    "mtime": 1782078175.838135,
+    "seen": 1794921785.8345125,
+    "ast_hash": "03a99401ae30ae3c9ab844ca2550c5b3",
+    "semantic_hash": "03a99401ae30ae3c9ab844ca2550c5b3"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/voice/KsenaxVoiceController.kt": {
+    "mtime": 1782513018.8022637,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0429a35cb6e2ed950868e334298a39a8",
+    "semantic_hash": "0429a35cb6e2ed950868e334298a39a8"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/voice/KsenaxVoiceRecordingProfile.kt": {
+    "mtime": 1782493210.9850116,
+    "seen": 1794921785.8345125,
+    "ast_hash": "261aca10a5223b4d6e85451a59fcbda2",
+    "semantic_hash": "261aca10a5223b4d6e85451a59fcbda2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/voice/utils/KsenaxVoiceMessagePlayer.kt": {
+    "mtime": 1781969001.2093294,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6df9b0254c42e4a85658d53556004a62",
+    "semantic_hash": "6df9b0254c42e4a85658d53556004a62"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/voice/utils/KsenaxVoiceMessageRecorder.kt": {
+    "mtime": 1781969001.1977067,
+    "seen": 1794921785.8345125,
+    "ast_hash": "93539b3f56b25c4d7786e3153bcd8aa2",
+    "semantic_hash": "93539b3f56b25c4d7786e3153bcd8aa2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/voice/utils/KsenaxVoskVoiceFileRecorder.kt": {
+    "mtime": 1782492719.7991312,
+    "seen": 1794921785.8345125,
+    "ast_hash": "82feca5e463d2e03937d3c3848d16f2b",
+    "semantic_hash": "82feca5e463d2e03937d3c3848d16f2b"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/voice/vosk/KsenaxVoskModelReachabilityProbe.kt": {
+    "mtime": 1785410318.8840306,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d0bf03f360d73c16ee62a47053b23fc0",
+    "semantic_hash": "d0bf03f360d73c16ee62a47053b23fc0"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/voice/vosk/KsenaxVoskSpeechTranscriber.kt": {
+    "mtime": 1783031333.4966357,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c4e4fb3a9c53be3d2eba3e8d09c8cff7",
+    "semantic_hash": "c4e4fb3a9c53be3d2eba3e8d09c8cff7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/actions/KsenaxActionInputDraft.kt": {
+    "mtime": 1788531049.51929,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e43e0b3f26142366af1b53f8dc5c14ba",
+    "semantic_hash": "e43e0b3f26142366af1b53f8dc5c14ba"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/actions/KsenaxActionSourceText.kt": {
+    "mtime": 1791213104.6187809,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b8a0146b1c8be80988d95b8d63b21399",
+    "semantic_hash": "b8a0146b1c8be80988d95b8d63b21399"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/actions/KsenaxDirectActionRoute.kt": {
+    "mtime": 1788531569.4620967,
+    "seen": 1794921785.8345125,
+    "ast_hash": "fac8257ee1f6f99a2aef407cbbb43b06",
+    "semantic_hash": "fac8257ee1f6f99a2aef407cbbb43b06"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/actions/KsenaxOneShotActionKit.kt": {
+    "mtime": 1791219361.2074897,
+    "seen": 1794921785.8345125,
+    "ast_hash": "603c5bce5f9365645e2d8f8a4d695317",
+    "semantic_hash": "603c5bce5f9365645e2d8f8a4d695317"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/actions/KsenaxPlannedInputValidator.kt": {
+    "mtime": 1791177984.103122,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bbd5ba96e8d1225582fa46eae5561d58",
+    "semantic_hash": "bbd5ba96e8d1225582fa46eae5561d58"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/actions/KsenaxWorkActionSpec.kt": {
+    "mtime": 1788531224.2437,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5cd25139e9cbefe54a0708ed58d31f1d",
+    "semantic_hash": "5cd25139e9cbefe54a0708ed58d31f1d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/oneshot/ActionArgumentsValidator.kt": {
+    "mtime": 1791114422.196415,
+    "seen": 1794921785.8345125,
+    "ast_hash": "1aa49f82697b1ab443b7c691bbdf6714",
+    "semantic_hash": "1aa49f82697b1ab443b7c691bbdf6714"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/oneshot/FunctionGemmaCallParser.kt": {
+    "mtime": 1788531570.333181,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a4cd4595d0018776a250f19c71f73f1f",
+    "semantic_hash": "a4cd4595d0018776a250f19c71f73f1f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/oneshot/KsenaxFunctionGemmaPromptParser.kt": {
+    "mtime": 1788531054.1467712,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ac0a4cea64a31893f34a999491745f42",
+    "semantic_hash": "ac0a4cea64a31893f34a999491745f42"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/oneshot/KsenaxOneShotDeclaration.kt": {
+    "mtime": 1783420047.3165638,
+    "seen": 1794921785.8345125,
+    "ast_hash": "937463927de345d858ea1693b7cd7ae2",
+    "semantic_hash": "937463927de345d858ea1693b7cd7ae2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/oneshot/KsenaxOneShotKeywords.kt": {
+    "mtime": 1788531052.5143955,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0ede8c10c6138d810d02953a6bfbbb1d",
+    "semantic_hash": "0ede8c10c6138d810d02953a6bfbbb1d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/oneshot/KsenaxOneShotPromptInput.kt": {
+    "mtime": 1788531053.3626444,
+    "seen": 1794921785.8345125,
+    "ast_hash": "255d44000d97677623c245e92a09235c",
+    "semantic_hash": "255d44000d97677623c245e92a09235c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/oneshot/KsenaxOneShotPromptParser.kt": {
+    "mtime": 1783420049.3719535,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5ff00870571e452269281cfe4a33cb6e",
+    "semantic_hash": "5ff00870571e452269281cfe4a33cb6e"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/oneshot/KsenaxOneShotToolProtocol.kt": {
+    "mtime": 1791114422.7075331,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f5cf00a79c9d7d08a0bd27502777a96d",
+    "semantic_hash": "f5cf00a79c9d7d08a0bd27502777a96d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/planning/G4PlanningPromptFactory.kt": {
+    "mtime": 1794939151.6365662,
+    "seen": 1794941721.6416016,
+    "ast_hash": "96dcee83cbbea22f41893933e6ed2996",
+    "semantic_hash": "96dcee83cbbea22f41893933e6ed2996"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/planning/G4PlanningResponseParser.kt": {
+    "mtime": 1794938637.3594816,
+    "seen": 1794941721.6416016,
+    "ast_hash": "9547811260c64b02716d24d8e1354e09",
+    "semantic_hash": "9547811260c64b02716d24d8e1354e09"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/planning/KsenaxWorkPlan.kt": {
+    "mtime": 1788531395.8335195,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d6b7e4cbb7b61f36f28baf162ecb19bc",
+    "semantic_hash": "d6b7e4cbb7b61f36f28baf162ecb19bc"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/planning/KsenaxWorkPlanStep.kt": {
+    "mtime": 1783420119.810143,
+    "seen": 1794921785.8345125,
+    "ast_hash": "69f0a4b3017e5dd4810eb5901a74fb5d",
+    "semantic_hash": "69f0a4b3017e5dd4810eb5901a74fb5d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/planning/PlanningParseResult.kt": {
+    "mtime": 1788533141.042431,
+    "seen": 1794921785.8345125,
+    "ast_hash": "fb15eba0b7dbb0a3819564aefa2dc15b",
+    "semantic_hash": "fb15eba0b7dbb0a3819564aefa2dc15b"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/routing/FastRequestConstraints.kt": {
+    "mtime": 1791212640.0558128,
+    "seen": 1794921785.8345125,
+    "ast_hash": "066964c6a0bcea6813ee07ec18d58d6c",
+    "semantic_hash": "066964c6a0bcea6813ee07ec18d58d6c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/routing/FunctionGemmaRoutingProtocol.kt": {
+    "mtime": 1791272709.9896722,
+    "seen": 1794921785.8345125,
+    "ast_hash": "cead7ca8e22cdc3dbf0fd4740199ec74",
+    "semantic_hash": "cead7ca8e22cdc3dbf0fd4740199ec74"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/routing/KsenaxRoutingDecision.kt": {
+    "mtime": 1791281796.7436686,
+    "seen": 1794921785.8345125,
+    "ast_hash": "81e643c1fd0a12a89008090882734da1",
+    "semantic_hash": "81e643c1fd0a12a89008090882734da1"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/routing/QwenRoutingProtocol.kt": {
+    "mtime": 1794938637.506997,
+    "seen": 1794941721.6416016,
+    "ast_hash": "e1bd53c7f58544aed12293be6e432fe0",
+    "semantic_hash": "e1bd53c7f58544aed12293be6e432fe0"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/routing/RequestRoute.kt": {
+    "mtime": 1791114367.3641913,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8d52f0641a76b870a45c2027b0fd200a",
+    "semantic_hash": "8d52f0641a76b870a45c2027b0fd200a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/runtime/KsenaxAgenticWorkRuntime.kt": {
+    "mtime": 1794940195.5417132,
+    "seen": 1794941721.6416016,
+    "ast_hash": "b6b96d5bdbc9509986fd0f067baa8851",
+    "semantic_hash": "b6b96d5bdbc9509986fd0f067baa8851"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/runtime/KsenaxWorkDiagnostic.kt": {
+    "mtime": 1791114708.1954238,
+    "seen": 1794921785.8345125,
+    "ast_hash": "16f511d5dd0d28a233373be01df91fcf",
+    "semantic_hash": "16f511d5dd0d28a233373be01df91fcf"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/turn/KsenaxAgentTurnResult.kt": {
+    "mtime": 1794940121.3567882,
+    "seen": 1794941721.6416016,
+    "ast_hash": "4f788f766c50f512e942a2d2fb73b243",
+    "semantic_hash": "4f788f766c50f512e942a2d2fb73b243"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/turn/KsenaxAgentTurnRuntime.kt": {
+    "mtime": 1783420046.0688536,
+    "seen": 1794921785.8345125,
+    "ast_hash": "1f7d3aa40bc68cc5480b59089c144c14",
+    "semantic_hash": "1f7d3aa40bc68cc5480b59089c144c14"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/turn/KsenaxAgentTurnStage.kt": {
+    "mtime": 1788531163.6716204,
+    "seen": 1794921785.8345125,
+    "ast_hash": "be6a57e8013712515b32776cc4b21ecb",
+    "semantic_hash": "be6a57e8013712515b32776cc4b21ecb"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/KsenaxModelInstallCoordinator.kt": {
+    "mtime": 1792049459.6297116,
+    "seen": 1794921785.8345125,
+    "ast_hash": "351ea7c46692dc5f06eec569674cf26c",
+    "semantic_hash": "351ea7c46692dc5f06eec569674cf26c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/contracts/KsenaxDownloadGateway.kt": {
+    "mtime": 1792048625.7240689,
+    "seen": 1794921785.8345125,
+    "ast_hash": "036a18b60e01260b7c589be242e46f22",
+    "semantic_hash": "036a18b60e01260b7c589be242e46f22"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/contracts/KsenaxModelInstallUseCase.kt": {
+    "mtime": 1792051422.617214,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4fba70648ce165aabe7a7d6409b2791b",
+    "semantic_hash": "4fba70648ce165aabe7a7d6409b2791b"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/ArtifactFileInstaller.kt": {
+    "mtime": 1792049140.4162986,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6fefe3ed1c2094183206d799a377c204",
+    "semantic_hash": "6fefe3ed1c2094183206d799a377c204"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/DownloadFailureClassifier.kt": {
+    "mtime": 1792048626.5496752,
+    "seen": 1794921785.8345125,
+    "ast_hash": "3e494b0fc20bdba5edb3ac85c2d78d54",
+    "semantic_hash": "3e494b0fc20bdba5edb3ac85c2d78d54"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/DownloadIdPreferencesStore.kt": {
+    "mtime": 1792049223.5534315,
+    "seen": 1794921785.8345125,
+    "ast_hash": "9903b123cc8ea9581581e6c72f68c819",
+    "semantic_hash": "9903b123cc8ea9581581e6c72f68c819"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/DownloadTransferMetricsEstimator.kt": {
+    "mtime": 1785410318.8880324,
+    "seen": 1794921785.8345125,
+    "ast_hash": "25545bb52aac79c2f3150ffe47e16319",
+    "semantic_hash": "25545bb52aac79c2f3150ffe47e16319"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/FileIntegrityVerifier.kt": {
+    "mtime": 1792048369.758223,
+    "seen": 1794921785.8345125,
+    "ast_hash": "1ca64bdb2c642ff89909aa9b8a422c2c",
+    "semantic_hash": "1ca64bdb2c642ff89909aa9b8a422c2c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/FileTreeDeleter.kt": {
+    "mtime": 1788554783.4787652,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bd183c3d17238ac79f6ac9e53bb90b49",
+    "semantic_hash": "bd183c3d17238ac79f6ac9e53bb90b49"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/InstallCandidateFinalizer.kt": {
+    "mtime": 1792049599.530032,
+    "seen": 1794921785.8345125,
+    "ast_hash": "def3839b4c11fda24aa0942bf3c6b39a",
+    "semantic_hash": "def3839b4c11fda24aa0942bf3c6b39a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/InstallSnapshots.kt": {
+    "mtime": 1792048230.5266361,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6c80c3d75ffcc1d647a5dc00dc8e1388",
+    "semantic_hash": "6c80c3d75ffcc1d647a5dc00dc8e1388"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/InstallSupersededException.kt": {
+    "mtime": 1792048230.2864654,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f0511d6aee42ef58df448ebefcf480f1",
+    "semantic_hash": "f0511d6aee42ef58df448ebefcf480f1"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/KsenaxModelFilePresenceChecker.kt": {
+    "mtime": 1788554390.6165679,
+    "seen": 1794921785.8345125,
+    "ast_hash": "388555b0e480a378c1f8aa0f73cb00f5",
+    "semantic_hash": "388555b0e480a378c1f8aa0f73cb00f5"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/SafeZipExtractor.kt": {
+    "mtime": 1792049502.611293,
+    "seen": 1794921785.8345125,
+    "ast_hash": "416f2e2ef826e9cc6a67fd8ef58fb21f",
+    "semantic_hash": "416f2e2ef826e9cc6a67fd8ef58fb21f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/VoskDirectoryInstaller.kt": {
+    "mtime": 1792051422.827296,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b5c43419e127b4dc69ee41c8eccbb5d5",
+    "semantic_hash": "b5c43419e127b4dc69ee41c8eccbb5d5"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/data/KsenaxDownloadPolicy.kt": {
+    "mtime": 1783097058.0464096,
+    "seen": 1794921785.8345125,
+    "ast_hash": "06bdcb5b074380a6c446e55216fd754c",
+    "semantic_hash": "06bdcb5b074380a6c446e55216fd754c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/data/KsenaxDownloadTaskSnapshot.kt": {
+    "mtime": 1785410318.8890321,
+    "seen": 1794921785.8345125,
+    "ast_hash": "97ae8a849fb1e843f1848b52e2c84dd0",
+    "semantic_hash": "97ae8a849fb1e843f1848b52e2c84dd0"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/data/KsenaxDownloadTransferMetrics.kt": {
+    "mtime": 1785410318.8890321,
+    "seen": 1794921785.8345125,
+    "ast_hash": "98fa4781bf3a8085d0d08817c7c0b520",
+    "semantic_hash": "98fa4781bf3a8085d0d08817c7c0b520"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/data/KsenaxInstallFailure.kt": {
+    "mtime": 1792048185.953608,
+    "seen": 1794921785.8345125,
+    "ast_hash": "eeb9c5c6a0a9806ede514efd3e15a411",
+    "semantic_hash": "eeb9c5c6a0a9806ede514efd3e15a411"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/data/KsenaxInstallSnapshot.kt": {
+    "mtime": 1792048186.1820402,
+    "seen": 1794921785.8345125,
+    "ast_hash": "900849f74145b66b41998a695add6d40",
+    "semantic_hash": "900849f74145b66b41998a695add6d40"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/data/KsenaxInstallTarget.kt": {
+    "mtime": 1783097057.954548,
+    "seen": 1794921785.8345125,
+    "ast_hash": "60db76dae4e69b380b126839232700a0",
+    "semantic_hash": "60db76dae4e69b380b126839232700a0"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/data/ModelArtifactSpec.kt": {
+    "mtime": 1788534870.9821458,
+    "seen": 1794921785.8345125,
+    "ast_hash": "72832d63e893facecc05e54caa578388",
+    "semantic_hash": "72832d63e893facecc05e54caa578388"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/usecases/KsenaxFunctionGemmaInstallUseCase.kt": {
+    "mtime": 1783097058.1320312,
+    "seen": 1794921785.8345125,
+    "ast_hash": "352603a759ac8d5038fa1a69305c0890",
+    "semantic_hash": "352603a759ac8d5038fa1a69305c0890"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/usecases/KsenaxGemma4E2BInstallUseCase.kt": {
+    "mtime": 1783097058.138544,
+    "seen": 1794921785.8345125,
+    "ast_hash": "092e602700d7a57778b556ec2ee2aed3",
+    "semantic_hash": "092e602700d7a57778b556ec2ee2aed3"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/usecases/KsenaxVoskRuSmallInstallUseCase.kt": {
+    "mtime": 1792051422.2034104,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bbe5fd2afc0702ce1b25cdc6408bc31d",
+    "semantic_hash": "bbe5fd2afc0702ce1b25cdc6408bc31d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/domain/usecases/SingleFileInstallDelegate.kt": {
+    "mtime": 1792051422.4274068,
+    "seen": 1794921785.8345125,
+    "ast_hash": "fa9783248f9301259806501574eaf94d",
+    "semantic_hash": "fa9783248f9301259806501574eaf94d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/platform/AndroidModelDownloadBackend.kt": {
+    "mtime": 1792049629.4216084,
+    "seen": 1794921785.8345125,
+    "ast_hash": "06ef26a55ff8ee225d6eaf03311a8047",
+    "semantic_hash": "06ef26a55ff8ee225d6eaf03311a8047"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/platform/BackgroundModelInstallScheduler.kt": {
+    "mtime": 1792049429.820678,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e039ae2e70e5e074d74a130ec3f6f7ea",
+    "semantic_hash": "e039ae2e70e5e074d74a130ec3f6f7ea"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/platform/FunctionGemmaDownloadGateway.kt": {
+    "mtime": 1783118403.8310552,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bb66673db8375b022cbd003208454a70",
+    "semantic_hash": "bb66673db8375b022cbd003208454a70"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/platform/Gemma4E2BDownloadGateway.kt": {
+    "mtime": 1783118403.8194203,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d893c94f2bd0c1a6608e213620358c85",
+    "semantic_hash": "d893c94f2bd0c1a6608e213620358c85"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/platform/ModelDownloadCompletionReceiver.kt": {
+    "mtime": 1792048626.9494987,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d02a88f6e03c204fca519972ac2b8dbe",
+    "semantic_hash": "d02a88f6e03c204fca519972ac2b8dbe"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/platform/ModelInstallFinalizationWorker.kt": {
+    "mtime": 1792049629.5909696,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c5fa5d063d5349fd8266ec5fd6014fb9",
+    "semantic_hash": "c5fa5d063d5349fd8266ec5fd6014fb9"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/platform/ModelInstallUseCaseFactory.kt": {
+    "mtime": 1785410318.891536,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2ca7e5686b4962a4f8e1413afd7d3aa1",
+    "semantic_hash": "2ca7e5686b4962a4f8e1413afd7d3aa1"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/platform/SingleFileModelDownloadGateway.kt": {
+    "mtime": 1792049220.9820037,
+    "seen": 1794921785.8345125,
+    "ast_hash": "de91d717164d5eb9f4d7510bd81a890a",
+    "semantic_hash": "de91d717164d5eb9f4d7510bd81a890a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/platform/VoskRuSmallDownloadGateway.kt": {
+    "mtime": 1792048830.0068343,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5a5abb5b5794a1807d5880ddb000dd81",
+    "semantic_hash": "5a5abb5b5794a1807d5880ddb000dd81"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/KsenaxTextFileResolver.kt": {
+    "mtime": 1792051673.089418,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b07e76f8c5efc556f666a53a18aadc8e",
+    "semantic_hash": "b07e76f8c5efc556f666a53a18aadc8e"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/TextFileTransactions.kt": {
+    "mtime": 1792051732.1895018,
+    "seen": 1794921785.8345125,
+    "ast_hash": "cabbe17a977bc8add35803164edc3fd2",
+    "semantic_hash": "cabbe17a977bc8add35803164edc3fd2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/chat/data/RoomOKxChatRepository.kt": {
+    "mtime": 1792347413.732,
+    "seen": 1794921785.8345125,
+    "ast_hash": "38f37c6d05b9d3e06b95bf73dbac3465",
+    "semantic_hash": "38f37c6d05b9d3e06b95bf73dbac3465"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/chat/data/local/OKxChatDao.kt": {
+    "mtime": 1792347413.711,
+    "seen": 1794921785.8345125,
+    "ast_hash": "502daba0b28023e5347dad48256d226a",
+    "semantic_hash": "502daba0b28023e5347dad48256d226a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/chat/data/local/OKxChatDatabase.kt": {
+    "mtime": 1792347799.953,
+    "seen": 1794921785.8345125,
+    "ast_hash": "22811e4789d3a227298f41f254dfe801",
+    "semantic_hash": "22811e4789d3a227298f41f254dfe801"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/chat/data/local/OKxChatTypeConverters.kt": {
+    "mtime": 1792347799.979,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5c5b5760d2e9c1b2b50d768764b66744",
+    "semantic_hash": "5c5b5760d2e9c1b2b50d768764b66744"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/chat/data/local/entity/OKxChatEntity.kt": {
+    "mtime": 1792345133.081,
+    "seen": 1794921785.8345125,
+    "ast_hash": "33ceb14805a6a896236fa2319e377c55",
+    "semantic_hash": "33ceb14805a6a896236fa2319e377c55"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/chat/data/local/entity/OKxChatWithMessages.kt": {
+    "mtime": 1792347597.686,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4e2e646d05e288facc4cc42d447c78de",
+    "semantic_hash": "4e2e646d05e288facc4cc42d447c78de"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/chat/data/local/entity/OKxMessageEntity.kt": {
+    "mtime": 1792347413.7,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e49b69f8d0b2dcce48afc1d4636ce164",
+    "semantic_hash": "e49b69f8d0b2dcce48afc1d4636ce164"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/chat/domain/OKxChatRepository.kt": {
+    "mtime": 1792324505.893,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0855cdfd1873f83a707d147c33aa9be0",
+    "semantic_hash": "0855cdfd1873f83a707d147c33aa9be0"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/chat/domain/model/OKxStoredChat.kt": {
+    "mtime": 1792325096.575,
+    "seen": 1794921785.8345125,
+    "ast_hash": "9b9d71398193df56073fb13232bc6f9d",
+    "semantic_hash": "9b9d71398193df56073fb13232bc6f9d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/chat/domain/model/OKxStoredMessage.kt": {
+    "mtime": 1792325159.052,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ed3cab83b77e1d31becf0e360d98c59b",
+    "semantic_hash": "ed3cab83b77e1d31becf0e360d98c59b"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/chat/mapper/OKxStorageChatMappers.kt": {
+    "mtime": 1792347413.759,
+    "seen": 1794921785.8345125,
+    "ast_hash": "488de9a2f790209ad8e86d3b99b3d021",
+    "semantic_hash": "488de9a2f790209ad8e86d3b99b3d021"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/dto/KsenaxTextFileLocation.kt": {
+    "mtime": 1781879609.971735,
+    "seen": 1794921785.8345125,
+    "ast_hash": "84564a2b19f1f07142fd092056265988",
+    "semantic_hash": "84564a2b19f1f07142fd092056265988"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/dto/KsenaxTextFileReadResult.kt": {
+    "mtime": 1781821611.292894,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7226b9c79f42c4841c90ccf193c83d3e",
+    "semantic_hash": "7226b9c79f42c4841c90ccf193c83d3e"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/dto/KsenaxTextFileWriteResult.kt": {
+    "mtime": 1781821597.599105,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f1e57bb14ef57db85af70d0ab6da2139",
+    "semantic_hash": "f1e57bb14ef57db85af70d0ab6da2139"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/resolve/text/DocumentReplacement.kt": {
+    "mtime": 1792082857.6376195,
+    "seen": 1794921785.8345125,
+    "ast_hash": "02787ac8e7dbd1ac1b3dcce07ccf6130",
+    "semantic_hash": "02787ac8e7dbd1ac1b3dcce07ccf6130"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/resolve/text/DocumentsFolderTextFileManager.kt": {
+    "mtime": 1792082857.2208252,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7e355b15cba0b0a8593c8bdf634dc7eb",
+    "semantic_hash": "7e355b15cba0b0a8593c8bdf634dc7eb"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/resolve/text/FallbackPrivateTextArtifactStorage.kt": {
+    "mtime": 1792051732.7911608,
+    "seen": 1794921785.8345125,
+    "ast_hash": "110e543463d79c2aeafeca276924bf33",
+    "semantic_hash": "110e543463d79c2aeafeca276924bf33"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/resolve/text/TextStoragePaths.kt": {
+    "mtime": 1792051573.575841,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bb5a5886c15a741c551908e5f48b146e",
+    "semantic_hash": "bb5a5886c15a741c551908e5f48b146e"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/resolve/text/UserSelectedTextWorkspaceStorage.kt": {
+    "mtime": 1792082857.3554497,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b3554806f6f2bb25408d01fec8599911",
+    "semantic_hash": "b3554806f6f2bb25408d01fec8599911"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/KsenaxAppRoute.kt": {
+    "mtime": 1788555002.7214105,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d6b4815bf7b85a7ed62c669b50b2ec13",
+    "semantic_hash": "d6b4815bf7b85a7ed62c669b50b2ec13"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/KsenaxRoutes.kt": {
+    "mtime": 1788554858.486384,
+    "seen": 1794921785.8345125,
+    "ast_hash": "fd461456d1502fa48cb0b6f6728ca003",
+    "semantic_hash": "fd461456d1502fa48cb0b6f6728ca003"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/components/GradientIcon.kt": {
+    "mtime": 1782740415.3745534,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ee76710e484c80b05c74c085f446ae60",
+    "semantic_hash": "ee76710e484c80b05c74c085f446ae60"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/components/KsenaxBackArrowButton.kt": {
+    "mtime": 1785493520.4481785,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a7e006fd3e5a592e0d12cde9d5d12b06",
+    "semantic_hash": "a7e006fd3e5a592e0d12cde9d5d12b06"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/components/KsenaxPressable.kt": {
+    "mtime": 1785410318.8932009,
+    "seen": 1794921785.8345125,
+    "ast_hash": "10bfc19fce061247032cae0cee0fca23",
+    "semantic_hash": "10bfc19fce061247032cae0cee0fca23"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/components/PixelFrames.kt": {
+    "mtime": 1782737290.6446016,
+    "seen": 1794921785.8345125,
+    "ast_hash": "673a0e5fc0b5a110225acf2e53da60aa",
+    "semantic_hash": "673a0e5fc0b5a110225acf2e53da60aa"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/components/PixelGradientSpinner.kt": {
+    "mtime": 1785410318.8942008,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b9bac950f4ba11d26fedd663371301fd",
+    "semantic_hash": "b9bac950f4ba11d26fedd663371301fd"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/components/PixelSegmentedProgressBar.kt": {
+    "mtime": 1785410318.8942008,
+    "seen": 1794921785.8345125,
+    "ast_hash": "3ddec4f80646b17f91f18106777f345c",
+    "semantic_hash": "3ddec4f80646b17f91f18106777f345c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/components/PixelToggle.kt": {
+    "mtime": 1785410318.8942008,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2d5a33dbbbf2bc352f5ee802d4264db5",
+    "semantic_hash": "2d5a33dbbbf2bc352f5ee802d4264db5"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/controllers/KsenaxAgentRuntimeController.kt": {
+    "mtime": 1783420522.848394,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b16ccd9e2de1ed68fd83ec6a48648b8c",
+    "semantic_hash": "b16ccd9e2de1ed68fd83ec6a48648b8c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/controllers/KsenaxAgenticWorkController.kt": {
+    "mtime": 1794939643.3041785,
+    "seen": 1794941721.6416016,
+    "ast_hash": "d93633a7224d41933522d7ea0d924ee9",
+    "semantic_hash": "d93633a7224d41933522d7ea0d924ee9"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/controllers/KsenaxDownloadStallTracker.kt": {
+    "mtime": 1785410318.8952005,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6a4656eedfa2ac69f10c57b59f52c055",
+    "semantic_hash": "6a4656eedfa2ac69f10c57b59f52c055"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/controllers/KsenaxModelRuntimeSettingsController.kt": {
+    "mtime": 1783165260.8042312,
+    "seen": 1794921785.8345125,
+    "ast_hash": "39f41285a1377775e39d6f7ad19c858b",
+    "semantic_hash": "39f41285a1377775e39d6f7ad19c858b"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/controllers/KsenaxVoiceInputController.kt": {
+    "mtime": 1783031331.497259,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0e8c772ec86412a609eb5fe4c7f51384",
+    "semantic_hash": "0e8c772ec86412a609eb5fe4c7f51384"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/controllers/modelvalidation/KsenaxGemmaIntegrityController.kt": {
+    "mtime": 1785410318.8962014,
+    "seen": 1794921785.8345125,
+    "ast_hash": "20ed54cab425b9839a5f7943a1b31073",
+    "semantic_hash": "20ed54cab425b9839a5f7943a1b31073"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/controllers/modelvalidation/KsenaxModelVerificationSessionRegistry.kt": {
+    "mtime": 1785410318.8977056,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5e9b9daaddefefc81c1bcf1cbd753beb",
+    "semantic_hash": "5e9b9daaddefefc81c1bcf1cbd753beb"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/controllers/modelvalidation/KsenaxPostInstallValidationController.kt": {
+    "mtime": 1785410318.8977056,
+    "seen": 1794921785.8345125,
+    "ast_hash": "652f939d0676e7dbc0c7499502854aff",
+    "semantic_hash": "652f939d0676e7dbc0c7499502854aff"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/helpers/KsenaxInstallCoordinatorSelector.kt": {
+    "mtime": 1783119182.7954853,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7fa33d4c3998e27063a373922746332e",
+    "semantic_hash": "7fa33d4c3998e27063a373922746332e"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/helpers/KsenaxInstallUiStateReducer.kt": {
+    "mtime": 1785410318.8977056,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8b00e52d86c939ace1e88969d17cc2cc",
+    "semantic_hash": "8b00e52d86c939ace1e88969d17cc2cc"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/helpers/KsenaxNavigationComposeHelpers.kt": {
+    "mtime": 1788555001.1448338,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0b4d9434c62fb7d03f0881be432207f0",
+    "semantic_hash": "0b4d9434c62fb7d03f0881be432207f0"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/helpers/KsenaxPendingInstallAction.kt": {
+    "mtime": 1783081098.0665812,
+    "seen": 1794921785.8345125,
+    "ast_hash": "158d961638028fe99b80f5a7cd6626aa",
+    "semantic_hash": "158d961638028fe99b80f5a7cd6626aa"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/helpers/permissions/PermissionUtils.kt": {
+    "mtime": 1782836067.8204484,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6687cc827ed6f2000cb7d36504d815c2",
+    "semantic_hash": "6687cc827ed6f2000cb7d36504d815c2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/KsenaxMainScreen.kt": {
+    "mtime": 1788534704.1395776,
+    "seen": 1794921785.8345125,
+    "ast_hash": "0f972e5eb8081d9c8645b03ac78cd12a",
+    "semantic_hash": "0f972e5eb8081d9c8645b03ac78cd12a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/background/KsenaxMainBackground.kt": {
+    "mtime": 1785493520.450698,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5c748c9cad7e8b49e979d9ff581df963",
+    "semantic_hash": "5c748c9cad7e8b49e979d9ff581df963"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/background/common/TwinklingStarsUtils.kt": {
+    "mtime": 1785410318.8997118,
+    "seen": 1794921785.8345125,
+    "ast_hash": "98306ca471086c518b12d5ccd90854d0",
+    "semantic_hash": "98306ca471086c518b12d5ccd90854d0"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/bottombar/BottomBar.kt": {
+    "mtime": 1794939395.3359015,
+    "seen": 1794941721.6416016,
+    "ast_hash": "514e4803319716d406c0dab879557da2",
+    "semantic_hash": "514e4803319716d406c0dab879557da2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/bottombar/common/BottomBarConstants.kt": {
+    "mtime": 1785410318.9017136,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bc6368cbb8d2b91dcb6eaf1649a30d69",
+    "semantic_hash": "bc6368cbb8d2b91dcb6eaf1649a30d69"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/bottombar/common/BottomBarPixeledUtils.kt": {
+    "mtime": 1785411596.4840167,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8e3039db70f520968594cfb00c91aa19",
+    "semantic_hash": "8e3039db70f520968594cfb00c91aa19"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/bottombar/common/WaveformsAndVoicePanelUtils.kt": {
+    "mtime": 1785410318.9017136,
+    "seen": 1794921785.8345125,
+    "ast_hash": "753dd9ed092ab45e0397e3d2b9cc25e1",
+    "semantic_hash": "753dd9ed092ab45e0397e3d2b9cc25e1"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/center/CenterContent.kt": {
+    "mtime": 1785410318.9032173,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7f21c9e2724aeaec7d526b0729f9c9bc",
+    "semantic_hash": "7f21c9e2724aeaec7d526b0729f9c9bc"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/center/common/CenterContentButtons.kt": {
+    "mtime": 1785410318.9032173,
+    "seen": 1794921785.8345125,
+    "ast_hash": "1a06da3186acad71ef1766c5d32364c2",
+    "semantic_hash": "1a06da3186acad71ef1766c5d32364c2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/center/common/CenterContentConstants.kt": {
+    "mtime": 1785410318.9032173,
+    "seen": 1794921785.8345125,
+    "ast_hash": "aeb52db29e4549c8fdd77828effe6e52",
+    "semantic_hash": "aeb52db29e4549c8fdd77828effe6e52"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/center/common/CenterContentUtils.kt": {
+    "mtime": 1785410318.9048748,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2905c50cbd583c07827cdb2294e468a7",
+    "semantic_hash": "2905c50cbd583c07827cdb2294e468a7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/chat/KsenaxAgenticChatScreen.kt": {
+    "mtime": 1794939395.1496358,
+    "seen": 1794941721.6416016,
+    "ast_hash": "04141d8057922347dc2823af8d279fd5",
+    "semantic_hash": "04141d8057922347dc2823af8d279fd5"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/chat/KsenaxBasicChatScreen.kt": {
+    "mtime": 1785493520.454225,
+    "seen": 1794921785.8345125,
+    "ast_hash": "3fdbdaf3ad25eabb07e53708fdebddf2",
+    "semantic_hash": "3fdbdaf3ad25eabb07e53708fdebddf2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/chat/KsenaxChatScreen.kt": {
+    "mtime": 1794939412.200441,
+    "seen": 1794941721.6416016,
+    "ast_hash": "b1663a6c30974dda3c9439f853db8ade",
+    "semantic_hash": "b1663a6c30974dda3c9439f853db8ade"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/chat/KsenaxModelVerificationUiMapper.kt": {
+    "mtime": 1785410318.9058797,
+    "seen": 1794921785.8345125,
+    "ast_hash": "febcb396fe07eec831ef71c68e328a19",
+    "semantic_hash": "febcb396fe07eec831ef71c68e328a19"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/chat/KsenaxTemporaricChatScreen.kt": {
+    "mtime": 1785493520.4557693,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5c6583da6e0ea268dfa35cc6b770e960",
+    "semantic_hash": "5c6583da6e0ea268dfa35cc6b770e960"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/chat/formatting/KsenaxBasicMessageContent.kt": {
+    "mtime": 1785410318.9078805,
+    "seen": 1794921785.8345125,
+    "ast_hash": "56df12c4773ee7b37242f66f1080e795",
+    "semantic_hash": "56df12c4773ee7b37242f66f1080e795"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/chat/formatting/KsenaxBasicMessageParser.kt": {
+    "mtime": 1782819712.4008887,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c3ceb094bce3807a5142db226d5560f1",
+    "semantic_hash": "c3ceb094bce3807a5142db226d5560f1"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/chat/formatting/KsenaxBasicProseFormatter.kt": {
+    "mtime": 1785410318.9078805,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7dba63d86cf69dc4332015c64f491c1f",
+    "semantic_hash": "7dba63d86cf69dc4332015c64f491c1f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/chat/formatting/KsenaxInlineCodeText.kt": {
+    "mtime": 1782821172.3260558,
+    "seen": 1794921785.8345125,
+    "ast_hash": "004f8f70de11d6255358092447d1da8c",
+    "semantic_hash": "004f8f70de11d6255358092447d1da8c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/chat/formatting/KsenaxJvmSyntaxHighlighter.kt": {
+    "mtime": 1782819754.7200456,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b7429f0c3a2384d7219c1f12ab90db1f",
+    "semantic_hash": "b7429f0c3a2384d7219c1f12ab90db1f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/download/KsenaxDownloadPresentation.kt": {
+    "mtime": 1785410318.908953,
+    "seen": 1794921785.8345125,
+    "ast_hash": "42ece6e3c900cd5e355cda858e6a2648",
+    "semantic_hash": "42ece6e3c900cd5e355cda858e6a2648"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/download/KsenaxPostInstallVerificationUiMapper.kt": {
+    "mtime": 1785410318.908953,
+    "seen": 1794921785.8345125,
+    "ast_hash": "9024fb9797b118584ba726e7181bf41c",
+    "semantic_hash": "9024fb9797b118584ba726e7181bf41c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/launch/KsenaxLaunchAnimation.kt": {
+    "mtime": 1788534631.8632035,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c36ba4b7b7e939ac74f82753ce2a73c1",
+    "semantic_hash": "c36ba4b7b7e939ac74f82753ce2a73c1"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/launch/common/AnimationBootModels.kt": {
+    "mtime": 1782899177.3676784,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6eb4907b57c907847ae1ba55de63f871",
+    "semantic_hash": "6eb4907b57c907847ae1ba55de63f871"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/launch/common/AnimationConstants.kt": {
+    "mtime": 1782910024.843261,
+    "seen": 1794921785.8345125,
+    "ast_hash": "186b92a76ba7a74424156533964fe444",
+    "semantic_hash": "186b92a76ba7a74424156533964fe444"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/launch/common/KsenaxBootContent.kt": {
+    "mtime": 1782909993.387629,
+    "seen": 1794921785.8345125,
+    "ast_hash": "9e3c4e49ca9db0b5836ce03f36d4281d",
+    "semantic_hash": "9e3c4e49ca9db0b5836ce03f36d4281d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/launch/common/KsenaxBootLineFactory.kt": {
+    "mtime": 1782899177.4056864,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f6751343f31caba809925e939ba109e7",
+    "semantic_hash": "f6751343f31caba809925e939ba109e7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/launch/common/KsenaxBootLog.kt": {
+    "mtime": 1785410318.908953,
+    "seen": 1794921785.8345125,
+    "ast_hash": "dc3f7c1f632ab9ca63e67823223ff169",
+    "semantic_hash": "dc3f7c1f632ab9ca63e67823223ff169"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/launch/common/KsenaxBootLogText.kt": {
+    "mtime": 1782909990.437004,
+    "seen": 1794921785.8345125,
+    "ast_hash": "86a6b1513892be793a76c31f05c67b3c",
+    "semantic_hash": "86a6b1513892be793a76c31f05c67b3c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/launch/common/KsenaxBootOverlays.kt": {
+    "mtime": 1782910005.524368,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f67cd2e1e36b390892ac1ecee798513a",
+    "semantic_hash": "f67cd2e1e36b390892ac1ecee798513a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/launch/common/KsenaxBootStatus.kt": {
+    "mtime": 1782910351.5502138,
+    "seen": 1794921785.8345125,
+    "ast_hash": "180fbce6fbd8f741b8d9eca40bda6734",
+    "semantic_hash": "180fbce6fbd8f741b8d9eca40bda6734"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/launch/common/KsenaxDrawUtils.kt": {
+    "mtime": 1782909991.9815824,
+    "seen": 1794921785.8345125,
+    "ast_hash": "dd44510e63d87dc952e000dfd101caac",
+    "semantic_hash": "dd44510e63d87dc952e000dfd101caac"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/launch/common/glitch/KsenaxGlitchMath.kt": {
+    "mtime": 1782899177.4231968,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bb6d1ce758e70360f3d4d583b961aee9",
+    "semantic_hash": "bb6d1ce758e70360f3d4d583b961aee9"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/model/ChatMode.kt": {
+    "mtime": 1785410318.9099517,
+    "seen": 1794921785.8345125,
+    "ast_hash": "861e4b12b869ca49c5f1df0a01a688ef",
+    "semantic_hash": "861e4b12b869ca49c5f1df0a01a688ef"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/model/KsenaxChat.kt": {
+    "mtime": 1782772125.1935017,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a388838132db45d14b15c3a2c0d72381",
+    "semantic_hash": "a388838132db45d14b15c3a2c0d72381"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/model/KsenaxChatTitleFormatter.kt": {
+    "mtime": 1782832520.8530629,
+    "seen": 1794921785.8345125,
+    "ast_hash": "91b7f76f0a7931b8146222f8c48c1a34",
+    "semantic_hash": "91b7f76f0a7931b8146222f8c48c1a34"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/model/KsenaxStoredChatMapper.kt": {
+    "mtime": 1792324573.494,
+    "seen": 1794921785.8345125,
+    "ast_hash": "49ef54a8319dbe54b6703730f51c73da",
+    "semantic_hash": "49ef54a8319dbe54b6703730f51c73da"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/KsenaxAboutOverlayComponents.kt": {
+    "mtime": 1785410318.9099517,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a1a4b1ea361c3ebde1c359bbf16ab406",
+    "semantic_hash": "a1a4b1ea361c3ebde1c359bbf16ab406"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/KsenaxDownloadOverlay.kt": {
+    "mtime": 1785410318.910952,
+    "seen": 1794921785.8345125,
+    "ast_hash": "cba3bebb8194baf1231b0588436b9e89",
+    "semantic_hash": "cba3bebb8194baf1231b0588436b9e89"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/KsenaxDownloadOverlayChrome.kt": {
+    "mtime": 1785410318.910952,
+    "seen": 1794921785.8345125,
+    "ast_hash": "aa1cafd73db137adfc29790f5e7a3bad",
+    "semantic_hash": "aa1cafd73db137adfc29790f5e7a3bad"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/KsenaxDownloadOverlayVisuals.kt": {
+    "mtime": 1785410318.910952,
+    "seen": 1794921785.8345125,
+    "ast_hash": "08d030f72628c80c1b8cf22ceed93af2",
+    "semantic_hash": "08d030f72628c80c1b8cf22ceed93af2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/KsenaxPermissionsOverlay.kt": {
+    "mtime": 1785410318.9129548,
+    "seen": 1794921785.8345125,
+    "ast_hash": "96b271490f6bcee06ffff7abb4a758ee",
+    "semantic_hash": "96b271490f6bcee06ffff7abb4a758ee"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/KsenaxProductInfoOverlay.kt": {
+    "mtime": 1788534705.3380475,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e3969b834975c389ced55634c664976c",
+    "semantic_hash": "e3969b834975c389ced55634c664976c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/modelvalidation/KsenaxModelVerificationOrb.kt": {
+    "mtime": 1785410318.914656,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e8ff8515d79a506883f94c1be249a00a",
+    "semantic_hash": "e8ff8515d79a506883f94c1be249a00a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/modelvalidation/KsenaxModelVerificationOverlay.kt": {
+    "mtime": 1785410318.915167,
+    "seen": 1794921785.8345125,
+    "ast_hash": "529717f8ea280f8cd34c8abd131b0d6a",
+    "semantic_hash": "529717f8ea280f8cd34c8abd131b0d6a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/modelvalidation/KsenaxModelVerificationPipeline.kt": {
+    "mtime": 1785410318.915167,
+    "seen": 1794921785.8345125,
+    "ast_hash": "1165cc8574eb81241c98f5f07e2b2d3d",
+    "semantic_hash": "1165cc8574eb81241c98f5f07e2b2d3d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/modelvalidation/KsenaxModelVerificationPresentation.kt": {
+    "mtime": 1785410318.9161704,
+    "seen": 1794921785.8345125,
+    "ast_hash": "46e97056a02a97e1a107d2e7aa9d770b",
+    "semantic_hash": "46e97056a02a97e1a107d2e7aa9d770b"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/modelvalidation/KsenaxModelVerificationPrimitives.kt": {
+    "mtime": 1785410318.9161704,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8e45cb82f2e4cb1d79c893916a876344",
+    "semantic_hash": "8e45cb82f2e4cb1d79c893916a876344"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/modelvalidation/KsenaxModelVerificationTrustStrip.kt": {
+    "mtime": 1785410318.9161704,
+    "seen": 1794921785.8345125,
+    "ast_hash": "43cb1eba4829faca14bbb12a4e72e63d",
+    "semantic_hash": "43cb1eba4829faca14bbb12a4e72e63d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/AppSettingsControls.kt": {
+    "mtime": 1785410318.9171734,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8b76efc3ce0223388c1b050d627a4df3",
+    "semantic_hash": "8b76efc3ce0223388c1b050d627a4df3"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/AppSettingsDialog.kt": {
+    "mtime": 1785410318.9171734,
+    "seen": 1794921785.8345125,
+    "ast_hash": "809567cb02650d2e8d948101a0dd34a7",
+    "semantic_hash": "809567cb02650d2e8d948101a0dd34a7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/AppSettingsScreen.kt": {
+    "mtime": 1788534628.6557233,
+    "seen": 1794921785.8345125,
+    "ast_hash": "fb9e2fc72bbf02003032dad5be72f4ef",
+    "semantic_hash": "fb9e2fc72bbf02003032dad5be72f4ef"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/AppSettingsTopBar.kt": {
+    "mtime": 1788534629.6308599,
+    "seen": 1794921785.8345125,
+    "ast_hash": "151b01abdc02632028b4e95226de7967",
+    "semantic_hash": "151b01abdc02632028b4e95226de7967"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/KsenaxAppSettingsRoute.kt": {
+    "mtime": 1785493520.4607854,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bdb28602a62641b93d1c7787eee048db",
+    "semantic_hash": "bdb28602a62641b93d1c7787eee048db"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/KsenaxSettingsUiState.kt": {
+    "mtime": 1788554864.608402,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2e35d3fc31743c81a28a50e6f7d1aedf",
+    "semantic_hash": "2e35d3fc31743c81a28a50e6f7d1aedf"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/KsenaxSupportedTextModel.kt": {
+    "mtime": 1788554863.0515378,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4bccd98720ec34e18c72c2f4004f4726",
+    "semantic_hash": "4bccd98720ec34e18c72c2f4004f4726"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/KsenaxSupportedTextModelSelector.kt": {
+    "mtime": 1788555238.0616736,
+    "seen": 1794921785.8345125,
+    "ast_hash": "22d5b6a2c152b3907a1f158f75f21f2f",
+    "semantic_hash": "22d5b6a2c152b3907a1f158f75f21f2f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/KsenaxTranscribingModel.kt": {
+    "mtime": 1782650984.2667432,
+    "seen": 1794921785.8345125,
+    "ast_hash": "3aedc69a96d639a73bc1528c290d49df",
+    "semantic_hash": "3aedc69a96d639a73bc1528c290d49df"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/KsenaxTranscribingModelSelector.kt": {
+    "mtime": 1782739169.331442,
+    "seen": 1794921785.8345125,
+    "ast_hash": "01466bd14e9d125ec65a34c67870f025",
+    "semantic_hash": "01466bd14e9d125ec65a34c67870f025"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/SupportedModelsScreen.kt": {
+    "mtime": 1785410318.920214,
+    "seen": 1794921785.8345125,
+    "ast_hash": "48cb1c5e6192bbf9fa05757e47f48e0b",
+    "semantic_hash": "48cb1c5e6192bbf9fa05757e47f48e0b"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/ThemeSwitcherScreen.kt": {
+    "mtime": 1788534632.8269086,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a4a3643e8972d004dd5cb71a98473659",
+    "semantic_hash": "a4a3643e8972d004dd5cb71a98473659"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/TranscribingSettingsScreen.kt": {
+    "mtime": 1785493520.465808,
+    "seen": 1794921785.8345125,
+    "ast_hash": "9ced00e1dd010d8a8d6c7b8d83c33bf8",
+    "semantic_hash": "9ced00e1dd010d8a8d6c7b8d83c33bf8"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/sidepanel/KsenaxRightPanelHandle.kt": {
+    "mtime": 1785493528.8863225,
+    "seen": 1794921785.8345125,
+    "ast_hash": "55494695c90f635c2bd31cecdb39161b",
+    "semantic_hash": "55494695c90f635c2bd31cecdb39161b"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/sidepanel/KsenaxSidePanelRevealState.kt": {
+    "mtime": 1785410318.9212067,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d51af59275740edb62cafc8e76e1b057",
+    "semantic_hash": "d51af59275740edb62cafc8e76e1b057"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/sidepanel/SidePanel.kt": {
+    "mtime": 1785492626.5779932,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2971aa2dc6328d8f2af59b02fc71bb93",
+    "semantic_hash": "2971aa2dc6328d8f2af59b02fc71bb93"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/topbar/ChatModeSelector.kt": {
+    "mtime": 1785410318.9222076,
+    "seen": 1794921785.8345125,
+    "ast_hash": "86ea76073f56f6ee926b32730058ed26",
+    "semantic_hash": "86ea76073f56f6ee926b32730058ed26"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/topbar/TopBar.kt": {
+    "mtime": 1785493520.46682,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7ccadd446973b0ee56612ee11a058ab7",
+    "semantic_hash": "7ccadd446973b0ee56612ee11a058ab7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/topbar/TopBarControls.kt": {
+    "mtime": 1785410318.923206,
+    "seen": 1794921785.8345125,
+    "ast_hash": "cb382bd108b5f666b1a5bbd6ab724f66",
+    "semantic_hash": "cb382bd108b5f666b1a5bbd6ab724f66"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/theme/KsenaxThemeVisuals.kt": {
+    "mtime": 1785410318.923206,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7d0f934573c8cb0e46ed8902bc8461ff",
+    "semantic_hash": "7d0f934573c8cb0e46ed8902bc8461ff"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/theme/design/KsenaxFontFamily.kt": {
+    "mtime": 1785410318.9242077,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d3c0be8bceb62d4bc8596fe1f2eaac34",
+    "semantic_hash": "d3c0be8bceb62d4bc8596fe1f2eaac34"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/theme/design/OpenKsenaxGradientFamily.kt": {
+    "mtime": 1785411595.3929882,
+    "seen": 1794921785.8345125,
+    "ast_hash": "53a8feb544601d5105667aeb196b942a",
+    "semantic_hash": "53a8feb544601d5105667aeb196b942a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/KsenaxMainUiState.kt": {
+    "mtime": 1788555050.582343,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b2bb2a088ee2bcf3883b105538c55b31",
+    "semantic_hash": "b2bb2a088ee2bcf3883b105538c55b31"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/KsenaxMainViewModel.kt": {
+    "mtime": 1788555219.4885375,
+    "seen": 1794921785.8345125,
+    "ast_hash": "202f36a6a6d0d535b12f12d71bf15dda",
+    "semantic_hash": "202f36a6a6d0d535b12f12d71bf15dda"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/KsenaxPostInstallVerificationState.kt": {
+    "mtime": 1785410318.926719,
+    "seen": 1794921785.8345125,
+    "ast_hash": "70d7d78715ddf0cdf212da8bbc52eb9f",
+    "semantic_hash": "70d7d78715ddf0cdf212da8bbc52eb9f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/KsenaxChatRepository.kt": {
+    "mtime": 1792324505.908,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d5964e26d978ae2ac7732bbe8c3154a8",
+    "semantic_hash": "d5964e26d978ae2ac7732bbe8c3154a8"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/KsenaxModelVerificationTiming.kt": {
+    "mtime": 1785410318.926719,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6ae9ffc94af220065d84d10044261f0f",
+    "semantic_hash": "6ae9ffc94af220065d84d10044261f0f"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/agentic/KsenaxAgentTurnPresenter.kt": {
+    "mtime": 1794939350.6759381,
+    "seen": 1794941721.6416016,
+    "ast_hash": "b0a85a33fc6131425600b74976d8b930",
+    "semantic_hash": "b0a85a33fc6131425600b74976d8b930"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/agentic/KsenaxAgenticChatUiState.kt": {
+    "mtime": 1788554860.6260593,
+    "seen": 1794921785.8345125,
+    "ast_hash": "409a2d81b498a10c1b40f6cb23a9759b",
+    "semantic_hash": "409a2d81b498a10c1b40f6cb23a9759b"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/agentic/KsenaxAgenticChatViewModel.kt": {
+    "mtime": 1794940757.9496398,
+    "seen": 1794941721.6416016,
+    "ast_hash": "058601e4f8174ff2921bd1f9cff41f1e",
+    "semantic_hash": "058601e4f8174ff2921bd1f9cff41f1e"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/basic/KsenaxBasicChatUiState.kt": {
+    "mtime": 1782992915.603223,
+    "seen": 1794921785.8345125,
+    "ast_hash": "964d0fc5febdbd25ada4ba1b88ee87b7",
+    "semantic_hash": "964d0fc5febdbd25ada4ba1b88ee87b7"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/basic/KsenaxBasicChatViewModel.kt": {
+    "mtime": 1792324573.421,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c32b8a5b51b926a4bf59f3d99896edfd",
+    "semantic_hash": "c32b8a5b51b926a4bf59f3d99896edfd"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/basic/internal/KsenaxBasicChatHistoryMapper.kt": {
+    "mtime": 1792324573.464,
+    "seen": 1794921785.8345125,
+    "ast_hash": "98d9fa89e059a2ac65a6fda2a6c46ed4",
+    "semantic_hash": "98d9fa89e059a2ac65a6fda2a6c46ed4"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/basic/internal/KsenaxStateGenerationReducer.kt": {
+    "mtime": 1783033645.5428157,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b801826cd6d0b8ae4aa56dc6002b42b8",
+    "semantic_hash": "b801826cd6d0b8ae4aa56dc6002b42b8"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/temporaric/KsenaxTemporaricChatUiState.kt": {
+    "mtime": 1788554861.827237,
+    "seen": 1794921785.8345125,
+    "ast_hash": "242f0334a87f772df29d733f523f1a13",
+    "semantic_hash": "242f0334a87f772df29d733f523f1a13"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/temporaric/KsenaxTemporaricChatViewModel.kt": {
+    "mtime": 1792324505.919,
+    "seen": 1794921785.8345125,
+    "ast_hash": "aeac54d3c72eb5efdf3fbed657b51fde",
+    "semantic_hash": "aeac54d3c72eb5efdf3fbed657b51fde"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ExampleUnitTest.kt": {
+    "mtime": 1781430532.3218367,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d6516afd998f828153353ee1a3d0e2e9",
+    "semantic_hash": "d6516afd998f828153353ee1a3d0e2e9"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/banner/AddonBannerContractTest.kt": {
+    "mtime": 1785493520.1621342,
+    "seen": 1794921785.8345125,
+    "ast_hash": "945a3c2e9aceb8884bdfefcc462411a6",
+    "semantic_hash": "945a3c2e9aceb8884bdfefcc462411a6"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/catalog/DefaultAddonCatalogTest.kt": {
+    "mtime": 1785493520.163134,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ec2afa60c3269056429b81fca3b46f8c",
+    "semantic_hash": "ec2afa60c3269056429b81fca3b46f8c"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/catalog/validation/DefaultAddonCatalogValidatorTest.kt": {
+    "mtime": 1785493520.1641333,
+    "seen": 1794921785.8345125,
+    "ast_hash": "dc3df7cdccf2315fc01a85f72f4638a5",
+    "semantic_hash": "dc3df7cdccf2315fc01a85f72f4638a5"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/coordination/DefaultAddonCoordinatorTest.kt": {
+    "mtime": 1785493528.890322,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4a6cf166ef87e4b18e992131b0edb96b",
+    "semantic_hash": "4a6cf166ef87e4b18e992131b0edb96b"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/download/AddonDownloadUrlPolicyTest.kt": {
+    "mtime": 1785493520.1656382,
+    "seen": 1794921785.8345125,
+    "ast_hash": "469a6974353fabecfc0331e89565a650",
+    "semantic_hash": "469a6974353fabecfc0331e89565a650"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/download/AddonTransferSpeedEstimatorTest.kt": {
+    "mtime": 1785493520.1666498,
+    "seen": 1794921785.8345125,
+    "ast_hash": "39cab0204887e8d67131be4f33ce7eff",
+    "semantic_hash": "39cab0204887e8d67131be4f33ce7eff"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/download/AndroidAddonManifestMetadataTest.kt": {
+    "mtime": 1788534980.4986484,
+    "seen": 1794921785.8345125,
+    "ast_hash": "dd1492fcec51885297b987ace787d2ee",
+    "semantic_hash": "dd1492fcec51885297b987ace787d2ee"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/identity/AddonIdentityPolicyTest.kt": {
+    "mtime": 1788553750.8878973,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2c8fef12d548c16b084214905d86f9cb",
+    "semantic_hash": "2c8fef12d548c16b084214905d86f9cb"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/modelprovider/KsenaxModelGenerationEngineTest.kt": {
+    "mtime": 1785493520.1676426,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b37e65f4a3f7190d7e7dfc3df98cc2eb",
+    "semantic_hash": "b37e65f4a3f7190d7e7dfc3df98cc2eb"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/presentation/AddonInstallConnectionMonitorTest.kt": {
+    "mtime": 1785493528.8913212,
+    "seen": 1794921785.8345125,
+    "ast_hash": "826cbb20adeb7f084e56e20f2a1a1ca8",
+    "semantic_hash": "826cbb20adeb7f084e56e20f2a1a1ca8"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/presentation/AddonUiMapperTest.kt": {
+    "mtime": 1788534754.2282865,
+    "seen": 1794921785.8345125,
+    "ast_hash": "94a7307e0b3724bd8e76c78af9b0a667",
+    "semantic_hash": "94a7307e0b3724bd8e76c78af9b0a667"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/registry/AddonRegistrationResolverTest.kt": {
+    "mtime": 1785493520.1696498,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8994756c276ee0cb67d1881d9239eadd",
+    "semantic_hash": "8994756c276ee0cb67d1881d9239eadd"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/registry/DefaultAddonRegistryTest.kt": {
+    "mtime": 1786800254.5807455,
+    "seen": 1794921785.8345125,
+    "ast_hash": "154b8caf26291361e0e08d66edc4d206",
+    "semantic_hash": "154b8caf26291361e0e08d66edc4d206"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/remote/AddonRemoteNetworkFailureTest.kt": {
+    "mtime": 1785493528.892321,
+    "seen": 1794921785.8345125,
+    "ast_hash": "256afcb3f0137f86ed340d47a5a031a5",
+    "semantic_hash": "256afcb3f0137f86ed340d47a5a031a5"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/storage/AddonFileLayoutTest.kt": {
+    "mtime": 1785493520.171646,
+    "seen": 1794921785.8345125,
+    "ast_hash": "523880e508b800c3be5a297fa1563212",
+    "semantic_hash": "523880e508b800c3be5a297fa1563212"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/addons/storage/FileAddonLocalStoreTest.kt": {
+    "mtime": 1786800554.9211001,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e85b8506f3c1a93c7b8e5074073ae0e5",
+    "semantic_hash": "e85b8506f3c1a93c7b8e5074073ae0e5"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/model/FunctionCallAdapterTest.kt": {
+    "mtime": 1791116108.1111066,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b4ec423c9dfcabf1d32d449cf870cce2",
+    "semantic_hash": "b4ec423c9dfcabf1d32d449cf870cce2"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelRuntimeConfigTest.kt": {
+    "mtime": 1783349557.6867805,
+    "seen": 1794921785.8345125,
+    "ast_hash": "1ba446f295881ee8badf84685006331c",
+    "semantic_hash": "1ba446f295881ee8badf84685006331c"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/orchestration/basechat/KsenaxBasicChatCoordinatorTest.kt": {
+    "mtime": 1794939856.0448427,
+    "seen": 1794941721.6416016,
+    "ast_hash": "e29f065de38ff9a4769c4fbd021244ef",
+    "semantic_hash": "e29f065de38ff9a4769c4fbd021244ef"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/orchestration/basechat/KsenaxTemporaricChatCoordinatorTest.kt": {
+    "mtime": 1791297864.5486348,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ffadda7fa4f135bb36137e7f29ca86b2",
+    "semantic_hash": "ffadda7fa4f135bb36137e7f29ca86b2"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/AlarmOneShotKeywordsTest.kt": {
+    "mtime": 1788532190.8420844,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a787aedeedea859c12973cd94f9dd7f3",
+    "semantic_hash": "a787aedeedea859c12973cd94f9dd7f3"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/AlarmOneShotProtocolTest.kt": {
+    "mtime": 1788532981.2632551,
+    "seen": 1794921785.8345125,
+    "ast_hash": "aa536da790cd3b1bcdbab01c579d1e9e",
+    "semantic_hash": "aa536da790cd3b1bcdbab01c579d1e9e"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/calendar/CalendarEventUserPromptDraftTest.kt": {
+    "mtime": 1788532980.4610248,
+    "seen": 1794921785.8345125,
+    "ast_hash": "3abb7faa7c3dfbbda3894cdc0ee67d8f",
+    "semantic_hash": "3abb7faa7c3dfbbda3894cdc0ee67d8f"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/flashlight/TorchOneShotKeywordsTest.kt": {
+    "mtime": 1788532979.6663978,
+    "seen": 1794921785.8345125,
+    "ast_hash": "41dbb26dca961c765f0b9ce9840dc5e9",
+    "semantic_hash": "41dbb26dca961c765f0b9ce9840dc5e9"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/flashlight/TorchToolModuleTest.kt": {
+    "mtime": 1788532189.9425497,
+    "seen": 1794921785.8345125,
+    "ast_hash": "20f21c494b9312ade9e5e2b6ec63f02e",
+    "semantic_hash": "20f21c494b9312ade9e5e2b6ec63f02e"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/notes/ObsidianNoteOneShotToolModuleTest.kt": {
+    "mtime": 1794938638.2346,
+    "seen": 1794941721.6416016,
+    "ast_hash": "479f07a17556c81c4d9387e76e5dd284",
+    "semantic_hash": "479f07a17556c81c4d9387e76e5dd284"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/scheduling/LocalScheduleParserTest.kt": {
+    "mtime": 1791213106.1898632,
+    "seen": 1794921785.8345125,
+    "ast_hash": "cbe3bfc5f7343cd80ef156bef5362035",
+    "semantic_hash": "cbe3bfc5f7343cd80ef156bef5362035"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/work/oneshot/FunctionGemmaCallParserTest.kt": {
+    "mtime": 1788532191.7518206,
+    "seen": 1794921785.8345125,
+    "ast_hash": "dfaf2af1c725bf3cce0eb08ec42e0951",
+    "semantic_hash": "dfaf2af1c725bf3cce0eb08ec42e0951"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/work/planning/G4PlanningPromptFactoryTest.kt": {
+    "mtime": 1794939151.7739758,
+    "seen": 1794941721.6416016,
+    "ast_hash": "818ab2276172b0eeeac045da3a3da9f1",
+    "semantic_hash": "818ab2276172b0eeeac045da3a3da9f1"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/work/planning/G4PlanningResponseParserTest.kt": {
+    "mtime": 1794938419.1584,
+    "seen": 1794941721.6416016,
+    "ast_hash": "43ce927e1aaef3d74d3cfaba4d462ab5",
+    "semantic_hash": "43ce927e1aaef3d74d3cfaba4d462ab5"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/work/routing/FunctionGemmaRoutingProtocolTest.kt": {
+    "mtime": 1791272710.510774,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e6a85b445e85d50352485c0d6c60b81b",
+    "semantic_hash": "e6a85b445e85d50352485c0d6c60b81b"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/work/routing/QwenRoutingProtocolTest.kt": {
+    "mtime": 1791294661.9100423,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bf02a150087f3a706bb32ad8461a10a9",
+    "semantic_hash": "bf02a150087f3a706bb32ad8461a10a9"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/work/runtime/KsenaxAgenticWorkRuntimeTest.kt": {
+    "mtime": 1794940402.618976,
+    "seen": 1794941721.6416016,
+    "ast_hash": "fd82c1f9bb7bef49a8cb503dc596105f",
+    "semantic_hash": "fd82c1f9bb7bef49a8cb503dc596105f"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/download/ArtifactFileInstallerTest.kt": {
+    "mtime": 1792048266.9266672,
+    "seen": 1794921785.8345125,
+    "ast_hash": "17a146834cd6252ebb6376176e40e939",
+    "semantic_hash": "17a146834cd6252ebb6376176e40e939"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/download/DownloadIdPreferencesStoreTest.kt": {
+    "mtime": 1792048624.3593135,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c028d582fc5f6515971adaa07cdc23ee",
+    "semantic_hash": "c028d582fc5f6515971adaa07cdc23ee"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/download/DownloadTransferMetricsTest.kt": {
+    "mtime": 1792049547.218606,
+    "seen": 1794921785.8345125,
+    "ast_hash": "83ae4b71117213eb3f4467ea5b937303",
+    "semantic_hash": "83ae4b71117213eb3f4467ea5b937303"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/download/FileIntegrityVerifierTest.kt": {
+    "mtime": 1792048267.156773,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6d58337348f437a2edc328511b79ac05",
+    "semantic_hash": "6d58337348f437a2edc328511b79ac05"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/download/InstallLifecycleTest.kt": {
+    "mtime": 1792049753.4526706,
+    "seen": 1794921785.8345125,
+    "ast_hash": "25e94f9b11c8a4cda529ebb811ff5792",
+    "semantic_hash": "25e94f9b11c8a4cda529ebb811ff5792"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/download/SafeZipExtractorTest.kt": {
+    "mtime": 1792048476.1875277,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8831c8606cbf38b4c42867487407cc50",
+    "semantic_hash": "8831c8606cbf38b4c42867487407cc50"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/download/VoskDirectoryInstallerTest.kt": {
+    "mtime": 1792051423.0435379,
+    "seen": 1794921785.8345125,
+    "ast_hash": "48e2c92a1651dca1109342fc26b48637",
+    "semantic_hash": "48e2c92a1651dca1109342fc26b48637"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/storage/DocumentReplacementTest.kt": {
+    "mtime": 1792082808.1216302,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ccdc93754177d638f13cd3c22409c577",
+    "semantic_hash": "ccdc93754177d638f13cd3c22409c577"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/storage/KsenaxTextFileResolverTest.kt": {
+    "mtime": 1792051673.770053,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ff5b4624ff12320929346d565589d538",
+    "semantic_hash": "ff5b4624ff12320929346d565589d538"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/storage/TextFileTransactionsTest.kt": {
+    "mtime": 1792051733.022998,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e0aa36b24e1412083c2ffc260ffd84ce",
+    "semantic_hash": "e0aa36b24e1412083c2ffc260ffd84ce"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/storage/TextStoragePathsTest.kt": {
+    "mtime": 1792051521.7321713,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c341465e638768a368223be1a234a669",
+    "semantic_hash": "c341465e638768a368223be1a234a669"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/KsenaxNavigationContractTest.kt": {
+    "mtime": 1788555245.4918776,
+    "seen": 1794921785.8345125,
+    "ast_hash": "446546daeaaccb0a46ef6e5e848e6a24",
+    "semantic_hash": "446546daeaaccb0a46ef6e5e848e6a24"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/controllers/KsenaxDownloadStallTrackerTest.kt": {
+    "mtime": 1785410319.072588,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b34ef83fb7acf0fa8c5b11552adcf369",
+    "semantic_hash": "b34ef83fb7acf0fa8c5b11552adcf369"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/controllers/KsenaxModelRuntimeSettingsControllerTest.kt": {
+    "mtime": 1783165334.27749,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e70bf20b7220f5c0c3f2a65720dae729",
+    "semantic_hash": "e70bf20b7220f5c0c3f2a65720dae729"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/controllers/modelvalidation/KsenaxModelVerificationSessionRegistryTest.kt": {
+    "mtime": 1785410319.0735877,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e63306d23d542c6e158e03ec3d422a56",
+    "semantic_hash": "e63306d23d542c6e158e03ec3d422a56"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/controllers/modelvalidation/KsenaxPostInstallValidationControllerTest.kt": {
+    "mtime": 1785410319.074588,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c267a861cb07d3b97cf84d291c69cff9",
+    "semantic_hash": "c267a861cb07d3b97cf84d291c69cff9"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/helpers/KsenaxInstallUiStateReducerTest.kt": {
+    "mtime": 1785410319.074588,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2f34c16896e767fd09d8c35925e7a1b9",
+    "semantic_hash": "2f34c16896e767fd09d8c35925e7a1b9"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/main/bottombar/BottomBarImeGeometryTest.kt": {
+    "mtime": 1785410319.0755887,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ae02246275b42535e890bd02d57e4b99",
+    "semantic_hash": "ae02246275b42535e890bd02d57e4b99"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/main/chat/KsenaxModelVerificationUiMapperTest.kt": {
+    "mtime": 1785410319.0755887,
+    "seen": 1794921785.8345125,
+    "ast_hash": "ff3c47ca62b5ecc813aa16e99df3f353",
+    "semantic_hash": "ff3c47ca62b5ecc813aa16e99df3f353"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/main/download/KsenaxDownloadPresentationTest.kt": {
+    "mtime": 1785410319.0765884,
+    "seen": 1794921785.8345125,
+    "ast_hash": "cd40b3df18d2d9f48002cb9bf39542da",
+    "semantic_hash": "cd40b3df18d2d9f48002cb9bf39542da"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/main/download/KsenaxPostInstallVerificationUiMapperTest.kt": {
+    "mtime": 1785410319.0765884,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e115e850b8c7cd0e4cd828c51f53bb93",
+    "semantic_hash": "e115e850b8c7cd0e4cd828c51f53bb93"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/modelvalidation/KsenaxModelVerificationUiStateTest.kt": {
+    "mtime": 1785410319.0775886,
+    "seen": 1794921785.8345125,
+    "ast_hash": "76a843215e8452d32e690af677b88721",
+    "semantic_hash": "76a843215e8452d32e690af677b88721"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/main/settings/KsenaxSupportedTextModelSelectorTest.kt": {
+    "mtime": 1788555221.8012729,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c2fe7f52ee5b8def1928bc581751c6c2",
+    "semantic_hash": "c2fe7f52ee5b8def1928bc581751c6c2"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/theme/KsenaxThemeVisualsTest.kt": {
+    "mtime": 1785410319.078588,
+    "seen": 1794921785.8345125,
+    "ast_hash": "58ef1eeed38a9f1e207ffe5e806f5f20",
+    "semantic_hash": "58ef1eeed38a9f1e207ffe5e806f5f20"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/ChatLifecycleTest.kt": {
+    "mtime": 1792324573.411,
+    "seen": 1794921785.8345125,
+    "ast_hash": "26f941350ae7f2487552f4b50b02a897",
+    "semantic_hash": "26f941350ae7f2487552f4b50b02a897"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/ChatTestFixtures.kt": {
+    "mtime": 1792324573.439,
+    "seen": 1794921785.8345125,
+    "ast_hash": "9516835f7d717d142c8b5cf9db1d4db2",
+    "semantic_hash": "9516835f7d717d142c8b5cf9db1d4db2"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/agentic/KsenaxAgentTurnPresenterTest.kt": {
+    "mtime": 1794939494.9951403,
+    "seen": 1794941721.6416016,
+    "ast_hash": "a2c8e001412e07efd0949b3ba6ea5536",
+    "semantic_hash": "a2c8e001412e07efd0949b3ba6ea5536"
+  },
+  "build.gradle.kts": {
+    "mtime": 1785493520.173169,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7bc7b85fb157154c3f385ea136e7d833",
+    "semantic_hash": "7bc7b85fb157154c3f385ea136e7d833"
+  },
+  "gradlew": {
+    "mtime": 1781430532.3238368,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4f7a8a3a765f6f751d47568dc3bb913f",
+    "semantic_hash": "4f7a8a3a765f6f751d47568dc3bb913f"
+  },
+  "scripts/architecture/build_map.py": {
+    "mtime": 1794922078.2543757,
+    "seen": 1794922088.4707608,
+    "ast_hash": "85664e87546788ae86d34aa4f7b7eeb4",
+    "semantic_hash": "85664e87546788ae86d34aa4f7b7eeb4"
+  },
+  "scripts/code-metrics/build.gradle.kts": {
+    "mtime": 1782301764.8382287,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6c1badd1938d20604f273e13c0c215e0",
+    "semantic_hash": "6c1badd1938d20604f273e13c0c215e0"
+  },
+  "scripts/code-metrics/settings.gradle.kts": {
+    "mtime": 1782301098.116419,
+    "seen": 1794921785.8345125,
+    "ast_hash": "08481e79388e740b781d471e12c84720",
+    "semantic_hash": "08481e79388e740b781d471e12c84720"
+  },
+  "scripts/code-metrics/src/main/kotlin/CodeMetrics.kt": {
+    "mtime": 1782301101.7686863,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4cd662cd847782c60e21cca272f37aa4",
+    "semantic_hash": "4cd662cd847782c60e21cca272f37aa4"
+  },
+  "scripts/image-standardizer/build.gradle.kts": {
+    "mtime": 1785410319.0826097,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e45adcc03ced27aee1c682f9e504af76",
+    "semantic_hash": "e45adcc03ced27aee1c682f9e504af76"
+  },
+  "scripts/image-standardizer/settings.gradle.kts": {
+    "mtime": 1785410319.0826097,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7406e032ea0d75874b49526b1fc944c3",
+    "semantic_hash": "7406e032ea0d75874b49526b1fc944c3"
+  },
+  "scripts/image-standardizer/src/main/kotlin/ImageStandardizer.kt": {
+    "mtime": 1785410319.0836096,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d640a46dbc741a470f881f2455868f60",
+    "semantic_hash": "d640a46dbc741a470f881f2455868f60"
+  },
+  "settings.gradle.kts": {
+    "mtime": 1785493520.1756895,
+    "seen": 1794921785.8345125,
+    "ast_hash": "f3d1bd5bd938169d75de602b597ed999",
+    "semantic_hash": "f3d1bd5bd938169d75de602b597ed999"
+  },
+  "AGENTS.md": {
+    "mtime": 1794921714.5664034,
+    "seen": 1794921785.8345125,
+    "ast_hash": "52a3e81d246512c12f9981841327668b",
+    "semantic_hash": "52a3e81d246512c12f9981841327668b"
+  },
+  "README.md": {
+    "mtime": 1788531982.2917657,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6448ed8dd47cafa95b838aa136c9779b",
+    "semantic_hash": "6448ed8dd47cafa95b838aa136c9779b"
+  },
+  "addon-contract/AGENTS.md": {
+    "mtime": 1785493519.8144112,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e1aa642e4c9b08aef732ab7140865be0",
+    "semantic_hash": "e1aa642e4c9b08aef732ab7140865be0"
+  },
+  "app/src/androidTest/assets/qwen3-0.6b-0.13.1.jinja": {
+    "mtime": 1791294463.9172797,
+    "seen": 1794921785.8345125,
+    "ast_hash": "e1e75091ef310d2e43e5450d229b59af",
+    "semantic_hash": "e1e75091ef310d2e43e5450d229b59af"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/AGENTS.md": {
+    "mtime": 1788532942.8470538,
+    "seen": 1794921785.8345125,
+    "ast_hash": "4cc22128920798a018fab9b261e09938",
+    "semantic_hash": "4cc22128920798a018fab9b261e09938"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/banner/AGENTS.md": {
+    "mtime": 1785493520.0686653,
+    "seen": 1794921785.8345125,
+    "ast_hash": "616e80c8e5e2995a47b78f589721327d",
+    "semantic_hash": "616e80c8e5e2995a47b78f589721327d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/catalog/AGENTS.md": {
+    "mtime": 1785493520.0706651,
+    "seen": 1794921785.8345125,
+    "ast_hash": "529e35e2efe2f15e2b9384328d0e6b0a",
+    "semantic_hash": "529e35e2efe2f15e2b9384328d0e6b0a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/coordination/AGENTS.md": {
+    "mtime": 1785493520.0892184,
+    "seen": 1794921785.8345125,
+    "ast_hash": "be1812e091764b5d815d11e541847996",
+    "semantic_hash": "be1812e091764b5d815d11e541847996"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/discovery/AGENTS.md": {
+    "mtime": 1785493520.096367,
+    "seen": 1794921785.8345125,
+    "ast_hash": "2e405039a89b655c233e7a27ab4a75f5",
+    "semantic_hash": "2e405039a89b655c233e7a27ab4a75f5"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/download/AGENTS.md": {
+    "mtime": 1788532944.4550855,
+    "seen": 1794921785.8345125,
+    "ast_hash": "5728c853fdf52e4dc1691b90818809d9",
+    "semantic_hash": "5728c853fdf52e4dc1691b90818809d9"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/modelprovider/AGENTS.md": {
+    "mtime": 1785493520.1079226,
+    "seen": 1794921785.8345125,
+    "ast_hash": "65b5f5173ae4de6c860da4c1d70530da",
+    "semantic_hash": "65b5f5173ae4de6c860da4c1d70530da"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/presentation/AGENTS.md": {
+    "mtime": 1785493520.1153128,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8d36fcb0c8bb117953ed236f59f4b4da",
+    "semantic_hash": "8d36fcb0c8bb117953ed236f59f4b4da"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/registry/AGENTS.md": {
+    "mtime": 1785493520.1208873,
+    "seen": 1794921785.8345125,
+    "ast_hash": "19eee5a454056897dd896fc47959de4c",
+    "semantic_hash": "19eee5a454056897dd896fc47959de4c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/remote/AGENTS.md": {
+    "mtime": 1785493520.1300108,
+    "seen": 1794921785.8345125,
+    "ast_hash": "c22daecd5c11082159d991a0a2860125",
+    "semantic_hash": "c22daecd5c11082159d991a0a2860125"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/storage/AGENTS.md": {
+    "mtime": 1788532943.63154,
+    "seen": 1794921785.8345125,
+    "ast_hash": "7da5e048095544eadce0000603c7a31a",
+    "semantic_hash": "7da5e048095544eadce0000603c7a31a"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/AGENTS.md": {
+    "mtime": 1794940811.5946147,
+    "seen": 1794941721.6416016,
+    "ast_hash": "0c03eaa4f2bb65e7d873889417bd3911",
+    "semantic_hash": "0c03eaa4f2bb65e7d873889417bd3911"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/MODEL-SESSION MODULE.md": {
+    "mtime": 1794939996.6126926,
+    "seen": 1794941721.6416016,
+    "ast_hash": "f896c5147ccfd30c1f22641fd964f85c",
+    "semantic_hash": "f896c5147ccfd30c1f22641fd964f85c"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/AGENTS.md": {
+    "mtime": 1794940121.0651083,
+    "seen": 1794941721.6416016,
+    "ast_hash": "d22f7b3df2f8c7a98080ff436335b4fc",
+    "semantic_hash": "d22f7b3df2f8c7a98080ff436335b4fc"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/AGENTS.md": {
+    "mtime": 1792082781.8568397,
+    "seen": 1794921785.8345125,
+    "ast_hash": "48a4b1e8651e4de6358490b79371fd93",
+    "semantic_hash": "48a4b1e8651e4de6358490b79371fd93"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/download/SPEC-002.md": {
+    "mtime": 1792049940.7099876,
+    "seen": 1794921785.8345125,
+    "ast_hash": "086cae42483a05bb3e4c37f59e773442",
+    "semantic_hash": "086cae42483a05bb3e4c37f59e773442"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/storage/AGENTS.md": {
+    "mtime": 1792347799.985,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d2720b7716530b12ca3df98db6b93a16",
+    "semantic_hash": "d2720b7716530b12ca3df98db6b93a16"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/components/AGENTS.md": {
+    "mtime": 1782737319.6547368,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8d68ad5146eca0feb043f7a97d724654",
+    "semantic_hash": "8d68ad5146eca0feb043f7a97d724654"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/controllers/AGENTS.md": {
+    "mtime": 1791114924.5368342,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d768748e44ce2ae7f7049eef95e17758",
+    "semantic_hash": "d768748e44ce2ae7f7049eef95e17758"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/helpers/AGENTS.md": {
+    "mtime": 1788555041.1295662,
+    "seen": 1794921785.8345125,
+    "ast_hash": "a0d8e4daf2e8e910a0301438ec05df9d",
+    "semantic_hash": "a0d8e4daf2e8e910a0301438ec05df9d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/overlays/modelvalidation/AGENTS.md": {
+    "mtime": 1788532945.1907415,
+    "seen": 1794921785.8345125,
+    "ast_hash": "64cb21ef102857f4a56ba7fa3d9a6622",
+    "semantic_hash": "64cb21ef102857f4a56ba7fa3d9a6622"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/AGENTS.md": {
+    "mtime": 1794940121.2061687,
+    "seen": 1794941721.6416016,
+    "ast_hash": "c6027623591a7d036f32677a73913d59",
+    "semantic_hash": "c6027623591a7d036f32677a73913d59"
+  },
+  "docs/FG-narrow-routing-20261009.md": {
+    "mtime": 1791534074.1235096,
+    "seen": 1794921785.8345125,
+    "ast_hash": "70e65bca9403ae7e7cc176b30e899fbc",
+    "semantic_hash": "70e65bca9403ae7e7cc176b30e899fbc"
+  },
+  "docs/SPEC-001-routing.md": {
+    "mtime": 1791151629.3939147,
+    "seen": 1794921785.8345125,
+    "ast_hash": "6c5148b427fc6e6d6931cbb7b7b316d7",
+    "semantic_hash": "6c5148b427fc6e6d6931cbb7b7b316d7"
+  },
+  "docs/SPEC-001A-live-routing.md": {
+    "mtime": 1791276793.1684253,
+    "seen": 1794921785.8345125,
+    "ast_hash": "471a022b794909ed2010c52f57645b60",
+    "semantic_hash": "471a022b794909ed2010c52f57645b60"
+  },
+  "docs/SPEC-001B-qwen-routing.md": {
+    "mtime": 1791534165.3566315,
+    "seen": 1794921785.8345125,
+    "ast_hash": "d632344e192f016d10a95978d7f59baf",
+    "semantic_hash": "d632344e192f016d10a95978d7f59baf"
+  },
+  "docs/SPEC-001C-chat-audit.md": {
+    "mtime": 1791318062.6736572,
+    "seen": 1794921785.8345125,
+    "ast_hash": "57f89c3e7255dc5ee52c6ae5ab08828f",
+    "semantic_hash": "57f89c3e7255dc5ee52c6ae5ab08828f"
+  },
+  "docs/SPEC-001C-live-chat.md": {
+    "mtime": 1791531978.96424,
+    "seen": 1794921785.8345125,
+    "ast_hash": "3b06c24e72df8e92fd80fed1e3614e2b",
+    "semantic_hash": "3b06c24e72df8e92fd80fed1e3614e2b"
+  },
+  "docs/SPEC-002A-storage-audit.md": {
+    "mtime": 1792082948.8872218,
+    "seen": 1794921785.8345125,
+    "ast_hash": "abba2b1a1354738099156c6e4318873f",
+    "semantic_hash": "abba2b1a1354738099156c6e4318873f"
+  },
+  "notes/RELEASE-SIGNING.md": {
+    "mtime": 1785496792.812532,
+    "seen": 1794921785.8345125,
+    "ast_hash": "bc46b3b99766c4ac7ad9fab1a2492900",
+    "semantic_hash": "bc46b3b99766c4ac7ad9fab1a2492900"
+  },
+  "scripts/code-metrics/README.md": {
+    "mtime": 1782301939.5147395,
+    "seen": 1794921785.8345125,
+    "ast_hash": "b70ed3c0efdd5f11443ec377a7c10a1e",
+    "semantic_hash": "b70ed3c0efdd5f11443ec377a7c10a1e"
+  },
+  "scripts/image-standardizer/README.md": {
+    "mtime": 1785410319.0826097,
+    "seen": 1794921785.8345125,
+    "ast_hash": "8f35add15fa77462a324e9cc5d883002",
+    "semantic_hash": "8f35add15fa77462a324e9cc5d883002"
+  },
+  "app/schemas/com.kolesnikovprod.ksetaorch.storage.chat.data.local.OKxChatDatabase/3.json": {
+    "mtime": 1794938502.9807193,
+    "seen": 1794941721.641033,
+    "ast_hash": "0d283529644b9757d7e6341f18ffec72",
+    "semantic_hash": "0d283529644b9757d7e6341f18ffec72"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/ui/main/bottombar/BottomBarAccessibilityTest.kt": {
+    "mtime": 1794939338.0194542,
+    "seen": 1794941721.641033,
+    "ast_hash": "43ed330c27e1aecdadbdf6d3aa25060d",
+    "semantic_hash": "43ed330c27e1aecdadbdf6d3aa25060d"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelContextBudget.kt": {
+    "mtime": 1794939964.1374235,
+    "seen": 1794941721.6416016,
+    "ast_hash": "09c621a1f1740b6ebb0c1b42f8c84298",
+    "semantic_hash": "09c621a1f1740b6ebb0c1b42f8c84298"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/internal/litert/PersistentConversationReusePolicy.kt": {
+    "mtime": 1794939855.6051378,
+    "seen": 1794941721.6416016,
+    "ast_hash": "14ec44b7e40ac1b633d9c15a10e55c94",
+    "semantic_hash": "14ec44b7e40ac1b633d9c15a10e55c94"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/internal/litert/ResponseSizeGuard.kt": {
+    "mtime": 1794939964.4167662,
+    "seen": 1794941721.6416016,
+    "ast_hash": "a860125901089129210aa27370632b52",
+    "semantic_hash": "a860125901089129210aa27370632b52"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/runtime/KsenaxAgentExecutionLimits.kt": {
+    "mtime": 1794939494.327332,
+    "seen": 1794941721.6416016,
+    "ast_hash": "9d42b00ef3f93027a946680a3c61af08",
+    "semantic_hash": "9d42b00ef3f93027a946680a3c61af08"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/runtime/TurnExecution.kt": {
+    "mtime": 1794939494.6227274,
+    "seen": 1794941721.6416016,
+    "ast_hash": "29cbec1486a78c74c1b037a42e8a9fc2",
+    "semantic_hash": "29cbec1486a78c74c1b037a42e8a9fc2"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/serialization/BoundedJsonObjectReader.kt": {
+    "mtime": 1794938469.6447794,
+    "seen": 1794941721.6416016,
+    "ast_hash": "5d652ffc8c9ccf303ebec37a79118b74",
+    "semantic_hash": "5d652ffc8c9ccf303ebec37a79118b74"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/work/turn/KsenaxAgentTurnCancellation.kt": {
+    "mtime": 1794938813.7185862,
+    "seen": 1794941721.6416016,
+    "ast_hash": "e728b5f666202c6d0d868879c84efc2f",
+    "semantic_hash": "e728b5f666202c6d0d868879c84efc2f"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelContextBudgetTest.kt": {
+    "mtime": 1794939964.6967702,
+    "seen": 1794941721.6416016,
+    "ast_hash": "c9342b89fd120d0de6a7475253638e43",
+    "semantic_hash": "c9342b89fd120d0de6a7475253638e43"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelPayloadLimitsTest.kt": {
+    "mtime": 1794940209.1758466,
+    "seen": 1794941721.6416016,
+    "ast_hash": "1be212c84ff058a41e2b06b9440c4adb",
+    "semantic_hash": "1be212c84ff058a41e2b06b9440c4adb"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/model/PersistentConversationReusePolicyTest.kt": {
+    "mtime": 1794939856.1818175,
+    "seen": 1794941721.6416016,
+    "ast_hash": "86590efd572ff8cf3b417034ee8ad67f",
+    "semantic_hash": "86590efd572ff8cf3b417034ee8ad67f"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/model/ResponseSizeGuardTest.kt": {
+    "mtime": 1794939964.848657,
+    "seen": 1794941721.6416016,
+    "ast_hash": "648b0fcb7ae6c7f44c6052ed02fb7333",
+    "semantic_hash": "648b0fcb7ae6c7f44c6052ed02fb7333"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/flashlight/TorchExecutorTest.kt": {
+    "mtime": 1794938789.6034784,
+    "seen": 1794941721.6416016,
+    "ast_hash": "6c1bcb91a5eb8bc238a5a4b62ca7c0ad",
+    "semantic_hash": "6c1bcb91a5eb8bc238a5a4b62ca7c0ad"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/chat/AgenticChatLifecycleTest.kt": {
+    "mtime": 1794940758.1711183,
+    "seen": 1794941721.6416016,
+    "ast_hash": "adb11aa6835be8da2f3ef1837c5c9483",
+    "semantic_hash": "adb11aa6835be8da2f3ef1837c5c9483"
+  },
+  "docs/ADR-0001-bounded-agent-runtime.md": {
+    "mtime": 1794940646.7370515,
+    "seen": 1794941721.6416016,
+    "ast_hash": "e48f574607746c3832a32d4d23316b23",
+    "semantic_hash": "e48f574607746c3832a32d4d23316b23"
+  },
+  "docs/agent-runtime-reconstruction-0.4.md": {
+    "mtime": 1794941015.0392814,
+    "seen": 1794941721.6416016,
+    "ast_hash": "9462da7c0639b0794734814cfefd392a",
+    "semantic_hash": "9462da7c0639b0794734814cfefd392a"
+  }
+}

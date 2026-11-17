@@ -7,11 +7,12 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.kolesnikovprod.ksetaorch.KsenaxAndroidApplication
 import com.kolesnikovprod.ksetaorch.communication.work.turn.KsenaxAgentTurnRuntime
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.KsenaxChatRepository
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxMessageRole
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredChat
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredChatMode
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredMessage
+import com.kolesnikovprod.ksetaorch.communication.work.turn.KsenaxAgentTurnCancellation
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.OKxChatRepository
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxMessageRole
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredChat
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredChatMode
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredMessage
 import com.kolesnikovprod.ksetaorch.ui.controllers.KsenaxAgentRuntimeController
 import com.kolesnikovprod.ksetaorch.ui.controllers.modelvalidation.KsenaxGemmaVerificationResult
 import com.kolesnikovprod.ksetaorch.ui.controllers.modelvalidation.KsenaxGemmaVerificationStage
@@ -21,6 +22,7 @@ import com.kolesnikovprod.ksetaorch.ui.viewmodels.chat.KSENAX_MODEL_VERIFICATION
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.chat.basic.KsenaxBasicModelFailureStage
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.chat.basic.KsenaxBasicModelGateState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -31,9 +33,12 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 private const val ChatTitleMaxLength = 48
 private const val ActiveChatIdStateKey = "agentic_chat_active_chat_id"
+private const val InitialMessageConsumedStateKey = "agentic_chat_initial_message_consumed"
 
 /**
  * Presentation-контур реального агентного диалога.
@@ -63,7 +68,7 @@ class KsenaxAgenticChatViewModel(
     private val initialWorkspaceTreeUri: String?,
     private val initialWorkspaceDisplayPath: String,
     private val savedStateHandle: SavedStateHandle,
-    private val chatRepository: KsenaxChatRepository,
+    private val chatRepository: OKxChatRepository,
     private val workspaceController: KsenaxAgentRuntimeController,
     private val integrityController: KsenaxModelIntegrityVerifier,
     val modelTitle: String,
@@ -81,7 +86,7 @@ class KsenaxAgenticChatViewModel(
     private val effectChannel = Channel<KsenaxAgenticChatEffect>(Channel.BUFFERED)
     val effects = effectChannel.receiveAsFlow()
 
-    private var latestStoredChats: List<KsenaxStoredChat> = emptyList()
+    private var latestStoredChats: List<OKxStoredChat> = emptyList()
     private var coordinator: KsenaxAgentTurnRuntime? = null
     private var verificationJob: Job? = null
     private var turnJob: Job? = null
@@ -96,14 +101,14 @@ class KsenaxAgenticChatViewModel(
                 val state = mutableUiState.value
                 val activeStoredChat = chats.firstOrNull { it.id == state.activeChatId }
                 val transientWasPersisted = state.transientUserText != null &&
-                    activeStoredChat?.messages?.lastOrNull { it.role == KsenaxMessageRole.User }
+                    activeStoredChat?.messages?.lastOrNull { it.role == OKxMessageRole.User }
                         ?.text == state.transientUserText
 
                 mutableUiState.update { current ->
                     current.copy(
                         chats = chats
-                            .filter { it.mode == KsenaxStoredChatMode.Agentic }
-                            .map(KsenaxStoredChat::toPresentationChat),
+                            .filter { it.mode == OKxStoredChatMode.Agentic }
+                            .map(OKxStoredChat::toPresentationChat),
                         workspaceTreeUri =
                             if (activeStoredChat != null) {
                                 activeStoredChat.workspaceTreeUri
@@ -132,7 +137,10 @@ class KsenaxAgenticChatViewModel(
         hasEntered = true
 
         val normalizedMessage = initialMessage?.trim().orEmpty()
-        if (normalizedMessage.isNotEmpty()) {
+        if (normalizedMessage.isNotEmpty() && savedStateHandle.get<Boolean>(InitialMessageConsumedStateKey) != true) {
+            // После восстановления неизвестно, успел ли Android выполнить эффект.
+            // Initial navigation event нельзя автоматически исполнять второй раз.
+            savedStateHandle[InitialMessageConsumedStateKey] = true
             mutableUiState.update { it.copy(transientUserText = normalizedMessage) }
             startModelVerification(normalizedMessage, isInitialMessage = true)
         }
@@ -222,6 +230,7 @@ class KsenaxAgenticChatViewModel(
     fun onChatSelected(chatId: Long) {
         if (mutableUiState.value.isRunning) return
         val chat = latestStoredChats.firstOrNull { it.id == chatId } ?: return
+        onCancelVerification()
         coordinator = null
         savedStateHandle[ActiveChatIdStateKey] = chatId
         mutableUiState.update {
@@ -243,6 +252,7 @@ class KsenaxAgenticChatViewModel(
      * @since 0.4
      */
     fun onNewChatClick() {
+        onCancelVerification()
         if (mutableUiState.value.isRunning) {
             exitAfterTurnStops = true
             onStopTurn()
@@ -258,6 +268,7 @@ class KsenaxAgenticChatViewModel(
      */
     fun onDeleteChatRequested(chatId: Long) {
         val isActive = mutableUiState.value.activeChatId == chatId
+        if (isActive) onCancelVerification()
         if (isActive && mutableUiState.value.isRunning) {
             deleteAfterTurnStops = chatId
             onStopTurn()
@@ -273,8 +284,10 @@ class KsenaxAgenticChatViewModel(
         messageText: String,
         isInitialMessage: Boolean,
     ) {
-        verificationJob?.cancel()
-        verificationJob = viewModelScope.launch {
+        if (verificationJob?.isActive == true || mutableUiState.value.isRunning) return
+        mutableUiState.update { it.copy(modelGateState = KsenaxBasicModelGateState.CheckingPresence) }
+        verificationJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
             val verification = integrityController.verifyOnce { stage ->
                 mutableUiState.update {
                     it.copy(
@@ -287,6 +300,7 @@ class KsenaxAgenticChatViewModel(
                     )
                 }
             }
+            currentCoroutineContext().ensureActive()
 
             when (verification) {
                 KsenaxGemmaVerificationResult.Missing -> showGateFailure(
@@ -301,6 +315,11 @@ class KsenaxAgenticChatViewModel(
                     messageText,
                     isInitialMessage,
                 )
+            }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                showGateFailure(error.toPreparationMessage("Не удалось проверить модели"), KsenaxBasicModelFailureStage.Integrity)
             }
         }
     }
@@ -337,6 +356,7 @@ class KsenaxAgenticChatViewModel(
                     )
                 }
         }.onFailure { error ->
+            if (error is CancellationException) throw error
             showGateFailure(
                 error.toPreparationMessage("Не удалось подготовить agent runtime"),
                 KsenaxBasicModelFailureStage.Preparation,
@@ -348,6 +368,7 @@ class KsenaxAgenticChatViewModel(
         messageText: String,
         isInitialMessage: Boolean,
     ) {
+        if (mutableUiState.value.isRunning) return
         val activeCoordinator = coordinator ?: run {
             mutableUiState.update {
                 it.copy(
@@ -358,10 +379,11 @@ class KsenaxAgenticChatViewModel(
             return
         }
 
-        turnJob?.cancel()
-        turnJob = viewModelScope.launch {
+        mutableUiState.update { it.copy(isRunning = true, errorMessage = null) }
+        turnJob = viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             var chatId: Long? = null
             var finalWasPersisted = false
+            var observedResult: com.kolesnikovprod.ksetaorch.communication.work.turn.KsenaxAgentTurnResult? = null
             try {
                 val persistedChatId = persistUserMessage(messageText)
                 chatId = persistedChatId
@@ -390,6 +412,7 @@ class KsenaxAgenticChatViewModel(
                         )
                     },
                 )
+                observedResult = result
                 persistAgentMessage(
                     chatId = persistedChatId,
                     text = KsenaxAgentTurnPresenter.resultText(result),
@@ -402,12 +425,16 @@ class KsenaxAgenticChatViewModel(
                         withContext(NonCancellable) {
                             persistAgentMessage(
                                 chatId = persistedChatId,
-                                text = "Запрос отменён.",
+                                text = (cancellation as? KsenaxAgentTurnCancellation)?.partialResult
+                                    ?.let(KsenaxAgentTurnPresenter::resultText)
+                                    ?: observedResult?.let(KsenaxAgentTurnPresenter::resultText)
+                                    ?: "Запрос отменён; уже начатое Android-действие могло завершиться.",
                                 isFinal = true,
                             )
                         }
                     }
                 }
+                throw cancellation
             } catch (error: Exception) {
                 chatId?.let { persistedChatId ->
                     withContext(NonCancellable) {
@@ -423,7 +450,7 @@ class KsenaxAgenticChatViewModel(
                     it.copy(errorMessage = error.message ?: "Ошибка agentic-запроса.")
                 }
             } finally {
-                mutableUiState.update { it.copy(isRunning = false) }
+                mutableUiState.update { it.copy(isRunning = false, transientUserText = null) }
                 if (exitAfterTurnStops) {
                     exitAfterTurnStops = false
                     effectChannel.trySend(KsenaxAgenticChatEffect.ExitToMain)
@@ -442,11 +469,20 @@ class KsenaxAgenticChatViewModel(
         }
     }
 
+    /** Останавливает работу перед явным переходом; rotation не вызывает этот метод.
+     * @author Stephan Kolesnikov
+     * @since 0.4
+     */
+    fun onLeaveForNavigation() {
+        onCancelVerification()
+        turnJob?.cancel()
+    }
+
     private suspend fun persistUserMessage(messageText: String): Long {
         val now = System.currentTimeMillis()
         val state = mutableUiState.value
-        val message = KsenaxStoredMessage(
-            role = KsenaxMessageRole.User,
+        val message = OKxStoredMessage(
+            role = OKxMessageRole.User,
             text = messageText,
             createdAtEpochMillis = now,
         )
@@ -454,8 +490,8 @@ class KsenaxAgenticChatViewModel(
             chatRepository.appendMessage(chatId, message)
             chatId
         } ?: chatRepository.saveChat(
-            KsenaxStoredChat(
-                mode = KsenaxStoredChatMode.Agentic,
+            OKxStoredChat(
+                mode = OKxStoredChatMode.Agentic,
                 title = messageText.toChatTitle(),
                 workspaceTreeUri = state.workspaceTreeUri,
                 workspaceDisplayPath = state.workspaceDisplayPath,
@@ -475,8 +511,8 @@ class KsenaxAgenticChatViewModel(
         if (normalized.isEmpty()) return
         chatRepository.appendMessage(
             chatId = chatId,
-            message = KsenaxStoredMessage(
-                role = KsenaxMessageRole.Assistant,
+            message = OKxStoredMessage(
+                role = OKxMessageRole.Assistant,
                 text = normalized,
                 createdAtEpochMillis = System.currentTimeMillis(),
                 isFinalAgenticStep = isFinal,

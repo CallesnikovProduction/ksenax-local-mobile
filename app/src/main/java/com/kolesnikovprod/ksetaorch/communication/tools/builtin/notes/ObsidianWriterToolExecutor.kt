@@ -13,7 +13,6 @@ import com.kolesnikovprod.ksetaorch.communication.tools.contracts.KsenaxToolExec
 import com.kolesnikovprod.ksetaorch.communication.tools.contracts.KsenaxToolResult
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileFormat
 import com.kolesnikovprod.ksetaorch.storage.KsenaxTextFileResolver
-import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileReadResult
 import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileWriteResult
 import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
@@ -146,32 +145,23 @@ class ObsidianWriterToolExecutor(
         )
 
         return try {
-            val existingText = when (val readResult = fileResolver.readText(fileName)) {
-                is KsenaxTextFileReadResult.Success  -> readResult.text
-                is KsenaxTextFileReadResult.NotFound -> null
-                is KsenaxTextFileReadResult.Failure  -> return KsenaxToolResult.Failure(
-                    callId    = call.id,
-                    toolName  = call.name,
-                    reason    = readResult.message,
-                    errorCode = "NOTE_READ_FAILED",
+            var shouldAppend = false
+            val writeResult = fileResolver.updateText(
+                fileName = fileName,
+                format = KsenaxTextFileFormat.MARKDOWN,
+            ) { existingText ->
+                shouldAppend = !existingText.isNullOrBlank()
+                buildFinalMarkdownText(
+                    existingText = existingText,
+                    newMarkdownBlock = if (shouldAppend) appendMarkdownBlock else newFileMarkdownBlock,
+                    performedAt = createdAt,
                 )
             }
-            val shouldAppend = !existingText.isNullOrBlank()
             val action = if (shouldAppend) {
                 ObsidianNoteAction.EDITED
             } else {
                 ObsidianNoteAction.CREATED
             }
-            val finalText = buildFinalMarkdownText(
-                existingText     = existingText,
-                newMarkdownBlock = if (shouldAppend) appendMarkdownBlock else newFileMarkdownBlock,
-                performedAt      = createdAt,
-            )
-            val writeResult = fileResolver.writeText(
-                fileName = fileName,
-                text     = finalText,
-                format   = KsenaxTextFileFormat.MARKDOWN,
-            )
 
             buildResultFromWriteResult(
                 call         = call,

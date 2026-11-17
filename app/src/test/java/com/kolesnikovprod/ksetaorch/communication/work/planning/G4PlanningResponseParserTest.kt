@@ -11,6 +11,47 @@ import org.junit.Test
  * @since 0.4
  */
 class G4PlanningResponseParserTest {
+    @Test fun `rejects duplicate escaped and nested planner keys`() {
+        listOf(
+            """{"type":"plan","type":"refusal","reason":"no"}""",
+            """{"type":"plan","steps":[{"action":"torch_on","act\u0069on":"torch_off","input":{}}]}""",
+            """{"type":"plan","steps":[{"action":"alarm_after_minutes","input":{"minutes":5,"minutes":10}}]}""",
+        ).forEach { source ->
+            assertTrue(source, G4PlanningResponseParser.parse(source, setOf("torch_on", "torch_off", "alarm_after_minutes")) is PlanningParseResult.Failure)
+        }
+    }
+
+    @Test fun `rejects unknown and conflicting envelope and step fields`() {
+        listOf(
+            """{"type":"plan","risk_level":"low","steps":[{"action":"torch_on","input":{}}]}""",
+            """{"type":"refusal","reason":"no","steps":[{"action":"torch_on"}]}""",
+            """{"type":"clarification","question":"Что?","requiresConfirmation":false}""",
+            """{"type":"plan","steps":[{"action":"torch_on","requires_confirmation":false,"input":{}}]}""",
+            """{"type":"plan","steps":[{"action":"torch_on","action_name":"torch_off","input":{}}]}""",
+            """{"type":"plan","steps":[{"action":"torch_on","instruction":"one","command":"two","input":{}}]}""",
+            """{"type":"plan","comment":false,"steps":[{"action":"torch_on","input":{}}]}""",
+        ).forEach { source ->
+            assertTrue(source, G4PlanningResponseParser.parse(source, setOf("torch_on", "torch_off")) is PlanningParseResult.Failure)
+        }
+    }
+
+    @Test fun `rejects oversized and deeply nested responses before materializing JSON`() {
+        val oversized = """{"type":"refusal","reason":"${"x".repeat(65_536)}"}"""
+        val deep = """{"type":"plan","steps":[{"action":"torch_on","input":{"x":${"[".repeat(33)}0${"]".repeat(33)}}}]}"""
+        listOf(oversized, deep).forEach { source ->
+            assertTrue(G4PlanningResponseParser.parse(source, setOf("torch_on")) is PlanningParseResult.Failure)
+        }
+    }
+
+    @Test fun `accepts aliases separately and preserves nested content without treating text as keys`() {
+        val source = """{"type":"plan","comment":"Короткий комментарий","steps":[{"action_name":"obsidian_note_write","command":"Запиши заметку","input":{"title":"Текст","markdown_body":"Текст \"action\": и {скобки} внутри строки","metadata":{"title":"Вложенное значение"}}}]}"""
+        val result = G4PlanningResponseParser.parse(source, setOf("obsidian_note_write")) as PlanningParseResult.Success
+        val plan = result.plan as KsenaxWorkPlan.ActionPlan
+        assertEquals("obsidian_note_write", plan.steps.single().actionName)
+        assertEquals("Запиши заметку", plan.steps.single().instruction)
+        assertTrue(plan.steps.single().plannerInputJson!!.contains("Вложенное значение"))
+    }
+
     @Test fun `accepts one exact JSON fence without repairing its body`() {
         val json = """{"type":"plan","steps":[{"action":"torch_on","input":{}}]}"""
         assertTrue(G4PlanningResponseParser.parse("```json\n$json\n```", setOf("torch_on")) is PlanningParseResult.Success)

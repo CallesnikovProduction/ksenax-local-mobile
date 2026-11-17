@@ -7,4 +7,4 @@ package com.kolesnikovprod.ksetaorch.ui.viewmodels.chat
  * чтобы пока не менять созданные chat-ViewModel.
  */
 typealias KsenaxChatRepository =
-    com.kolesnikovprod.ksetaorch.storage.chat.domain.KsenaxChatRepository
+    com.kolesnikovprod.ksetaorch.storage.chat.domain.OKxChatRepository

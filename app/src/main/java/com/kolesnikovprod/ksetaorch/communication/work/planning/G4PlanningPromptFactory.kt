@@ -35,7 +35,7 @@ internal class G4PlanningPromptFactory(
             "Planning prompt userText must not be blank."
         }
 
-        val prompt = buildString {
+        val instruction = buildString {
             appendLine("Plan the requested Android actions. Do not execute, chat, or explain the plan.")
             appendLine("Return one compact raw JSON object, starting with { and ending with }. No Markdown fences. Escape newlines inside strings as \\n.")
             appendLine("Current local date-time: $nowIso")
@@ -67,15 +67,11 @@ internal class G4PlanningPromptFactory(
             appendLine("- For note analysis include title and analysis_markdown with concrete generated analysis.")
             appendLine("- For calendar use one start_local_date_time as yyyy-MM-dd'T'HH:mm; never calculate epoch millis or alternative delay/all_day fields. Missing exact time requires clarification.")
             appendLine("- Resolve Russian date/time words against Current local date-time: 'восьмое июля' means YYYY-07-08, 'семнадцать часов вечера' means 17:00.")
-            appendLine()
-            appendLine("User request:")
-            append(userText)
         }
 
         return KsenaxModelRequest(
-            prompt = prompt,
-            systemInstruction =
-                "You are a deterministic Android action planner. Return one raw JSON object without Markdown fences. Generate finished Russian note content inside markdown_body; do not defer writing it.",
+            prompt = userText,
+            systemInstruction = instruction,
             profile = KsenaxModelTaskProfile.ROUTER,
         )
     }

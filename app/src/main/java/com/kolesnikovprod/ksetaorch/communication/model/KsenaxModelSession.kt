@@ -132,6 +132,8 @@ interface KsenaxModelSession {
      * Отмена корутины, которая собирает Flow, должна остановить текущую
      * генерацию LiteRT-LM. Реализация может сбросить persistent conversation,
      * если runtime не гарантирует откат частично сгенерированного turn-а.
+     * `request.replacePersistentContext` атомарно заменяет прежний KV полным
+     * снимком контекста до нового turn-а, включая случай равной system instruction.
      *
      * @since 0.2
      */

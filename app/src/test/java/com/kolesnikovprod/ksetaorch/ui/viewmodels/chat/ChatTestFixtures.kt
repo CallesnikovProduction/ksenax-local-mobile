@@ -1,7 +1,7 @@
 package com.kolesnikovprod.ksetaorch.ui.viewmodels.chat
 
 import com.kolesnikovprod.ksetaorch.communication.model.*
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.KsenaxChatRepository
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.OKxChatRepository
 import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.*
 import com.kolesnikovprod.ksetaorch.ui.controllers.modelvalidation.*
 import kotlinx.coroutines.CompletableDeferred
@@ -41,9 +41,9 @@ internal class ChatTestSession : KsenaxModelSession {
  * @author Stephan Kolesnikov
  * @since 0.4
  */
-internal class ChatTestRepository : KsenaxChatRepository {
-    override val chats = MutableStateFlow<List<KsenaxStoredChat>>(emptyList())
-    private var stored = emptyList<KsenaxStoredChat>()
+internal class ChatTestRepository : OKxChatRepository {
+    override val chats = MutableStateFlow<List<OKxStoredChat>>(emptyList())
+    private var stored = emptyList<OKxStoredChat>()
     var pauseNotifications = false
     var writeBarrier: CompletableDeferred<Unit>? = null
     var userWritesStarted = 0
@@ -55,15 +55,15 @@ internal class ChatTestRepository : KsenaxChatRepository {
         writeBarrier?.await()
         if (failNextWrite) { failNextWrite = false; error("write failed") }
     }
-    override suspend fun saveChat(chat: KsenaxStoredChat): Long {
+    override suspend fun saveChat(chat: OKxStoredChat): Long {
         beforeWrite()
         val id = chat.id.takeIf { it != 0L } ?: ((stored.maxOfOrNull { it.id } ?: 0) + 1)
         stored = stored.filterNot { it.id == id } + chat.copy(id = id)
         publish()
         return id
     }
-    override suspend fun appendMessage(chatId: Long, message: KsenaxStoredMessage): Long {
-        if (message.role == KsenaxMessageRole.User) beforeWrite()
+    override suspend fun appendMessage(chatId: Long, message: OKxStoredMessage): Long {
+        if (message.role == OKxMessageRole.User) beforeWrite()
         val chat = stored.single { it.id == chatId }
         stored = stored.map { if (it.id == chatId) chat.copy(messages = chat.messages + message) else it }
         publish()

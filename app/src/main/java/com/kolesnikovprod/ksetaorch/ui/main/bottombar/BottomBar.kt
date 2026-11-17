@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
@@ -469,6 +471,9 @@ private fun PixelizedBottomBar(
                         buttonSize = BottomBarActionButtonSize,
                         onClick = onMicClick,
                         frameBrush = microphoneBrush,
+                        modifier = Modifier.semantics {
+                            contentDescription = if (isRecordingVoice) "Остановить запись" else "Голосовой ввод"
+                        },
                     ) { pressed ->
                         GradientIcon(
                             drawableId = R.drawable.bb_microphone,
@@ -489,6 +494,9 @@ private fun PixelizedBottomBar(
                 ButtonAsPixeledFrame(
                     buttonSize = BottomBarActionButtonSize,
                     frameBrush = theme.controlsBrush,
+                    modifier = Modifier.semantics {
+                        contentDescription = if (isGenerating) "Остановить выполнение" else "Отправить сообщение"
+                    },
                     onClick = {
                         if (isGenerating) {
                             onStopClick()

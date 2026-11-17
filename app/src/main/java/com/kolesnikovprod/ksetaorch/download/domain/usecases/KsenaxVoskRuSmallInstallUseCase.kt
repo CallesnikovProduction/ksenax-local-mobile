@@ -13,6 +13,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 
 /**
@@ -71,8 +72,13 @@ class KsenaxVoskRuSmallInstallUseCase(
     override fun clearSavedDownloadIdIfOwnedBy(downloadId: Long): Boolean =
         store.finishIfMatches(downloadId, InstallSnapshots.installed()) { cleanup(downloadId) }
 
-    override fun deleteLocalArtifacts(): Boolean =
-        FileTreeDeleter.deleteIfExists(downloadGateway.getModelDirectory())
+    /**
+     * Отказывает в удалении: composition root ещё не доказывает отсутствие
+     * обращений runtime и активных transfer/install-операций.
+     * Данные и сохранённый download id остаются без изменений.
+     * @since 0.4
+     */
+    override fun deleteLocalArtifacts(): Boolean = false
 
     override suspend fun hasInstallCandidate(): Boolean = withContext(Dispatchers.IO) {
         downloadGateway.hasModelCandidate() ||
@@ -90,11 +96,14 @@ class KsenaxVoskRuSmallInstallUseCase(
         checkActive()
         val finalDirectory = downloadGateway.getModelDirectory()
         val backup = backupDirectory()
-        if (!finalDirectory.exists() && VoskRuSmallDownloadGateway.isValidVoskModelDirectory(backup)) {
-            store.runIfMatches(downloadId) {
+        if (Files.notExists(finalDirectory.toPath(), NOFOLLOW_LINKS) &&
+            VoskRuSmallDownloadGateway.isValidVoskModelDirectory(backup)
+        ) {
+            if (!store.runIfMatches(downloadId) {
+                if (!Files.notExists(finalDirectory.toPath(), NOFOLLOW_LINKS)) return@runIfMatches false
                 Files.move(backup.toPath(), finalDirectory.toPath(), ATOMIC_MOVE)
                 true
-            }
+            }) return@withContext false
         }
         if (downloadId == NO_DOWNLOAD_ID && downloadGateway.hasValidModel()) return@withContext true
         val archive = if (downloadId == NO_DOWNLOAD_ID) downloadGateway.getModelFile()
@@ -113,21 +122,9 @@ class KsenaxVoskRuSmallInstallUseCase(
         if (!VoskRuSmallDownloadGateway.isValidVoskModelDirectory(root)) return@withContext false
         checkActive()
         store.runIfMatches(downloadId) {
-            // Do not replace the same pinned, usable model or its saved voices.
+            // Сохраняем пригодную модель вместе с пользовательскими файлами.
             if (downloadGateway.hasValidModel()) return@runIfMatches true
-            check(FileTreeDeleter.deleteIfExists(backup)) { "Cannot clear install backup" }
-            val hadPrevious = finalDirectory.exists()
-            if (hadPrevious) Files.move(finalDirectory.toPath(), backup.toPath(), ATOMIC_MOVE)
-            try {
-                Files.move(root.toPath(), finalDirectory.toPath(), ATOMIC_MOVE)
-            } catch (exception: Exception) {
-                if (hadPrevious && !finalDirectory.exists()) {
-                    Files.move(backup.toPath(), finalDirectory.toPath(), ATOMIC_MOVE)
-                }
-                throw exception
-            }
-            FileTreeDeleter.deleteIfExists(backup)
-            true
+            VoskDirectoryInstaller.publish(root, finalDirectory, backup)
         }
     }
 

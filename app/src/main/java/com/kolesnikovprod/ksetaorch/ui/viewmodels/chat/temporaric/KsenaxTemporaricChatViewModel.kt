@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 /**
  * Process-only ViewModel сырого TEMPORARIC_PATTERN-чата.
  *
- * Класс намеренно не получает [com.kolesnikovprod.ksetaorch.storage.chat.domain.KsenaxChatRepository]
+ * Класс намеренно не получает [com.kolesnikovprod.ksetaorch.storage.chat.domain.OKxChatRepository]
  * и не использует SavedStateHandle. Сообщения нужны только для текущего UI и
  * исчезают вместе с процессом приложения. Каждый turn отправляется отдельному
  * [KsenaxTemporaricChatCoordinator] без истории.

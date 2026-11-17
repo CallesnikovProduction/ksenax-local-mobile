@@ -11,8 +11,10 @@ import com.kolesnikovprod.ksetaorch.communication.work.routing.*
 import com.kolesnikovprod.ksetaorch.communication.work.turn.*
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.*
 
 /**
@@ -27,11 +29,11 @@ class KsenaxAgenticWorkRuntime(
     private val actionKits: List<KsenaxOneShotActionKit>,
     private val now: () -> ZonedDateTime = { ZonedDateTime.now() },
     private val onDiagnostic: (KsenaxWorkDiagnostic) -> Unit = {},
+    private val limits: KsenaxAgentExecutionLimits = KsenaxAgentExecutionLimits(),
 ) : KsenaxAgentTurnRuntime {
     private val turnMutex = Mutex()
     private val allActionNames = actionKits.flatMap { it.actionSpecs }.map { it.name }.toSet()
     private val routingProtocol = FunctionGemmaRoutingProtocol(actionKits.filter { it.supportsFastPath }.flatMap { it.protocol.declarations })
-    private val planningPromptFactory = G4PlanningPromptFactory(actionKits.flatMap { it.actionSpecs })
 
     init {
         require(actionKits.isNotEmpty())
@@ -40,27 +42,51 @@ class KsenaxAgenticWorkRuntime(
         require(actionKits.all { kit -> kit.protocol.declarations.map { it.codeName }.toSet() == kit.actionSpecs.map { it.name }.toSet() })
     }
 
-    override suspend fun prepare() = actionSession.initializeEngine()
+    override suspend fun prepare() {
+        check(withTimeoutOrNull(limits.modelTimeoutMillis) { actionSession.initializeEngine(); true } == true) {
+            "Истекло время подготовки локальной модели."
+        }
+    }
 
     override suspend fun handleUserText(
         text: String,
         policyContext: KsenaxPolicyContext,
         onStage: suspend (KsenaxAgentTurnStage) -> Unit,
-    ): KsenaxAgentTurnResult = turnMutex.withLock {
+    ): KsenaxAgentTurnResult {
+        // Не ставим устаревшую команду в очередь за другим turn-ом того же чата.
+        if (!turnMutex.tryLock()) return KsenaxAgentTurnResult.Refusal("Предыдущий запрос ещё выполняется.")
+        try { return handleTurn(text, policyContext, onStage) }
+        finally { turnMutex.unlock() }
+    }
+
+    private suspend fun handleTurn(
+        text: String,
+        policyContext: KsenaxPolicyContext,
+        onStage: suspend (KsenaxAgentTurnStage) -> Unit,
+    ): KsenaxAgentTurnResult {
         val userText = text.trim()
-        if (userText.isEmpty()) return@withLock KsenaxAgentTurnResult.Clarification("Сформулируй действие.")
+        if (userText.isEmpty()) return KsenaxAgentTurnResult.Clarification("Сформулируй действие.")
+        if (userText.length > limits.maxUserInputBytes || userText.toByteArray(Charsets.UTF_8).size > limits.maxUserInputBytes) {
+            return KsenaxAgentTurnResult.ModelFailure("Запрос превышает допустимый объём; сократи или раздели его.", null)
+        }
         val started = System.nanoTime()
+        val turn = TurnExecution(limits)
+        val policy = policyContext.copy(blockedNamespaces = policyContext.blockedNamespaces.toSet(),
+            blockedToolNames = policyContext.blockedToolNames.toSet())
         // «Завтра» относится к моменту запроса, даже если inference пересёк полночь.
         val requestTime = now()
         try {
+            return withTimeoutOrNull(limits.turnTimeoutMillis) {
             onStage(KsenaxAgentTurnStage.RequestReceived)
+            if (userText.toByteArray(Charsets.UTF_8).size > FunctionGemmaRoutingProtocol.MAX_ROUTING_INPUT_BYTES) {
+                // У единственного допустимого маршрута нет семантического выбора.
+                // Сохраняем весь UP для planner, не загружая FG ради константы.
+                return@withTimeoutOrNull executePlannedRequest(userText, requestTime, policy, onStage, turn)
+            }
             onStage(KsenaxAgentTurnStage.Routing)
             diagnostic("routing_started")
-            val response = actionSession.askFunctions(routingProtocol.buildRequest(userText, requestTime))
+            val response = turn.model { actionSession.askFunctions(routingProtocol.buildRequest(userText, requestTime)) }
             val route = routingProtocol.parseResponse(response)
-            if (userText.toByteArray(Charsets.UTF_8).size > FunctionGemmaRoutingProtocol.MAX_ROUTING_INPUT_BYTES) {
-                require(route == RequestRoute.PlannedWork) { "Long input must be processed by the planner." }
-            }
             diagnostic("routing", (route as? RequestRoute.FastTool)?.call?.name, response.latencyMs, route.javaClass.simpleName)
             when (route) {
                 is RequestRoute.FastTool -> {
@@ -68,26 +94,32 @@ class KsenaxAgenticWorkRuntime(
                         KsenaxAgentTurnResult.Clarification("Нужно выполнить действие? Уточни команду.")
                     } else if (FastRequestConstraints.requiresPlanning(userText)) {
                         diagnostic("escalation", category = "compound_or_generative")
-                        executePlannedRequest(userText, requestTime, policyContext, onStage)
-                    } else executeDirect(userText, route.call, requestTime, policyContext, onStage)
+                        executePlannedRequest(userText, requestTime, policy, onStage, turn)
+                    } else executeDirect(userText, route.call, requestTime, policy, onStage, turn)
                 }
-                RequestRoute.PlannedWork -> executePlannedRequest(userText, requestTime, policyContext, onStage)
+                RequestRoute.PlannedWork -> executePlannedRequest(userText, requestTime, policy, onStage, turn)
                 is RequestRoute.Clarification -> KsenaxAgentTurnResult.Clarification(route.question)
                 is RequestRoute.Unsupported -> KsenaxAgentTurnResult.Refusal(route.reason)
             }
+            } ?: interruptedResult(turn, "Истекло общее время выполнения запроса.")
         } catch (cancellation: CancellationException) {
             diagnostic("cancelled")
+            if (turn.hasStartedActions) throw KsenaxAgentTurnCancellation(turn.result("Запрос отменён; выполненные действия не отменены."), cancellation)
             throw cancellation
         } catch (missing: MissingActionArgument) {
             diagnostic("clarification", category = "missing_argument")
-            KsenaxAgentTurnResult.Clarification(missing.message ?: "Уточни параметры действия.")
+            return if (turn.hasStartedActions) turn.result(missing.message) else KsenaxAgentTurnResult.Clarification(missing.message ?: "Уточни параметры действия.")
         } catch (error: Exception) {
             diagnostic("failure", category = error.javaClass.simpleName)
-            KsenaxAgentTurnResult.ModelFailure("Не удалось обработать запрос: ${error.message ?: error.javaClass.simpleName}", null)
+            return interruptedResult(turn, error.message ?: error.javaClass.simpleName)
         } finally {
-            diagnostic("turn_finished", latencyMs = (System.nanoTime() - started) / 1_000_000)
+            diagnostic("turn_finished", latencyMs = (System.nanoTime() - started) / 1_000_000,
+                category = "model_calls=${turn.modelCallCount};tool_attempts=${turn.startedActionCount}")
         }
     }
+
+    private fun interruptedResult(turn: TurnExecution, reason: String): KsenaxAgentTurnResult =
+        if (turn.hasStartedActions) turn.result(reason) else KsenaxAgentTurnResult.ModelFailure(reason, null)
 
     private suspend fun executeDirect(
         userText: String,
@@ -95,6 +127,7 @@ class KsenaxAgenticWorkRuntime(
         requestTime: ZonedDateTime,
         policy: KsenaxPolicyContext,
         onStage: suspend (KsenaxAgentTurnStage) -> Unit,
+        turn: TurnExecution,
         refinementAllowed: Boolean = true,
     ): KsenaxAgentTurnResult {
         val kit = actionKits.single { it.supportsFastPath && it.supportsAction(proposal.name) }
@@ -104,12 +137,12 @@ class KsenaxAgenticWorkRuntime(
             if (refinementAllowed) {
                 // После FG-выбора kit даём модели один меньший каталог этого же kit.
                 // Ожидаемое локальное имя не подставляется вместо модельного ответа.
-                val response = actionSession.askFunctions(routingProtocol.buildRefinementRequest(userText,
-                    kit.actionSpecs.map { it.name }.toSet()))
+                val response = turn.model { actionSession.askFunctions(routingProtocol.buildRefinementRequest(userText,
+                    kit.actionSpecs.map { it.name }.toSet())) }
                 diagnostic("routing_refinement", proposal.name, response.latencyMs)
                 val refined = routingProtocol.parseResponse(response) as? RequestRoute.FastTool
                 if (refined != null && kit.supportsAction(refined.call.name)) {
-                    return executeDirect(userText, refined.call, requestTime, policy, onStage, refinementAllowed = false)
+                    return executeDirect(userText, refined.call, requestTime, policy, onStage, turn, refinementAllowed = false)
                 }
             }
             diagnostic("clarification", proposal.name, category = "source_action_mismatch")
@@ -118,8 +151,8 @@ class KsenaxAgenticWorkRuntime(
         onStage(KsenaxAgentTurnStage.CompilingAction)
         val declaration = kit.protocol.declarations.single { it.codeName == proposal.name }
         val argumentProposal = if (declaration.parameters == null) proposal else {
-            val response = actionSession.askFunctions(kit.protocol.buildFunctionRequest(proposal.name,
-                KsenaxOneShotPromptInput(userMessage = userText, stepInstruction = userText, inputJson = draft?.argumentsJson)))
+            val response = turn.model { actionSession.askFunctions(kit.protocol.buildFunctionRequest(proposal.name,
+                KsenaxOneShotPromptInput(userMessage = userText, stepInstruction = userText, inputJson = draft?.argumentsJson))) }
             require(response.calls.size == 1 && response.calls.single().name == proposal.name) { "FunctionGemma changed the selected action." }
             diagnostic("arguments_parsed", proposal.name, response.latencyMs)
             response.calls.single()
@@ -138,7 +171,7 @@ class KsenaxAgenticWorkRuntime(
         kit.validateSourceCall(userText, call.name)
         validate(kit, call)
         diagnostic("fast_selected", call.name)
-        return executeCalls(listOf(kit to call), null, policy, onStage)
+        return executeCalls(listOf(kit to call), policy, onStage, turn)
     }
 
     private suspend fun executePlannedRequest(
@@ -146,6 +179,7 @@ class KsenaxAgenticWorkRuntime(
         requestTime: ZonedDateTime,
         policy: KsenaxPolicyContext,
         onStage: suspend (KsenaxAgentTurnStage) -> Unit,
+        turn: TurnExecution,
     ): KsenaxAgentTurnResult {
         // Проверка допуска не выбирает kit: запрещаем дорогую генерацию плана,
         // если исходный текст не разрешает ни одного зарегистрированного действия.
@@ -160,10 +194,17 @@ class KsenaxAgenticWorkRuntime(
         // Неполная поздняя команда останавливает весь запрос до G4, а не только
         // своё исполнение. Эти ограничения не выбирают и не создают шаги плана.
         sourcePermitted.forEach { it.validatePlanningSource(text, requestTime) }
+        val permittedSpecs = sourcePermitted.flatMap { it.actionSpecs }.filterNot { it.name in policy.blockedToolNames }
+        val permittedNames = permittedSpecs.map { it.name }.toSet()
+        if (permittedSpecs.isEmpty() || sourcePermitted.any { it.namespace in policy.blockedNamespaces }) {
+            return KsenaxAgentTurnResult.Refusal("Запрошенный набор действий ограничен политикой; ничего не выполнено.")
+        }
         onStage(KsenaxAgentTurnStage.Planning)
         diagnostic("planning_started")
-        plannerSession.initializeEngine()
-        val response = plannerSession.askStateless(planningPromptFactory.buildPlanningRequest(text, requestTime.toString()))
+        val response = turn.model {
+            plannerSession.initializeEngine()
+            plannerSession.askStateless(G4PlanningPromptFactory(permittedSpecs).buildPlanningRequest(text, requestTime.toString()))
+        }
         diagnostic("planning_completed", latencyMs = response.latencyMs)
         val parsed = G4PlanningResponseParser.parse(response.text, allActionNames)
         val plan = when (parsed) {
@@ -173,7 +214,9 @@ class KsenaxAgenticWorkRuntime(
         return when (plan) {
             is KsenaxWorkPlan.Clarification -> KsenaxAgentTurnResult.Clarification(plan.question, plan)
             is KsenaxWorkPlan.Refusal -> KsenaxAgentTurnResult.Refusal(plan.reason, plan)
-            is KsenaxWorkPlan.ActionPlan -> executePlan(text, plan, requestTime, policy, onStage)
+            is KsenaxWorkPlan.ActionPlan -> if (plan.steps.any { it.actionName !in permittedNames }) {
+                KsenaxAgentTurnResult.Clarification("План предлагает действие, не разрешённое исходным запросом или политикой. Уточни команду.")
+            } else executePlan(text, plan, requestTime, policy, onStage, turn)
         }
     }
 
@@ -183,7 +226,10 @@ class KsenaxAgenticWorkRuntime(
         requestTime: ZonedDateTime,
         policy: KsenaxPolicyContext,
         onStage: suspend (KsenaxAgentTurnStage) -> Unit,
+        turn: TurnExecution,
     ): KsenaxAgentTurnResult {
+        turn.plan = plan
+        turn.checkPlan(plan.steps.size)
         // Предварительная проверка ВСЕХ входов не допускает частичного исполнения
         // плана, в котором более поздний шаг уже содержит неверные аргументы.
         val prepared = plan.steps.map { step ->
@@ -199,16 +245,24 @@ class KsenaxAgenticWorkRuntime(
         actionKits.forEach { kit ->
             kit.validatePlannedInputs(text, requestTime, prepared.filter { it.first === kit }.map { it.third })
         }
-        val calls = mutableListOf<KsenaxToolCall>()
-        val executed = mutableListOf<KsenaxToolResult>()
-        val denied = mutableListOf<KsenaxDeniedToolCall>()
-        val pending = mutableListOf<KsenaxPendingToolCall>()
+        // Известный запрет или отсутствующее подтверждение позднего шага
+        // останавливает весь план до первого побочного эффекта и FG-компиляции.
+        val gated = prepared.filter { (kit, _, call) -> isBlocked(kit, call, policy) || needsConfirmation(kit, call, policy) }
+        if (gated.isNotEmpty()) {
+            turn.calls += prepared.map { it.third }
+            gated.forEach { (kit, _, call) -> recordPolicyGate(kit, call, policy, turn) }
+            return turn.result()
+        }
+        val calls = turn.calls
+        val executed = turn.executed
+        val denied = turn.denied
+        val pending = turn.pending
         for ((kit, step, call) in prepared) {
             onStage(KsenaxAgentTurnStage.CompilingAction)
             val response = try {
-                actionSession.askFunctions(kit.protocol.buildFunctionRequest(step.actionName,
+                turn.model { actionSession.askFunctions(kit.protocol.buildFunctionRequest(step.actionName,
                     KsenaxOneShotPromptInput(userMessage = text, stepInstruction = step.instruction,
-                        inputJson = call.arguments.JSONtoString().takeIf { kit.exposePlannerInputToFunctionGemma })))
+                        inputJson = call.arguments.JSONtoString().takeIf { kit.exposePlannerInputToFunctionGemma }))) }
             } catch (cancellation: CancellationException) { throw cancellation }
             catch (error: Exception) {
                 denied += KsenaxDeniedToolCall(call, error.message ?: "Ошибка FunctionGemma.", "FG_INFERENCE_FAILED")
@@ -237,7 +291,7 @@ class KsenaxAgenticWorkRuntime(
             }
             calls += call
             onStage(KsenaxAgentTurnStage.ExecutingTools(listOf(call)))
-            executeSingleCallInto(kit, call, policy, executed, denied, pending)
+            executeSingleCallInto(kit, call, policy, turn)
             if (executed.lastOrNull() is KsenaxToolResult.Failure || denied.isNotEmpty() || pending.isNotEmpty()) break
         }
         return executionResult(calls, executed, denied, pending, plan)
@@ -256,47 +310,74 @@ class KsenaxAgenticWorkRuntime(
 
     private suspend fun executeCalls(
         calls: List<Pair<KsenaxOneShotActionKit, KsenaxToolCall>>,
-        plan: KsenaxWorkPlan.ActionPlan?,
         policy: KsenaxPolicyContext,
         onStage: suspend (KsenaxAgentTurnStage) -> Unit,
+        turn: TurnExecution,
     ): KsenaxAgentTurnResult.ToolExecution {
-        val executed = mutableListOf<KsenaxToolResult>()
-        val denied = mutableListOf<KsenaxDeniedToolCall>()
-        val pending = mutableListOf<KsenaxPendingToolCall>()
         for ((kit, call) in calls) {
+            turn.calls += call
             onStage(KsenaxAgentTurnStage.ExecutingTools(listOf(call)))
-            executeSingleCallInto(kit, call, policy, executed, denied, pending)
+            executeSingleCallInto(kit, call, policy, turn)
+            if (turn.executed.lastOrNull() is KsenaxToolResult.Failure || turn.denied.isNotEmpty() || turn.pending.isNotEmpty()) break
         }
-        return executionResult(calls.map { it.second }, executed, denied, pending, plan)
+        return turn.result()
     }
 
     private suspend fun executeSingleCallInto(
         kit: KsenaxOneShotActionKit, call: KsenaxToolCall, policy: KsenaxPolicyContext,
-        executed: MutableList<KsenaxToolResult>, denied: MutableList<KsenaxDeniedToolCall>, pending: MutableList<KsenaxPendingToolCall>,
+        turn: TurnExecution,
     ) {
-        when {
-            kit.namespace in policy.blockedNamespaces || call.name in policy.blockedToolNames -> {
-                denied += KsenaxDeniedToolCall(call, "Действие заблокировано политикой.", "BLOCKED_TOOL")
-                diagnostic("policy_denied", call.name)
-            }
-            call.requiresConfirmation && !policy.userConfirmedRequiredActions -> {
-                pending += KsenaxPendingToolCall(call, "Действие требует подтверждения.")
-                diagnostic("confirmation_required", call.name)
-            }
-            else -> {
-                val result = try { kit.executor.execute(call) }
+        currentCoroutineContext().ensureActive()
+        if (!recordPolicyGate(kit, call, policy, turn)) {
+                turn.start(call)
+                val result = try {
+                    withTimeoutOrNull(limits.toolTimeoutMillis) { kit.executor.execute(call) }
+                        ?: KsenaxToolResult.Failure(call.id, call.name, "Истекло время инструмента; побочный эффект мог уже произойти. Автоматического повтора нет.", "TOOL_TIMEOUT")
+                }
                 catch (cancellation: CancellationException) { throw cancellation }
                 catch (error: Exception) { KsenaxToolResult.Failure(call.id, call.name, error.message ?: "Ошибка исполнения.", "EXECUTOR_FAILED") }
-                executed += result
-                diagnostic("execution", call.name, category = if (result is KsenaxToolResult.Success) "success" else "failure")
-            }
+                val bytes = when (result) {
+                    is KsenaxToolResult.Success -> result.message.toByteArray(Charsets.UTF_8).size.toLong() +
+                        (result.payloadJson?.toByteArray(Charsets.UTF_8)?.size ?: 0)
+                    is KsenaxToolResult.Failure -> result.reason.toByteArray(Charsets.UTF_8).size.toLong()
+                }
+                val observed = when {
+                    result.callId != call.id || result.toolName != call.name -> KsenaxToolResult.Failure(call.id, call.name,
+                        "Инструмент вернул результат другого вызова; повтор запрещён.", "RESULT_MISMATCH")
+                    bytes > limits.maxObservationBytes -> KsenaxToolResult.Failure(call.id, call.name,
+                        "Результат инструмента превышает допустимый объём; действие могло завершиться. Повтора нет.", "OBSERVATION_LIMIT")
+                    else -> result
+                }
+                turn.executed += observed
+                diagnostic("execution", call.name, category = if (observed is KsenaxToolResult.Success) "success" else "failure")
+                currentCoroutineContext().ensureActive()
         }
+    }
+
+    private fun isBlocked(kit: KsenaxOneShotActionKit, call: KsenaxToolCall, policy: KsenaxPolicyContext) =
+        kit.namespace in policy.blockedNamespaces || call.name in policy.blockedToolNames
+
+    private fun needsConfirmation(kit: KsenaxOneShotActionKit, call: KsenaxToolCall, policy: KsenaxPolicyContext) =
+        (kit.protocol.requiresConfirmation || kit.protocol.riskLevel == KsenaxToolRiskLevel.HIGH ||
+            call.requiresConfirmation || call.riskLevel == KsenaxToolRiskLevel.HIGH) && !policy.userConfirmedRequiredActions
+
+    private fun recordPolicyGate(kit: KsenaxOneShotActionKit, call: KsenaxToolCall, policy: KsenaxPolicyContext, turn: TurnExecution): Boolean {
+        if (isBlocked(kit, call, policy)) {
+            turn.denied += KsenaxDeniedToolCall(call, "Действие заблокировано политикой.", "BLOCKED_TOOL")
+            diagnostic("policy_denied", call.name)
+        } else if (needsConfirmation(kit, call, policy)) {
+            turn.pending += KsenaxPendingToolCall(call, "Действие требует подтверждения.")
+            diagnostic("confirmation_required", call.name)
+        } else return false
+        return true
     }
 
     private fun executionResult(calls: List<KsenaxToolCall>, executed: List<KsenaxToolResult>, denied: List<KsenaxDeniedToolCall>, pending: List<KsenaxPendingToolCall>, plan: KsenaxWorkPlan.ActionPlan?) =
         KsenaxAgentTurnResult.ToolExecution(calls, KsenaxToolOrchestrationResult(executed, denied, pending), plan)
 
     private fun diagnostic(stage: String, action: String? = null, latencyMs: Long? = null, category: String? = null) {
-        onDiagnostic(KsenaxWorkDiagnostic(stage, action, latencyMs, category))
+        // Необязательный наблюдатель не меняет результат действия или отмены.
+        try { onDiagnostic(KsenaxWorkDiagnostic(stage, action, latencyMs, category)) }
+        catch (_: Exception) { /* Сбой диагностики не повторяет и не отменяет tool. */ }
     }
 }

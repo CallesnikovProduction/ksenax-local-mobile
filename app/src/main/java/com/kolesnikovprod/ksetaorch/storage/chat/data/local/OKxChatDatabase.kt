@@ -7,14 +7,14 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.kolesnikovprod.ksetaorch.storage.chat.data.local.entity.KsenaxChatEntity
-import com.kolesnikovprod.ksetaorch.storage.chat.data.local.entity.KsenaxMessageEntity
+import com.kolesnikovprod.ksetaorch.storage.chat.data.local.entity.OKxChatEntity
+import com.kolesnikovprod.ksetaorch.storage.chat.data.local.entity.OKxMessageEntity
 
 /**
  * Room-база постоянной истории чатов Ksenax.
  *
  * База объединяет таблицы чатов и сообщений и предоставляет единую точку
- * доступа к [KsenaxChatDao]. Версия схемы изменяется только вместе с
+ * доступа к [OKxChatDao]. Версия схемы изменяется только вместе с
  * добавлением соответствующей Room-миграции.
  *
  * @since 0.2
@@ -22,21 +22,21 @@ import com.kolesnikovprod.ksetaorch.storage.chat.data.local.entity.KsenaxMessage
  */
 @Database(
     entities = [
-        KsenaxChatEntity::class,
-        KsenaxMessageEntity::class,
+        OKxChatEntity::class,
+        OKxMessageEntity::class,
     ],
     version = 3,
     exportSchema = true,
 )
-@TypeConverters(KsenaxChatTypeConverters::class)
-abstract class KsenaxChatDatabase : RoomDatabase() {
+@TypeConverters(OKxChatTypeConverters::class)
+abstract class OKxChatDatabase : RoomDatabase() {
 
     /**
      * Возвращает сгенерированную Room реализацию SQL-интерфейса чатов.
      *
      * @since 0.2
      */
-    abstract fun chatDao(): KsenaxChatDao
+    abstract fun chatDao(): OKxChatDao
 
     /**
      * Создание экземпляра базы данных.
@@ -55,10 +55,10 @@ abstract class KsenaxChatDatabase : RoomDatabase() {
          *
          * @since 0.2
          */
-        fun create(context: Context): KsenaxChatDatabase {
+        fun create(context: Context): OKxChatDatabase {
             return Room.databaseBuilder(
                 context.applicationContext,
-                KsenaxChatDatabase::class.java,
+                OKxChatDatabase::class.java,
                 DatabaseName,
             )
                 .addMigrations(Migration1To2, Migration2To3)

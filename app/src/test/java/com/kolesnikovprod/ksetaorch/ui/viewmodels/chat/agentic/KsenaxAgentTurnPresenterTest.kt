@@ -33,7 +33,7 @@ class KsenaxAgentTurnPresenterTest {
     }
 
     @Test
-    fun successfulToolResultIsMarkedAsSuccessful() {
+    fun successfulToolResultPreservesItsActualMeaningWithoutExtraClaims() {
         val text = KsenaxAgentTurnPresenter.resultText(
             KsenaxAgentTurnResult.ToolExecution(
                 toolCalls = emptyList(),
@@ -51,7 +51,6 @@ class KsenaxAgentTurnPresenterTest {
             ),
         )
 
-        assertTrue(text.startsWith("Успешно."))
-        assertTrue(text.contains("Фонарик включён."))
+        assertEquals("Фонарик включён.", text)
     }
 }

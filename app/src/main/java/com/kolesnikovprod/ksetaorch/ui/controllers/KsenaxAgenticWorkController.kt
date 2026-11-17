@@ -21,6 +21,7 @@ import com.kolesnikovprod.ksetaorch.storage.dto.KsenaxTextFileWriteResult
 import com.kolesnikovprod.ksetaorch.storage.resolve.text.DocumentsFolderTextFileManager
 import com.kolesnikovprod.ksetaorch.storage.resolve.text.UserSelectedTextWorkspaceStorage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 
 /**
@@ -54,7 +55,7 @@ class KsenaxAgenticWorkController(
                 workspaceDisplayPath = workspaceDisplayPath,
             )
             Unit
-        }
+        }.onFailure { if (it is CancellationException) throw it }
     }
 
     override suspend fun createCoordinator(
@@ -92,7 +93,7 @@ class KsenaxAgenticWorkController(
                     ),
                 ),
             )
-        }
+        }.onFailure { if (it is CancellationException) throw it }
     }
 
     private fun createInitializedStorage(

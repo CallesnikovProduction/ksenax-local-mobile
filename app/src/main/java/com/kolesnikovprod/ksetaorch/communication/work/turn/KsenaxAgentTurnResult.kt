@@ -20,6 +20,11 @@ sealed interface KsenaxAgentTurnResult {
         val toolCalls: List<KsenaxToolCall>,
         val toolResult: KsenaxToolOrchestrationResult,
         val plan: KsenaxWorkPlan.ActionPlan? = null,
+        /** Причина остановки после частичного исполнения, без автоматического повтора.
+         * @author Stephan Kolesnikov
+         * @since 0.4
+         */
+        val terminationReason: String? = null,
     ) : KsenaxAgentTurnResult
 
     data class Refusal(

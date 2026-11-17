@@ -17,6 +17,27 @@ import org.junit.Test
  * @since 0.4
  */
 class ObsidianNoteOneShotToolModuleTest {
+    @Test fun `single note command cannot authorize repeated writes`() {
+        val module = ObsidianNoteOneShotToolModule(FakeExecutor)
+        val write = KsenaxToolCall("s1", ObsidianNoteOneShot.Write.codeName, KsenaxRawToolArgumentsObject("{}"), false, KsenaxToolRiskLevel.LOW)
+        assertThrows(IllegalArgumentException::class.java) {
+            module.validatePlannedInputs("Создай заметку про архитектуру", java.time.ZonedDateTime.now(), listOf(write, write.copy(id = "s2")))
+        }
+    }
+
+    @Test fun `note operations cannot be reordered or omitted when commands repeat`() {
+        val module = ObsidianNoteOneShotToolModule(FakeExecutor)
+        val write = KsenaxToolCall("s1", ObsidianNoteOneShot.Write.codeName, KsenaxRawToolArgumentsObject("{}"), false, KsenaxToolRiskLevel.LOW)
+        val analysis = write.copy(id = "s2", name = ObsidianNoteOneShot.AppendAnalysis.codeName)
+        assertThrows(IllegalArgumentException::class.java) {
+            module.validatePlannedInputs("Создай заметку об архитектуре и проанализируй заметку", java.time.ZonedDateTime.now(), listOf(analysis, write))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            module.validatePlannedInputs("Создай заметку об архитектуре и создай заметку о тестах", java.time.ZonedDateTime.now(), listOf(write))
+        }
+        module.validatePlannedInputs("Создай заметку об архитектуре и создай заметку о тестах", java.time.ZonedDateTime.now(), listOf(write, write.copy(id = "s2")))
+    }
+
     @Test fun `polite discussion of writing is not permission to write`() {
         val module = ObsidianNoteOneShotToolModule(FakeExecutor)
         assertThrows(IllegalArgumentException::class.java) {

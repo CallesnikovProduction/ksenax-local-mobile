@@ -700,26 +700,21 @@ private fun AgenticPipelineMarker(
             return@Canvas
         }
 
-        val checkPixels = listOf(
-            0 to 3,
-            1 to 4,
-            2 to 5,
-            3 to 4,
-            4 to 3,
-            5 to 2,
-            6 to 1,
-        )
-        val left = (size.width - pixel * 7f) / 2f
-        val top = (size.height - pixel * 7f) / 2f
-
-        checkPixels.forEach { (x, y) ->
+        // Окончание запроса не равно успеху: здесь может быть отказ или отмена.
+        // Нейтральная рамка не приписывает результату смысл галочки успеха.
+        val side = pixel * 4f
+        val left = (size.width - side) / 2f
+        val top = (size.height - side) / 2f
+        listOf(
+            Offset(left, top) to Size(side, pixel),
+            Offset(left, top + side - pixel) to Size(side, pixel),
+            Offset(left, top) to Size(pixel, side),
+            Offset(left + side - pixel, top) to Size(pixel, side),
+        ).forEach { (position, rectangleSize) ->
             drawRect(
                 brush = brush,
-                topLeft = Offset(
-                    x = left + x * pixel,
-                    y = top + y * pixel,
-                ),
-                size = Size(pixel, pixel),
+                topLeft = position,
+                size = rectangleSize,
             )
         }
     }

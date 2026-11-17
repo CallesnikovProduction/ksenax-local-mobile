@@ -1,6 +1,7 @@
 package com.kolesnikovprod.ksetaorch.communication.orchestration.basechat
 
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRequest
+import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelContextBudget
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelTaskProfile
 import kotlinx.coroutines.flow.Flow
@@ -68,10 +69,17 @@ class KsenaxBasicChatCoordinator(
             "Chat user text must not be blank."
         }
 
+        val budget = KsenaxModelContextBudget.fromRuntime(modelSession.runtimeConfig)
+        val currentBytes = normalizedText.toByteArray(Charsets.UTF_8).size.toLong()
+        // Текущий запрос никогда не обрезается ради истории.
+        budget.requireConservativeInput(currentBytes + systemInstruction.toByteArray(Charsets.UTF_8).size)
+        val contextHistory = recentCompleteTurns(history, currentBytes, budget)
+
         val request = KsenaxModelRequest(
             prompt = normalizedText,
-            systemInstruction = systemInstruction.withHistory(history),
+            systemInstruction = systemInstruction.withHistory(contextHistory),
             profile = KsenaxModelTaskProfile.CHAT,
+            replacePersistentContext = true,
         )
 
         return modelSession.streamPersistent(request).toChatEvents()
@@ -87,6 +95,29 @@ class KsenaxBasicChatCoordinator(
      */
     suspend fun resetConversation() {
         modelSession.resetPersistentConversation()
+    }
+
+    private fun recentCompleteTurns(
+        history: List<KsenaxBasicChatHistoryMessage>,
+        currentBytes: Long,
+        budget: KsenaxModelContextBudget,
+    ): List<KsenaxBasicChatHistoryMessage> {
+        val selected = mutableListOf<KsenaxBasicChatHistoryMessage>()
+        var index = history.lastIndex
+        while (index > 0) {
+            val answer = history[index]
+            val question = history[index - 1]
+            if (answer.role != KsenaxBasicChatRole.Assistant || question.role != KsenaxBasicChatRole.User) {
+                index--
+                continue
+            }
+            val candidate = listOf(question, answer) + selected
+            val bytes = currentBytes + systemInstruction.withHistory(candidate).toByteArray(Charsets.UTF_8).size
+            if (bytes > budget.conservativeInputBytes || bytes > budget.maxInputPayloadBytes) break
+            selected.addAll(0, listOf(question, answer))
+            index -= 2
+        }
+        return selected
     }
 
     private fun String.withHistory(

@@ -1,0 +1,9 @@
+# Architecture corpus: code and documents; generated outputs and bitmap assets excluded.
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+*.ico
+/graphify-out/

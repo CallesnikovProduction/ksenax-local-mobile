@@ -2,25 +2,25 @@ package com.kolesnikovprod.ksetaorch.ui.viewmodels.chat.basic.internal
 
 import com.kolesnikovprod.ksetaorch.communication.orchestration.basechat.KsenaxBasicChatHistoryMessage
 import com.kolesnikovprod.ksetaorch.communication.orchestration.basechat.KsenaxBasicChatRole
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxMessageRole
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredMessage
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxMessageRole
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredMessage
 
-internal fun List<KsenaxStoredMessage>.toCoordinatorHistory():
+internal fun List<OKxStoredMessage>.toCoordinatorHistory():
         List<KsenaxBasicChatHistoryMessage> {
     return mapNotNull { message ->
         when (message.role) {
-            KsenaxMessageRole.User      -> KsenaxBasicChatHistoryMessage(
+            OKxMessageRole.User      -> KsenaxBasicChatHistoryMessage(
                 role = KsenaxBasicChatRole.User,
                 text = message.text,
             )
 
-            KsenaxMessageRole.Assistant -> KsenaxBasicChatHistoryMessage(
+            OKxMessageRole.Assistant -> KsenaxBasicChatHistoryMessage(
                 role = KsenaxBasicChatRole.Assistant,
                 text = message.text,
             )
 
-            KsenaxMessageRole.System,
-            KsenaxMessageRole.Tool      -> null
+            OKxMessageRole.System,
+            OKxMessageRole.Tool      -> null
         }
     }
 }

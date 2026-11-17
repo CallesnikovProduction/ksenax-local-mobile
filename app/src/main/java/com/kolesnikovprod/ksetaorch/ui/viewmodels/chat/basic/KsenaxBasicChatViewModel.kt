@@ -9,11 +9,11 @@ import androidx.lifecycle.viewModelScope
 import com.kolesnikovprod.ksetaorch.KsenaxAndroidApplication
 import com.kolesnikovprod.ksetaorch.communication.orchestration.basechat.KsenaxBasicChatCoordinator
 import com.kolesnikovprod.ksetaorch.communication.orchestration.basechat.KsenaxChatStreamEvent
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.KsenaxChatRepository
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxMessageRole
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredChat
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredChatMode
-import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.KsenaxStoredMessage
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.OKxChatRepository
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxMessageRole
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredChat
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredChatMode
+import com.kolesnikovprod.ksetaorch.storage.chat.domain.model.OKxStoredMessage
 import com.kolesnikovprod.ksetaorch.ui.controllers.modelvalidation.KsenaxModelIntegrityVerifier
 import com.kolesnikovprod.ksetaorch.ui.controllers.modelvalidation.KsenaxGemmaVerificationResult
 import com.kolesnikovprod.ksetaorch.ui.controllers.modelvalidation.KsenaxGemmaVerificationStage
@@ -55,7 +55,7 @@ private const val ACTIVE_CHAT_ID_STATE_KEY              = "basic_chat_active_cha
  * ViewModel связывает Compose UI, сохранённую историю чатов, model gate и
  * streaming-координатор обычного диалога. Она не выполняет инференс сама и не
  * работает напрямую с DAO: генерация делегируется [KsenaxBasicChatCoordinator],
- * хранение истории — [KsenaxChatRepository], а проверка файла модели —
+ * хранение истории — [OKxChatRepository], а проверка файла модели —
  * [KsenaxGemmaIntegrityController].
  *
  * Основные обязанности:
@@ -97,7 +97,7 @@ private const val ACTIVE_CHAT_ID_STATE_KEY              = "basic_chat_active_cha
 class KsenaxBasicChatViewModel(
     private val initialChatId:       Long?,
     private val savedStateHandle:    SavedStateHandle,
-    private val chatRepository:      KsenaxChatRepository,
+    private val chatRepository:      OKxChatRepository,
     private val chatCoordinator:     KsenaxBasicChatCoordinator,
     private val integrityController: KsenaxModelIntegrityVerifier,
     val modelTitle:                  String,
@@ -226,8 +226,8 @@ class KsenaxBasicChatViewModel(
             chatRepository.chats.collect { chats ->
 
                 val basicChats = chats
-                    .filter { chat -> chat.mode == KsenaxStoredChatMode.Basic }
-                    .map(KsenaxStoredChat::toPresentationChat)
+                    .filter { chat -> chat.mode == OKxStoredChatMode.Basic }
+                    .map(OKxStoredChat::toPresentationChat)
 
                 mutableUiState.update { state ->
                     val activeStoredChat = chats.firstOrNull { chat ->
@@ -243,17 +243,17 @@ class KsenaxBasicChatViewModel(
     }
 
     private fun KsenaxBasicChatUiState.reconcileWithStoredChat(
-        activeStoredChat: KsenaxStoredChat?,
+        activeStoredChat: OKxStoredChat?,
     ): KsenaxBasicChatUiState {
         val transientWasPersisted = transientUserText != null &&
                 activeStoredChat?.messages?.lastOrNull { message ->
-                    message.role == KsenaxMessageRole.User
+                    message.role == OKxMessageRole.User
                 }?.text == transientUserText
 
         val streamedResponseWasPersisted =
             streamingAssistantText.isNotEmpty() &&
                     activeStoredChat?.messages?.lastOrNull { message ->
-                        message.role == KsenaxMessageRole.Assistant
+                        message.role == OKxMessageRole.Assistant
                     }?.let { message ->
                         message.text == streamingAssistantText &&
                                 message.generationDurationMillis == generationDurationMillis
@@ -631,7 +631,7 @@ class KsenaxBasicChatViewModel(
         }
     }
 
-    private suspend fun activeStoredChat(): KsenaxStoredChat? {
+    private suspend fun activeStoredChat(): OKxStoredChat? {
         val activeChatId = mutableUiState.value.activeChatId ?: return null
         return chatRepository.observeChat(activeChatId).first()
     }
@@ -646,16 +646,16 @@ class KsenaxBasicChatViewModel(
     private suspend fun persistUserMessage(messageText: String): Long {
         val now = System.currentTimeMillis()
         val activeChatId = mutableUiState.value.activeChatId
-        val userMessage = KsenaxStoredMessage(
-            role                 = KsenaxMessageRole.User,
+        val userMessage = OKxStoredMessage(
+            role                 = OKxMessageRole.User,
             text                 = messageText,
             createdAtEpochMillis = now,
         )
 
         return if (activeChatId == null) {
             chatRepository.saveChat(
-                KsenaxStoredChat(
-                    mode                 = KsenaxStoredChatMode.Basic,
+                OKxStoredChat(
+                    mode                 = OKxStoredChatMode.Basic,
                     title                = messageText.toChatTitle(),
                     messages             = listOf(userMessage),
                     createdAtEpochMillis = now,
@@ -686,8 +686,8 @@ class KsenaxBasicChatViewModel(
 
         chatRepository.appendMessage(
             chatId  = chatId,
-            message = KsenaxStoredMessage(
-                role                     = KsenaxMessageRole.Assistant,
+            message = OKxStoredMessage(
+                role                     = OKxMessageRole.Assistant,
                 text                     = normalizedText,
                 createdAtEpochMillis     = System.currentTimeMillis(),
                 generationDurationMillis = generationDurationMillis,

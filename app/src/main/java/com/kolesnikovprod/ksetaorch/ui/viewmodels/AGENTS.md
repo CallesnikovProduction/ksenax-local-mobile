@@ -168,7 +168,7 @@ KsenaxTemporaricChatScreen
 ```
 
 Temporaric показывает сообщения только из памяти процесса. Он не добавляется в
-общий список чатов, не обращается к `KsenaxChatRepository`, не использует
+общий список чатов, не обращается к `OKxChatRepository`, не использует
 SavedStateHandle и не передаёт предыдущие turn-ы модели.
 
 Streaming delta хранится только в UI state. Итоговый или остановленный ответ
@@ -190,6 +190,15 @@ turn-ом chat ViewModel также спрашивает integrity controller, �
 успешная проверка в текущей foreground-сессии. После ухода приложения в
 background registry очищается, поэтому следующий запрос снова проходит
 presence/integrity gate, даже если сама ViewModel пережила сворачивание.
+
+Agentic (@since 0.4): допуск фиксируется до первой приостановки persistence;
+Stop очищает несохранённый transient, сохраняя draft. Initial navigation message
+помечается consumed в SavedStateHandle и не исполняется повторно при штатном
+восстановлении destination. Это не durable execution journal для foreground crash.
+New/Settings/переход в другой режим отменяют pending gate и активный turn;
+rotation сам по себе их не отменяет. Частичные результаты отмены показываются
+через presenter, а терминальный маркер не утверждает успех. UI подтверждения
+pending actions отсутствует: такой результат явно означает «не выполнено».
 
 Basic screen переиспользует voice-flow `KsenaxMainViewModel`: результат
 транскрипции приходит событием и дописывается в draft
