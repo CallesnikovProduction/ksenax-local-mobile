@@ -19,6 +19,7 @@ import com.kolesnikovprod.ksetaorch.addons.registry.RegisteredAddon
 import com.kolesnikovprod.ksetaorch.addons.storage.contract.InstalledAddonRecord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -101,7 +102,8 @@ class AddonUiMapperTest {
         assertEquals("Example", card.title)
         assertEquals("dev.openksenax.example", card.packageName)
         assertTrue(card.canOpen)
-        assertTrue(card.banner is AddonBannerUiState.Loading)
+        assertTrue(card.canInstall)
+        assertTrue(card.banner is AddonBannerUiState.Unavailable)
         assertTrue(card.installationLabel.contains("0.2"))
         assertEquals(
             listOf(HostCapabilities.TextGeneration.value),
@@ -307,5 +309,20 @@ class AddonUiMapperTest {
         assertEquals(bannerSha256, card.banner.sha256)
         assertTrue(card.isInstalled)
         assertTrue(card.canOpen)
+
+        val recycledRecord = localRecord.copy(packageName = "dev.other.offline")
+        assertNull(registered.matchingInstalledRecord(recycledRecord))
+        assertEquals(packageName, registered.toInfoUiModel(recycledRecord)?.packageName)
+        assertEquals("Saved full description", registered.toInfoUiModel(localRecord)?.fullDescription)
+
+        val replaced = registered.copy(
+            installedMetadata = registered.installedMetadata?.copy(
+                versionCode = 4L,
+                versionName = null,
+                lastUpdateTimeEpochMillis = 300L,
+            ),
+        )
+        assertEquals("versionCode 4", replaced.toInfoUiModel(localRecord)?.versionLabel)
+        assertNull(replaced.matchingInstalledRecord(localRecord))
     }
 }

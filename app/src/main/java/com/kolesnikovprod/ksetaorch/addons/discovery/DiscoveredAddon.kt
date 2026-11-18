@@ -112,6 +112,8 @@ data class DiscoveredAddon(
     val signingCertificateSha256: Set<String>,
     val firstInstallTimeEpochMillis: Long = 0L,
     val lastUpdateTimeEpochMillis: Long = 0L,
+    val hasMultipleSigners: Boolean = false,
+    val usesSharedUid: Boolean = false,
 ) {
     init {
         require(uid >= 0) {

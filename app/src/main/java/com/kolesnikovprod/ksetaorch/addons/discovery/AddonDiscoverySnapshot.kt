@@ -1,7 +1,5 @@
 package com.kolesnikovprod.ksetaorch.addons.discovery
 
-import dev.openksenax.addons.contract.AddonId
-
 /**
  * Неизменяемый снимок результата одного полного discovery-прохода
  * по установленным Android packages.
@@ -18,7 +16,8 @@ import dev.openksenax.addons.contract.AddonId
  * Снимок описывает состояние устройства на момент [scannedAtEpochMillis]
  * и может устареть после установки, удаления или обновления APK.
  *
- * @property addons корректно обнаруженные и нормализованные addon APK.
+ * @property addons корректно обнаруженные addon APK, включая независимые
+ * пакеты с совпадающим заявленным addonId.
  * @property rejectedCandidates найденные service-кандидаты, отклонённые
  * во время базового разбора.
  * @property scannedAtEpochMillis время завершения или формирования снимка
@@ -154,20 +153,6 @@ sealed interface AddonDiscoveryRejectionReason {
      */
     data class MultipleAddonServicesInPackage(
         val packageName: String
-    ) : AddonDiscoveryRejectionReason
-
-    /**
-     * Несколько разных APK заявили один и тот же стабильный [AddonId].
-     *
-     * Discovery не может считать такие кандидаты одновременно валидными,
-     * поскольку дальнейшая адресация по `addonId` стала бы неоднозначной.
-     *
-     * @property addonId конфликтующий логический идентификатор аддона.
-     *
-     * @since 0.3
-     */
-    data class DuplicateAddonId(
-        val addonId: AddonId
     ) : AddonDiscoveryRejectionReason
 
     /**

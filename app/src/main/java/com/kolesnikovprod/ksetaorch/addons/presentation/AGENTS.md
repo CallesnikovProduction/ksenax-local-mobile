@@ -11,31 +11,35 @@ filesystem, raw registry DTO или Binder stubs.
 по package name. Если аддон является headless-приложением без launcher Activity,
 резервным entry point служит принадлежащий аддону `PendingIntent`.
 
-## Состояние
+## Состояние — @since 0.4
 
-- `AddonCatalogViewModel` получает process-owned registry/coordinator;
+- `AddonCatalogViewModel` получает process-owned registry, coordinator и поток
+  локальных записей от `OpenKsenaxAddonGraph`. Один процессный наблюдатель
+  синхронизирует метаданные через `AddonLocalStore`;
 - `AddonUiMapper` переводит только registry verdict в immutable UI models;
 - composable-функции не вычисляют trust, compatibility и capability grants;
-- banner приходит из registry metadata, асинхронно загружается через
-  `AddonBannerRepository` и не является hardcoded drawable конкретного
-  аддона;
+- banner из текущего каталога имеет приоритет над прежним локальным SHA-256.
+  `AddonBannerRepository` получает запрос после подготовки package-каталога
+  установленного аддона. Результат относится к конкретному запросу;
 - при отсутствии или отказе banner asset UI рисует пунктирный fallback
   `1920:576` с package name из registry.
 
 Ручной REFRESH использует `AddonRegistryRefreshMode.FORCE_REMOTE`: он обязан
-реально обратиться к настроенному remote registry, а не молча принять cache
-fallback за сетевой успех. Установленные карточки остаются видимыми по данным
-discovery/последнего валидного snapshot. Общий refresh только обнаруживает
-новые записи; проверка обновления отображается как команда конкретной
-установленной карточки.
+реально обратиться к настроенному remote registry и показать ошибку при
+переходе на cache fallback. Повторное нажатие присоединяется к текущему
+ручному обновлению. Возврат в приложение сверяет PackageManager и кэш.
+Проверка версии остаётся отдельной командой установленной карточки.
 
-## Установка
+## Установка и удаление — @since 0.4
 
 Карточка запускает coordinator-команду по `AddonId`, показывает реальные
 download/verify стадии и открывает Android system installer только после
 успешной проверки артефакта. URL, файлы и PackageManager остаются за пределами
 presentation. Повторное нажатие во время download отменяет Job. Карточка
-переходит в «Установленные» только после PackageManager-подтверждения.
+переходит в «Установленные» после PackageManager-подтверждения. Установленная
+карточка запускает доступное обновление из панели действий. Системное окно
+удаления принимает один активный запрос, а локальную проекцию очищает
+процессный наблюдатель после свежего discovery.
 
 Первое нажатие по доступной карточке только раскрывает описание и вооружает
 подтверждение; второе запускает установку. Это состояние хранит ViewModel, а
@@ -50,7 +54,6 @@ presentation. Повторное нажатие во время download отм�
 тестирования принадлежит неподвижному bottom bar экрана, а не прокручиваемому
 списку каталога.
 
-Информационный overlay читает `InstalledAddonRecord` через `AddonLocalStore`;
-сам composable не знает путь и формат JSON. Опциональный `repositoryUrl`
-приходит из проверенного каталога и открывается системным URI-handler; `null`
-не создаёт пустой или неактивный элемент.
+Информационный overlay использует текущие установленные метаданные registry
+и соответствующий `InstalledAddonRecord` для офлайн-описания. Опциональный
+`repositoryUrl` открывается системным URI-handler.

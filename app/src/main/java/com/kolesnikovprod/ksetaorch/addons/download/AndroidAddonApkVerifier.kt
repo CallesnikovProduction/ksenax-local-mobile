@@ -21,6 +21,8 @@ import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
@@ -102,7 +104,9 @@ internal class AndroidAddonApkVerifier(
             val actualSigners = packageInfo
                 .addonSigningCertificateSha256()
                 .mapTo(mutableSetOf(), String::normalizeSha256)
-            if (expectedSigner !in actualSigners) {
+            if (packageInfo.signingInfo?.hasMultipleSigners() == true ||
+                expectedSigner !in actualSigners
+            ) {
                 return@withContext failure(
                     AddonArtifactFailure.SIGNATURE_MISMATCH,
                     "APK signing certificate does not match registry",
@@ -235,11 +239,13 @@ internal class AndroidAddonApkVerifier(
         }?.takeIf { it > 0 }
     }
 
-    private fun File.sha256(): String {
+    private suspend fun File.sha256(): String {
         val digest = MessageDigest.getInstance("SHA-256")
+        val coroutineContext = currentCoroutineContext()
         FileInputStream(this).use { input ->
             val buffer = ByteArray(64 * 1024)
             while (true) {
+                coroutineContext.ensureActive()
                 val count = input.read(buffer)
                 if (count == -1) break
                 digest.update(buffer, 0, count)
@@ -296,48 +302,53 @@ internal fun String.toHostCapabilityIdsOrNull(): Set<HostCapabilityId>? {
 internal class DefaultAddonArtifactPreparer(
     private val downloader: KtorAddonApkDownloader,
     private val verifier: AndroidAddonApkVerifier,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AddonArtifactPreparer {
 
     override suspend fun prepare(
         addon: RegisteredAddon,
         onProgress: (AddonInstallProgress) -> Unit,
-    ): AddonArtifactPreparationResult {
+    ): AddonArtifactPreparationResult = withContext(ioDispatcher) {
         val artifact = addon.catalogMetadata?.installArtifact
-            ?: return AddonArtifactPreparationResult.Failed(
+            ?: return@withContext AddonArtifactPreparationResult.Failed(
                 AddonArtifactFailure.MANIFEST_MISMATCH,
                 "Catalog entry is unavailable",
             )
-        return when (
+
+        repeat(2) { attempt ->
             val download = downloader.download(
                 addonId = addon.addonId,
                 versionCode = artifact.versionCode,
                 rawUrl = artifact.apkUrl,
+                expectedSha256 = artifact.apkSha256,
                 expectedSizeBytes = artifact.sizeBytes,
                 onProgress = onProgress,
             )
-        ) {
-            is AddonDownloadResult.Downloaded -> {
-                try {
-                    verifier.verify(addon, download, onProgress)
-                        .also { result ->
-                            if (
-                                result is
-                                AddonArtifactPreparationResult.Failed
-                            ) {
-                                download.file.delete()
-                            }
-                        }
-                } catch (cancellation: CancellationException) {
-                    download.file.delete()
-                    throw cancellation
-                }
-            }
-
-            is AddonDownloadResult.Failed ->
-                AddonArtifactPreparationResult.Failed(
+            if (download is AddonDownloadResult.Failed) {
+                return@withContext AddonArtifactPreparationResult.Failed(
                     reason = download.reason,
                     message = download.message,
                 )
+            }
+
+            download as AddonDownloadResult.Downloaded
+            val result = try {
+                verifier.verify(addon, download, onProgress)
+            } catch (cancellation: CancellationException) {
+                if (!download.fromCache) download.file.delete()
+                throw cancellation
+            }
+            if (result !is AddonArtifactPreparationResult.Failed) {
+                return@withContext result
+            }
+
+            val invalidated = download.file.delete() || !download.file.exists()
+            val canRetryCorruptCache = attempt == 0 && download.fromCache && invalidated &&
+                (result.reason == AddonArtifactFailure.SHA256_MISMATCH ||
+                    result.reason == AddonArtifactFailure.APK_UNREADABLE)
+            if (!canRetryCorruptCache) return@withContext result
         }
+
+        error("APK verification loop exceeded its retry limit")
     }
 }

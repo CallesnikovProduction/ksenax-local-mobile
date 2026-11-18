@@ -32,6 +32,7 @@ internal data class InstalledAddonRecord(
     val requiredHostCapabilities: List<String>,
     val apkSha256: String?,
     val bannerSha256: String?,
+    val expectedBannerSha256: String? = null,
 ) {
     init {
         require(schemaVersion == CURRENT_SCHEMA_VERSION)

@@ -5,7 +5,6 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.os.Build
 import android.os.Bundle
-import androidx.core.content.pm.PackageInfoCompat
 import com.kolesnikovprod.ksetaorch.addons.identity.AddonIdentityPolicy
 import dev.openksenax.addons.contract.AddonExecutionModel
 import dev.openksenax.addons.contract.AddonId
@@ -26,7 +25,8 @@ import kotlinx.coroutines.withContext
  * 2. читает service meta-data;
  * 3. получает package version и signing certificates;
  * 4. создаёт DiscoveredAddon;
- * 5. отклоняет повреждённые и конфликтующие записи.
+ * 5. отклоняет повреждённые записи и неоднозначные сервисы внутри пакета.
+ * Совпадения addonId между отдельными пакетами разрешает registry.
  *
  * Не проверяет каталог, trust policy и совместимость с OKx.
  *
@@ -68,15 +68,8 @@ class PackageManagerAddonDiscovery(
                     rejected = rejected,
                 )
 
-            // разрешение конфликтов по id
-            val deduplicatedByAddonId =
-                rejectDuplicateAddonIds(
-                    accepted = deduplicatedByPackage,
-                    rejected = rejected,
-                )
-
             AddonDiscoverySnapshot(
-                addons               = deduplicatedByAddonId
+                addons               = deduplicatedByPackage
                     .sortedBy { addon -> addon.addonId.value },
                 rejectedCandidates   = rejected,
                 scannedAtEpochMillis = currentTimeMillis(),
@@ -93,29 +86,27 @@ class PackageManagerAddonDiscovery(
         ) {
             packageManager.queryIntentServices(
                 intent,
-                PackageManager.ResolveInfoFlags.of(
-                    PackageManager.GET_META_DATA.toLong(),
-                ),
+                PackageManager.ResolveInfoFlags.of(0L),
             )
         } else {
             @Suppress("DEPRECATION")
             packageManager.queryIntentServices(
                 intent,
-                PackageManager.GET_META_DATA,
+                0,
             )
         }
     }
 
     private fun parseCandidate(resolveInfo: ResolveInfo): CandidateParseResult {
-        val serviceInfo = resolveInfo.serviceInfo
+        val resolvedService = resolveInfo.serviceInfo
             ?: return CandidateParseResult.Rejected(RejectedAddonCandidate(
                 packageName      = null,
                 serviceClassName = null,
                 reason           = AddonDiscoveryRejectionReason.MissingServiceInfo
                 ))
 
-        val packageName = serviceInfo.packageName
-        val serviceClassName = serviceInfo.name
+        val packageName = resolvedService.packageName
+        val serviceClassName = resolvedService.name
 
         return try {
             if (!AddonIdentityPolicy.isSupportedPackageName(packageName)) {
@@ -126,6 +117,21 @@ class PackageManagerAddonDiscovery(
                     ),
                 )
             }
+
+            val packageInfo = packageManager.readAddonPackageInfo(
+                packageName,
+                PackageManager.GET_SERVICES or PackageManager.GET_META_DATA,
+            )
+            // Metadata и signing identity должны относиться к одному APK.
+            val serviceInfo = packageInfo.services.orEmpty()
+                .singleOrNull { service -> service.name == serviceClassName }
+                ?: reject(AddonDiscoveryRejectionReason.MissingServiceInfo)
+            if (resolvedService.applicationInfo.sourceDir != serviceInfo.applicationInfo.sourceDir) {
+                reject(AddonDiscoveryRejectionReason.MissingServiceInfo)
+            }
+            val identity = packageInfo.addonPackageIdentity()
+                ?.takeIf { it.signingCertificateSha256.isNotEmpty() }
+                ?: reject(AddonDiscoveryRejectionReason.SigningCertificateUnavailable)
 
             if (!serviceInfo.exported) {
                 reject(
@@ -196,34 +202,24 @@ class PackageManagerAddonDiscovery(
                         .META_REQUIRED_CAPABILITIES,
                 )
 
-            val packageInfo = packageManager.readAddonPackageInfo(packageName)
-
-            val fingerprints = packageInfo.addonSigningCertificateSha256()
-
-            if (fingerprints.isEmpty()) {
-                reject(
-                    AddonDiscoveryRejectionReason
-                        .SigningCertificateUnavailable,
-                )
-            }
-
             CandidateParseResult.Accepted(
                 addon = DiscoveredAddon(
                     addonId                     = addonId,
-                    uid                         = serviceInfo.applicationInfo.uid,
+                    uid                         = identity.uid,
                     packageName                 = packageName,
                     serviceClassName            = serviceClassName,
-                    versionCode                 = PackageInfoCompat
-                        .getLongVersionCode(packageInfo),
+                    versionCode                 = identity.versionCode,
                     versionName                 = packageInfo.versionName,
                     protocolVersion             = protocolVersion,
                     managementApiVersion        = managementApiVersion,
                     minimumHostApi              = minimumHostApi,
                     executionModel              = executionModel,
                     requiredHostCapabilities    = requiredCapabilities,
-                    signingCertificateSha256    = fingerprints,
-                    firstInstallTimeEpochMillis = packageInfo.firstInstallTime,
-                    lastUpdateTimeEpochMillis   = packageInfo.lastUpdateTime,
+                    signingCertificateSha256    = identity.signingCertificateSha256,
+                    firstInstallTimeEpochMillis = identity.firstInstallTimeEpochMillis,
+                    lastUpdateTimeEpochMillis   = identity.lastUpdateTimeEpochMillis,
+                    hasMultipleSigners          = packageInfo.signingInfo?.hasMultipleSigners() == true,
+                    usesSharedUid               = !packageInfo.sharedUserId.isNullOrEmpty(),
                 ),
             )
         } catch (rejection: CandidateRejected) {
@@ -284,44 +280,6 @@ class PackageManagerAddonDiscovery(
 
         return accepted.filterNot { addon ->
             addon.packageName in conflictedPackages
-        }
-    }
-
-    private fun rejectDuplicateAddonIds(
-        accepted: List<DiscoveredAddon>,
-        rejected: MutableList<RejectedAddonCandidate>,
-    ): List<DiscoveredAddon> {
-        val duplicateIds = accepted
-            .groupBy { addon -> addon.addonId }
-            .filterValues { addons ->
-                addons.size > 1
-            }
-            .keys
-
-        if (duplicateIds.isEmpty()) {
-            return accepted
-        }
-
-        accepted
-            .filter { addon ->
-                addon.addonId in duplicateIds
-            }
-            .forEach { addon ->
-                rejected += RejectedAddonCandidate(
-                    packageName = addon.packageName,
-                    serviceClassName =
-                        addon.serviceClassName,
-                    reason =
-                        AddonDiscoveryRejectionReason
-                            .DuplicateAddonId(
-                                addonId =
-                                    addon.addonId,
-                            ),
-                )
-            }
-
-        return accepted.filterNot { addon ->
-            addon.addonId in duplicateIds
         }
     }
 

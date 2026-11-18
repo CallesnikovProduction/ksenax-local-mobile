@@ -48,9 +48,9 @@ KtorAddonCatalogRemoteSource
 ↓
 AddonCatalogDecoder
 ↓
-AddonCatalogValidator
+DefaultAddonCatalogValidator
 ↓
-AddonCatalogMapper
+DefaultAddonCatalogMapper
 ↓
 AddonCatalogSnapshot
 ↓
@@ -77,3 +77,14 @@ Presentation может показывать «Нет подключения к 
 
 Catalog не скачивает banner asset. Он только валидирует и передаёт descriptor.
 Загрузкой, SHA-256 и проверкой `1920x576` занимается `addons.banner`.
+
+## Локальный кэш
+
+`@since 0.4`
+
+Кэш сохраняет прежний формат raw JSON и время последней записи файла.
+Чтение с сети и с диска ограничено 1 МиБ и требует корректного UTF-8.
+Файл заменяется атомарно после полной записи. Если запись принятого сетевого
+снимка не удалась, каталог пытается удалить прошлый файл, чтобы после
+перезапуска не восстановить устаревшие grants. Работающий процесс сохраняет
+новый снимок, а метаданные установленных аддонов хранятся отдельно.

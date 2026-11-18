@@ -1,14 +1,17 @@
 package com.kolesnikovprod.ksetaorch.addons.storage
 
+import com.kolesnikovprod.ksetaorch.addons.identity.AddonIdentityPolicy
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistrySourceStatus
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistryState
 import com.kolesnikovprod.ksetaorch.addons.registry.RegisteredAddon
 import com.kolesnikovprod.ksetaorch.addons.storage.contract.AddonLocalStore
 import com.kolesnikovprod.ksetaorch.addons.storage.contract.InstalledAddonRecord
-import dev.openksenax.addons.contract.AddonId
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -18,502 +21,269 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 /**
- * Файловая реализация [AddonLocalStore] для app-specific storage OpenKsenax.
+ * Материализует metadata и баннеры из registry в приватном хранилище хоста.
+ * APK остаётся в download cache до истечения срока хранения, поскольку
+ * системный установщик может обращаться к нему после передачи URI.
  *
- * Хранилище поддерживает локальную проекцию реально установленных аддонов,
- * сериализует [InstalledAddonRecord] в JSON, переносит проверенные временные
- * APK и banner-файлы в package-каталоги и удаляет устаревшие host-owned
- * артефакты.
- *
- * Все файловые операции выполняются на [ioDispatcher] и сериализуются через
- * внутренний [Mutex], поэтому один экземпляр store не выполняет несколько
- * reconciliation/read/remove операций одновременно.
- *
- * Финальные файлы создаются через промежуточные `.pending`-файлы с
- * последующей заменой destination, чтобы незавершённая запись не выглядела
- * как готовый артефакт.
- *
- * @property layout централизованная схема addon-файлов и проверка ownership.
- * @property json сериализатор локальных metadata.
- * @property currentTimeMillis источник времени для fallback timestamps
- * и очистки временных APK.
- * @property ioDispatcher dispatcher файловых операций.
- *
- * @since 0.3
- * @author Stephan Kolesnikov
+ * @since 0.4
  */
 internal class FileAddonLocalStore(
     private val layout: AddonFileLayout,
-    private val json  : Json = Json {
+    private val json: Json = Json {
         ignoreUnknownKeys = true
-        encodeDefaults    = true
-        prettyPrint       = true
+        encodeDefaults = true
+        prettyPrint = true
     },
-    private val currentTimeMillis: () -> Long          = System::currentTimeMillis,
-    private val ioDispatcher     : CoroutineDispatcher = Dispatchers.IO,
+    private val currentTimeMillis: () -> Long = System::currentTimeMillis,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AddonLocalStore {
 
     private val mutex = Mutex()
 
-    /**
-     * Синхронизирует локальное addon-хранилище с текущим состоянием registry.
-     *
-     * Создаёт необходимые директории, очищает незавершённые записи,
-     * удаляет устаревшие временные APK, обновляет локальные metadata
-     * установленных аддонов и при свежем discovery удаляет каталоги
-     * отсутствующих packages.
-     *
-     * Все файловые операции выполняются на IO dispatcher.
-     *
-     * @param registryState актуальное состояние addon registry.
-     * @return список локальных metadata-записей установленных аддонов.
-     *
-     * @since 0.3
-     */
     override suspend fun reconcile(
         registryState: AddonRegistryState,
     ): List<InstalledAddonRecord> = withContext(ioDispatcher) {
         mutex.withLock {
-            // создание базовых директорий
-            layout.rootDirectory.mkdirs()
-            layout.temporaryDirectory.mkdirs()
-
-            clearInterruptedWrites()     // Очистка незавершённых записей (*.pending)
-            clearExpiredTemporaryApks()  // Очистка временных старых APK
-
-            val installedAddons = registryState.addons
-                .filter { addon -> addon.installedMetadata != null }
-            val duplicateLeaves = installedAddons
-                .map { addon ->
-                    requireNotNull(addon.installedMetadata).packageName
+            val installedAddons = registryState.addons.filter(RegisteredAddon::isInstalled)
+            if (registryState.discoveryStatus != AddonRegistrySourceStatus.Fresh) {
+                return@withLock installedAddons.mapNotNull { addon ->
+                    readProjection(requireNotNull(addon.installedMetadata).packageName)
+                        ?.takeIf { it.addonId == addon.addonId.value }
                 }
-                .groupBy(layout::packageLeaf)
-                .filterValues { packages -> packages.size > 1 }
-                .keys
-            require(duplicateLeaves.isEmpty()) {
-                "Installed addon storage collision: " +
-                    duplicateLeaves.sorted().joinToString()
             }
 
-            val records = installedAddons.map { addon ->
-                reconcileInstalled(addon)
+            val records = installedAddons.map(::reconcileInstalled)
+            val visiblePackages = records.mapTo(mutableSetOf(), InstalledAddonRecord::packageName)
+            // Rejected management metadata does not prove that Android removed the APK.
+            registryState.discoveryIssues.mapNotNullTo(visiblePackages) { it.packageName }
+            clearRemovedProjections(visiblePackages)
+            clearExpiredTransfers()
+            if (registryState.catalogStatus == AddonRegistrySourceStatus.Fresh) {
+                clearExpiredCatalogBanners(registryState.addons)
             }
-
-            if (registryState.discoveryStatus == AddonRegistrySourceStatus.Fresh) {
-                clearRemovedPackageDirectories(installedAddons)
-            }
-
             records
         }
     }
 
-    override suspend fun read(
-        packageName: String,
-    ): InstalledAddonRecord? = withContext(ioDispatcher) {
-        mutex.withLock {
-            readRecord(layout.installedMetadata(packageName))
-                ?.takeIf { record -> record.packageName == packageName }
+    override suspend fun read(packageName: String): InstalledAddonRecord? =
+        withContext(ioDispatcher) {
+            mutex.withLock {
+                readProjection(packageName)
+            }
         }
+
+    private fun readProjection(packageName: String): InstalledAddonRecord? {
+        return readRecord(layout.installedMetadata(packageName))
+            ?.takeIf { it.packageName == packageName }
+            ?: readRecord(legacyMetadata(packageName))?.takeIf { it.packageName == packageName }
     }
 
-    override suspend fun remove(
-        addonId: AddonId,
-        packageName: String,
-    ) = withContext(ioDispatcher) {
-        mutex.withLock {
-            deleteOwnedRecursively(
-                layout.packageDirectory(packageName),
-            )
-            listOf(
-                layout.temporaryDirectory,
-                layout.rootDirectory,
-            )
-                .flatMap { directory ->
-                    directory.listFiles().orEmpty().asList()
-                }
-                .distinctBy(File::getCanonicalPath)
-                .filter { file ->
-                    layout.isDownloadArtifactFor(addonId, file)
-                }
-                .forEach { file ->
-                    if (file.isDirectory) {
-                        deleteOwnedRecursively(file)
-                    } else {
-                        deleteOwnedFile(file)
-                    }
-                }
+    private fun reconcileInstalled(addon: RegisteredAddon): InstalledAddonRecord {
+        val installed = requireNotNull(addon.installedMetadata)
+        val packageName = installed.packageName
+        val published = addon.catalogMetadata
+        val directory = layout.packageDirectory(packageName)
+        require(layout.isOwnedPath(directory))
+        Files.createDirectories(directory.toPath())
+        migrateLegacyProjection(packageName)
+
+        val metadataFile = layout.installedMetadata(packageName)
+        val pendingMetadata = metadataFile.resolveSibling(metadataFile.name + PENDING_SUFFIX)
+        Files.deleteIfExists(pendingMetadata.toPath())
+        val stored = readRecord(metadataFile)
+        val previous = stored?.takeIf {
+            it.addonId == addon.addonId.value && it.packageName == packageName
         }
-    }
-
-    /**
-     * Синхронизирует локальное представление одного установленного аддона.
-     *
-     * Метод использует состояние Android installation metadata как источник
-     * фактов об установленном package и объединяет его с опубликованными
-     * catalog metadata.
-     *
-     * Во время reconciliation:
-     * - создаётся package-каталог;
-     * - продвигается ранее скачанный APK из temporary storage;
-     * - удаляется устаревшая локальная копия APK при внешнем обновлении;
-     * - синхронизируется banner-артефакт;
-     * - восстанавливаются timestamps;
-     * - формируется и сохраняется локальная metadata-запись.
-     *
-     * Метод не устанавливает APK и не проверяет его подпись.
-     * Он работает только после того, как registry уже подтвердил наличие
-     * установленного Android package.
-     *
-     * @param addon зарегистрированный аддон с installation и catalog state.
-     * @return актуальная локальная metadata-запись аддона.
-     *
-     * @since 0.3
-     */
-    private fun reconcileInstalled(
-        addon: RegisteredAddon,
-    ): InstalledAddonRecord {
-        // Установленные метаданные
-        val installedMetas = requireNotNull(addon.installedMetadata)
-        val publishedCatalog = addon.catalogMetadata
-
-        val packageDirectory = layout.packageDirectory(
-            installedMetas.packageName, // создание директории аддона по его названию в пакете
-        )
-        packageDirectory.mkdirs()
-
-        // Чтение старых метаданных
-        val metadataFile = layout.installedMetadata(
-            installedMetas.packageName,
-        )
-        val previous = readRecord(metadataFile) // читается старый metadata.json
-            ?.takeIf { record ->
-                // проверка на поломку
-                record.addonId == addon.addonId.value &&
-                    record.packageName == installedMetas.packageName
-            }
-
-        // Согласование APK
-        val finalApk = layout.installedApk(installedMetas.packageName)
-        val downloadedApk = layout.temporaryApk(
-            addonId     = addon.addonId,
-            versionCode = installedMetas.versionCode,
-        )
-
-        // Подтверждение от Android
-        if (downloadedApk.isFile) {
-            promote(downloadedApk, finalApk)
-        } else if (
-            previous != null &&
-            previous.versionCode != installedMetas.versionCode
-        ) {
-            finalApk.delete()
+        val expectedBannerSha256 = if (published != null) {
+            published.bannerArtifact?.sha256
+        } else {
+            previous?.expectedBannerSha256
         }
-
-        // Опубликованный баннер (есть хэш)
-        val publishedBannerSha256 = publishedCatalog?.bannerArtifact?.sha256
-        // сохраняется предыдущий, если действительно существовал
-        var bannerSha256 = previous?.bannerSha256
-            ?.takeIf { previousSha256 ->
-                layout.installedBanner(
-                    packageName = installedMetas.packageName,
-                    sha256      = previousSha256,
-                ).isFile
-            }
-
-        // Ветка с новым баннером
-        if (publishedBannerSha256 != null) {
-            val finalBanner = layout.installedBanner(
-                packageName = installedMetas.packageName,
-                sha256      = publishedBannerSha256,
-            )
-            val temporaryBanner = layout.temporaryBanner(
-                addonId = addon.addonId,
-                sha256  = publishedBannerSha256,
-            )
-            // если финального нет, то записывается временный как финальный
-            if (!finalBanner.isFile && temporaryBanner.isFile) {
-                promote(temporaryBanner, finalBanner)
-            }
-
-            // очистка старого баннера
-            if (finalBanner.isFile) {
-                bannerSha256 = publishedBannerSha256
-                clearObsoleteInstalledBanners(
-                    packageDirectory = packageDirectory,
-                    keep             = finalBanner,
-                )
-            }
-        } else if (publishedCatalog != null) {
-            // если баннера больше нет :(
-            bannerSha256 = null
-            clearObsoleteInstalledBanners(
-                packageDirectory = packageDirectory,
-                keep             = null,
-            )
-        }
-
-        // Timestamp-восстановление
-        val now = currentTimeMillis().coerceAtLeast(0L)
-
-        /*
-        * 1 - Android PackageManager
-        * 2 - Старые метаданные
-        * 3 - Текущее время
-        * */
-        val installedAt = installedMetas.firstInstallTimeEpochMillis
-            .takeIf { value -> value > 0L }
+        val bannerSha256 = reconcileBanner(addon, packageName, previous)
+        val installedAt = installed.firstInstallTimeEpochMillis.takeIf { it > 0L }
             ?: previous?.installedAtEpochMillis
-            ?: now
-        val updatedAt = installedMetas.lastUpdateTimeEpochMillis
-            .takeIf { value -> value > 0L }
+            ?: currentTimeMillis().coerceAtLeast(0L)
+        val updatedAt = installed.lastUpdateTimeEpochMillis.takeIf { it > 0L }
             ?: previous?.lastUpdatedAtEpochMillis
             ?: installedAt
 
         val record = InstalledAddonRecord(
-            addonId     = addon.addonId.value,
-            packageName = installedMetas.packageName,
-            displayName = publishedCatalog?.displayName // свежее?
-                ?: previous?.displayName                // или предыдущее?
-                ?: addon.displayName,                   // или fallback?
-            shortDescription = publishedCatalog?.shortDescription
-                ?: previous?.shortDescription.orEmpty(),
-            fullDescription  = if (publishedCatalog != null) {
-                publishedCatalog.fullDescription
-            } else {
-                previous?.fullDescription
-            },
-            versionCode              = installedMetas.versionCode,
-            versionName              = installedMetas.versionName,
-            installedAtEpochMillis   = installedAt,
+            addonId = addon.addonId.value,
+            packageName = packageName,
+            displayName = published?.displayName ?: previous?.displayName ?: addon.displayName,
+            shortDescription = published?.shortDescription ?: previous?.shortDescription.orEmpty(),
+            fullDescription = if (published != null) published.fullDescription else previous?.fullDescription,
+            versionCode = installed.versionCode,
+            versionName = installed.versionName,
+            installedAtEpochMillis = installedAt,
             lastUpdatedAtEpochMillis = updatedAt,
-            repositoryUrl            = publishedCatalog?.repositoryUrl
-                ?: previous?.repositoryUrl.takeIf { publishedCatalog == null },
-            requiredHostCapabilities = if (publishedCatalog != null) {
-                (
-                    // что требует каталог
-                        publishedCatalog.requiredHostCapabilities +
-                                // что разрешено
-                        addon.grantedHostCapabilities
-                    )
-                    .map { capability -> capability.value }
-                    .distinct()
-                    .sorted()
+            repositoryUrl = if (published != null) published.repositoryUrl else previous?.repositoryUrl,
+            requiredHostCapabilities = if (published != null) {
+                (published.requiredHostCapabilities + addon.grantedHostCapabilities)
+                    .map { it.value }.sorted()
             } else {
-                previous?.requiredHostCapabilities
-                    ?: addon.grantedHostCapabilities
-                        .map { capability -> capability.value }
-                        .sorted()
+                previous?.requiredHostCapabilities ?: addon.grantedHostCapabilities
+                    .map { it.value }.sorted()
             },
-            apkSha256 = publishedCatalog?.installArtifact
-                ?.takeIf { artifact ->
-                    artifact.versionCode == installedMetas.versionCode
-                }
+            apkSha256 = published?.installArtifact
+                ?.takeIf { it.versionCode == installed.versionCode }
                 ?.apkSha256
-                ?: previous
-                    ?.takeIf { record ->
-                        publishedCatalog == null &&
-                            record.versionCode == installedMetas.versionCode
-                    }
+                ?: previous?.takeIf { published == null && it.versionCode == installed.versionCode }
                     ?.apkSha256,
             bannerSha256 = bannerSha256,
+            expectedBannerSha256 = expectedBannerSha256,
         )
-        writeRecord(metadataFile, record) // сохранение метаданных
+        if (stored != record) {
+            writeRecord(metadataFile, pendingMetadata, record)
+        }
         return record
     }
 
-    private fun clearRemovedPackageDirectories(
-        installedAddons: List<RegisteredAddon>,
-    ) {
-        val occupiedLeaves = installedAddons
-            .mapNotNull { addon -> addon.installedMetadata?.packageName }
-            .groupBy(layout::packageLeaf)
-
-        layout.rootDirectory.listFiles()
-            .orEmpty()
-            .filter(File::isDirectory)
-            .filter { directory ->
-                directory.name !=
-                    AddonFileLayout.TEMPORARY_DIRECTORY_NAME
-            }
-            .filter { directory ->
-                directory.name !in occupiedLeaves.keys
-            }
-            .forEach(::deleteOwnedRecursively)
-    }
-
-    /**
-     * Удаляет устаревшие banner-артефакты из каталога установленного аддона.
-     *
-     * В директории аддона может существовать несколько banner-файлов
-     * после обновления metadata. Метод оставляет только файл [keep],
-     * а остальные файлы, соответствующие формату banner storage,
-     * удаляет.
-     *
-     * @param packageDirectory каталог установленного addon package.
-     * @param keep актуальный banner-файл, который необходимо сохранить.
-     *
-     * @since 0.3
-     */
-    private fun clearObsoleteInstalledBanners(
-        packageDirectory: File,
-        keep            : File?,
-    ) {
-        packageDirectory.listFiles()
-            .orEmpty()
-            .filter { file ->
-                file != keep &&
-                    file.name.startsWith(BANNER_PREFIX) &&
-                    file.name.endsWith(BANNER_SUFFIX)
-            }
-            .forEach(File::delete)
-    }
-
-    private fun clearInterruptedWrites() {
-        layout.rootDirectory.walkTopDown()
-            .filter { file ->
-                file.isFile && file.name.endsWith(PENDING_SUFFIX)
-            }
-            .forEach(File::delete)
-    }
-
-    private fun clearExpiredTemporaryApks() {
-        val oldestAllowed =
-            currentTimeMillis() - TEMPORARY_APK_RETENTION_MILLIS
-        layout.temporaryDirectory.listFiles()
-            .orEmpty()
-            .filter { file ->
-                file.isFile &&
-                    file.extension.equals("apk", ignoreCase = true) &&
-                    file.lastModified() in 1L until oldestAllowed
-            }
-            .forEach(File::delete)
-    }
-
-    /**
-     * Перемещает подготовленный addon-артефакт из временного расположения
-     * в финальный host-owned путь.
-     *
-     * Метод использует промежуточный `.pending` файл:
-     * ```
-     * source
-     *   ↓
-     * destination.pending
-     *   ↓
-     * destination
-     * ```
-     * Это предотвращает появление частично записанного финального файла
-     * при неожиданном завершении процесса во время копирования.
-     *
-     * Перед выполнением проверяется, что оба пути принадлежат addon storage.
-     *
-     * @param source исходный временный файл.
-     * @param destination финальное расположение артефакта.
-     *
-     * @throws IllegalArgumentException если путь находится вне addon storage.
-     * @throws IOException если финализация файла невозможна.
-     *
-     * @since 0.3
-     */
-    private fun promote(
-        source: File,
-        destination: File,
-    ) {
-        require(layout.isOwnedPath(source))
-        require(layout.isOwnedPath(destination))
-        // создание родительской директории, если нет
-        destination.parentFile?.mkdirs()
-
-        // безопасная запись в файл addon.apk.pending (защита от умирания приложения)
-        val pending = File(destination.path + PENDING_SUFFIX)
-        pending.delete() // очистка старого, если есть (при как раз умирании)
-
-        source.inputStream().buffered().use { input ->
-            // открывается поток выхода С ПЕРЕПИСЫВАНИЕМ ФАЙЛА, а не ДОБАВЛЕНИЕМ !
-            FileOutputStream(pending, false).use { output ->
-                // копирует до EOF
-                input.copyTo(output)
-                output.fd.sync() // сброс буфера файлсистемы реально в хранилище
-            }
+    private fun reconcileBanner(
+        addon: RegisteredAddon,
+        packageName: String,
+        previous: InstalledAddonRecord?,
+    ): String? {
+        val fallback = previous?.bannerSha256
+            ?.takeIf { layout.installedBanner(packageName, it).isFile }
+        val published = addon.catalogMetadata
+        if (published == null) {
+            return previous?.expectedBannerSha256
+                ?.takeIf { layout.installedBanner(packageName, it).isFile }
+                ?: fallback
         }
-        // если старый файл не удаляется, то ошибка
-        if (destination.exists() && !destination.delete()) {
-            pending.delete()
-            throw IOException("Cannot replace ${destination.name}")
-        }
-        // переименование файла является атомарным, поэтому если не получилось -> ошибка
-        if (!pending.renameTo(destination)) {
-            pending.delete()
-            throw IOException("Cannot finalize ${destination.name}")
+        val sha256 = published.bannerArtifact?.sha256
+        if (sha256 == null) {
+            clearObsoleteInstalledBanners(packageName, keep = null)
+            return null
         }
 
-        // после успешной миграции -> теперь destination = source
-        source.delete()
+        val installedBanner = layout.installedBanner(packageName, sha256)
+        val cachedBanner = layout.temporaryBanner(addon.addonId, sha256)
+        if (!installedBanner.isFile && cachedBanner.isFile) {
+            moveAtomically(cachedBanner, installedBanner)
+        }
+        if (!installedBanner.isFile) return fallback
+
+        clearObsoleteInstalledBanners(packageName, keep = installedBanner)
+        return sha256
     }
 
-    /**
-     * Безопасно сохраняет локальную metadata-запись аддона.
-     *
-     * Запись выполняется через промежуточный `.pending` файл:
-     * ```
-     * metadata.json.pending
-     *          ↓
-     * metadata.json
-     * ```
-     * чтобы незавершённая запись не выглядела как валидная metadata.
-     *
-     * Перед записью проверяется принадлежность пути addon storage.
-     *
-     * @param destination итоговый путь metadata-файла.
-     * @param record запись, которую необходимо сериализовать.
-     *
-     * @since 0.3
-     */
+    private fun clearObsoleteInstalledBanners(packageName: String, keep: File?) {
+        layout.packageDirectory(packageName).listFiles().orEmpty()
+            .filter { it != keep && BANNER_FILE_NAME.matches(it.name) }
+            .forEach { it.delete() }
+    }
+
+    private fun migrateLegacyProjection(packageName: String) {
+        val legacyMetadata = legacyMetadata(packageName)
+        val legacy = readRecord(legacyMetadata)
+            ?.takeIf { it.packageName == packageName }
+            ?: return
+        val metadata = layout.installedMetadata(packageName)
+        if (!metadata.isFile) {
+            legacy.bannerSha256?.let { sha256 ->
+                val banner = layout.installedBanner(packageName, sha256)
+                val previousBanner = legacyMetadata.resolveSibling(banner.name)
+                if (!banner.isFile && previousBanner.isFile) {
+                    moveAtomically(previousBanner, banner)
+                }
+            }
+            moveAtomically(legacyMetadata, metadata)
+        }
+        clearLegacyProjection(requireNotNull(legacyMetadata.parentFile))
+    }
+
+    private fun legacyMetadata(packageName: String): File =
+        layout.legacyPackageDirectory(packageName).resolve(AddonFileLayout.METADATA_FILE_NAME)
+
+    private fun clearRemovedProjections(visiblePackages: Set<String>) {
+        layout.packagesDirectory.listFiles().orEmpty()
+            .filter { it.isDirectory && it.name !in visiblePackages }
+            .forEach(::deleteOwnedDirectory)
+
+        layout.rootDirectory.listFiles().orEmpty()
+            .filter { it.isDirectory && it != layout.packagesDirectory }
+            .forEach { directory ->
+                val record = readRecord(directory.resolve(AddonFileLayout.METADATA_FILE_NAME))
+                if (record != null &&
+                    record.packageName !in visiblePackages &&
+                    AddonIdentityPolicy.isSupportedPackageName(record.packageName) &&
+                    layout.legacyPackageDirectory(record.packageName) == directory
+                ) {
+                    clearLegacyProjection(directory)
+                }
+            }
+    }
+
+    private fun clearLegacyProjection(directory: File) {
+        if (directory == layout.temporaryDirectory) {
+            // The old layout allowed a package with leaf "temp".
+            directory.listFiles().orEmpty().filter {
+                it.name == AddonFileLayout.METADATA_FILE_NAME ||
+                    it.name == LEGACY_INSTALLED_APK ||
+                    BANNER_FILE_NAME.matches(it.name)
+            }.forEach { it.delete() }
+        } else {
+            deleteOwnedDirectory(directory)
+        }
+    }
+
+    private fun clearExpiredTransfers() {
+        val oldestAllowed = currentTimeMillis() - TEMPORARY_TRANSFER_RETENTION_MILLIS
+        layout.temporaryDirectory.listFiles().orEmpty()
+            .filter {
+                it.isFile && STAGED_TRANSFER_NAME.matches(it.name) &&
+                    it.lastModified() in 1L until oldestAllowed
+            }
+            .forEach { it.delete() }
+        layout.rootDirectory.listFiles().orEmpty()
+            .filter {
+                it.isFile && LEGACY_APK_FILE_NAME.matches(it.name) &&
+                    it.lastModified() in 1L until oldestAllowed
+            }
+            .forEach { it.delete() }
+    }
+
+    private fun clearExpiredCatalogBanners(addons: List<RegisteredAddon>) {
+        val oldestAllowed = currentTimeMillis() - CATALOG_BANNER_RETENTION_MILLIS
+        val expectedNames = addons.mapNotNullTo(mutableSetOf()) { addon ->
+            val sha256 = addon.catalogMetadata?.bannerArtifact?.sha256 ?: return@mapNotNullTo null
+            layout.temporaryBanner(addon.addonId, sha256).name
+        }
+        layout.temporaryDirectory.listFiles().orEmpty().filter {
+            it.isFile && CATALOG_BANNER_NAME.matches(it.name) &&
+                it.name !in expectedNames && it.lastModified() in 1L until oldestAllowed
+        }.forEach { it.delete() }
+    }
+
     private fun writeRecord(
         destination: File,
+        pending: File,
         record: InstalledAddonRecord,
     ) {
-        require(layout.isOwnedPath(destination))
-        destination.parentFile?.mkdirs()
-
-        val pending = File(destination.path + PENDING_SUFFIX)
-        // сериализация объекта
-        val bytes = json.encodeToString(record).toByteArray(Charsets.UTF_8)
-        FileOutputStream(pending, false).use { output ->
-            output.write(bytes)
-            output.fd.sync()
-        }
-        if (destination.exists() && !destination.delete()) {
+        try {
+            FileOutputStream(pending).use { output ->
+                output.write(json.encodeToString(record).toByteArray(Charsets.UTF_8))
+                output.fd.sync()
+            }
+            moveAtomically(pending, destination)
+        } finally {
             pending.delete()
-            throw IOException("Cannot replace addon metadata")
-        }
-        if (!pending.renameTo(destination)) {
-            pending.delete()
-            throw IOException("Cannot finalize addon metadata")
         }
     }
 
-    /**
-     * Читает локальную metadata-запись установленного аддона.
-     *
-     * Повреждённый или отсутствующий файл не считается критической ошибкой
-     * и возвращает `null`.
-     *
-     * `CancellationException` пробрасывается дальше для корректной работы
-     * coroutine cancellation.
-     *
-     * @param file путь к metadata JSON.
-     * @return десериализованная запись или null.
-     *
-     * @since 0.3
-     */
-    private fun readRecord(
-        file: File,
-    ): InstalledAddonRecord? {
-        if (!file.isFile) return null
+    private fun readRecord(file: File): InstalledAddonRecord? {
+        if (!file.isFile || !layout.isOwnedPath(file)) return null
         return try {
-            json.decodeFromString<InstalledAddonRecord>(
-                file.readText(Charsets.UTF_8),
-            )
+            val record = json.decodeFromString<InstalledAddonRecord>(file.readText())
+            val bannerSha256 = record.bannerSha256?.fileSha256OrNull()
+            val expectedSha256 = record.expectedBannerSha256?.fileSha256OrNull()
+            if (bannerSha256 == record.bannerSha256 && expectedSha256 == record.expectedBannerSha256) {
+                record
+            } else {
+                record.copy(bannerSha256 = bannerSha256, expectedBannerSha256 = expectedSha256)
+            }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (_: Exception) {
@@ -521,8 +291,12 @@ internal class FileAddonLocalStore(
         }
     }
 
-    private fun deleteOwnedRecursively(directory: File) {
-        if (!directory.exists()) return
+    private fun moveAtomically(source: File, destination: File) {
+        require(layout.isOwnedPath(source) && layout.isOwnedPath(destination))
+        Files.move(source.toPath(), destination.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+    }
+
+    private fun deleteOwnedDirectory(directory: File) {
         require(layout.isOwnedPath(directory))
         require(directory.canonicalFile != layout.rootDirectory.canonicalFile)
         if (!directory.deleteRecursively() && directory.exists()) {
@@ -530,19 +304,17 @@ internal class FileAddonLocalStore(
         }
     }
 
-    private fun deleteOwnedFile(file: File) {
-        if (!file.exists()) return
-        require(layout.isOwnedPath(file))
-        if (!file.delete() && file.exists()) {
-            throw IOException("Cannot delete ${file.name}")
-        }
-    }
-
     private companion object {
-        const val BANNER_PREFIX = "banner-"
-        const val BANNER_SUFFIX = ".asset"
+        const val LEGACY_INSTALLED_APK = "addon.apk"
         const val PENDING_SUFFIX = ".pending"
-        const val TEMPORARY_APK_RETENTION_MILLIS =
-            24L * 60L * 60L * 1_000L
+        const val TEMPORARY_TRANSFER_RETENTION_MILLIS = 24L * 60 * 60 * 1_000
+        const val CATALOG_BANNER_RETENTION_MILLIS = 30 * TEMPORARY_TRANSFER_RETENTION_MILLIS
+        val BANNER_FILE_NAME = Regex("banner-[A-F0-9]{64}\\.asset")
+        val CATALOG_BANNER_NAME = Regex("[a-z0-9][a-z0-9._-]*-[A-F0-9]{64}\\.banner")
+        val LEGACY_APK_FILE_NAME = Regex("[a-z0-9][a-z0-9._-]*-[1-9][0-9]{0,18}\\.apk")
+        val STAGED_TRANSFER_NAME = Regex(
+            "(?:[a-z0-9][a-z0-9._-]*-[1-9][0-9]{0,18}(?:-[A-F0-9]{64})?\\.apk|" +
+                "banner-download-[a-zA-Z0-9_-]+\\.tmp)(?:\\.part)?",
+        )
     }
 }

@@ -10,7 +10,6 @@ import com.kolesnikovprod.ksetaorch.addons.catalog.AddonCatalog
 import com.kolesnikovprod.ksetaorch.addons.catalog.AddonCatalogConfiguration
 import com.kolesnikovprod.ksetaorch.addons.catalog.DefaultAddonCatalog
 import com.kolesnikovprod.ksetaorch.addons.catalog.cache.FileAddonCatalogCache
-import com.kolesnikovprod.ksetaorch.addons.catalog.mapping.DefaultAddonCatalogMapper
 import com.kolesnikovprod.ksetaorch.addons.catalog.remote.KtorAddonCatalogRemoteSource
 import com.kolesnikovprod.ksetaorch.addons.catalog.serialization.AddonCatalogDecoder
 import com.kolesnikovprod.ksetaorch.addons.catalog.validation.DefaultAddonCatalogValidator
@@ -39,8 +38,9 @@ import com.kolesnikovprod.ksetaorch.addons.registry.DefaultAddonRegistry
 import com.kolesnikovprod.ksetaorch.addons.remote.KtorAddonRemoteFileDownloader
 import com.kolesnikovprod.ksetaorch.addons.storage.AddonFileLayout
 import com.kolesnikovprod.ksetaorch.addons.storage.FileAddonLocalStore
-import com.kolesnikovprod.ksetaorch.addons.storage.contract.AddonLocalStore
+import com.kolesnikovprod.ksetaorch.addons.storage.contract.InstalledAddonRecord
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
+import dev.openksenax.addons.contract.AddonId
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
 import io.ktor.client.plugins.HttpTimeout
@@ -49,6 +49,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
 /**
@@ -72,6 +77,7 @@ internal class OpenKsenaxAddonGraph(
     private val processScope = CoroutineScope(
         SupervisorJob() + Dispatchers.Default,
     )
+    private val packageChanges = Channel<Unit>(Channel.CONFLATED)
 
     private val httpClient = HttpClient(Android) {
         expectSuccess = false
@@ -99,12 +105,14 @@ internal class OpenKsenaxAddonGraph(
         rootDirectory = applicationContext.filesDir.resolve("addons"),
     )
 
-    internal val localStore: AddonLocalStore =
-        FileAddonLocalStore(fileLayout)
+    private val localStore = FileAddonLocalStore(fileLayout)
+    private val mutableInstalledRecords =
+        MutableStateFlow<Map<AddonId, InstalledAddonRecord>>(emptyMap())
+    internal val installedRecords = mutableInstalledRecords.asStateFlow()
 
     internal val bannerRepository: AddonBannerRepository =
         KtorVerifiedAddonBannerRepository(
-            fileDownloader = remoteFileDownloader,
+            downloadFile = { request -> remoteFileDownloader.download(request) },
             fileLayout = fileLayout,
         )
 
@@ -131,7 +139,6 @@ internal class OpenKsenaxAddonGraph(
             supportedSchemaVersion = configuration.supportedSchemaVersion,
             expectedChannel = configuration.expectedChannel,
         ),
-        mapper = DefaultAddonCatalogMapper(),
     )
 
     internal val registry: AddonRegistry = DefaultAddonRegistry(
@@ -194,8 +201,7 @@ internal class OpenKsenaxAddonGraph(
 
         processScope.launch {
             try {
-                val state = registry.ensureInitialized()
-                localStore.reconcile(state)
+                registry.ensureInitialized()
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
@@ -205,39 +211,41 @@ internal class OpenKsenaxAddonGraph(
                     error,
                 )
             }
+            for (event in packageChanges) {
+                try {
+                    registry.refresh(AddonRegistryRefreshMode.CACHE_ONLY)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Exception) {
+                    Log.e(LOG_TAG, "Addon registry refresh after package change failed", error)
+                }
+            }
+        }
+        processScope.launch {
+            registry.state
+                .filter { it.isInitialized && !it.isRefreshing }
+                .collectLatest { state ->
+                    try {
+                        mutableInstalledRecords.value = localStore.reconcile(state)
+                            .associateBy { AddonId(it.addonId) }
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        Log.e(LOG_TAG, "Could not update installed addon metadata", error)
+                    }
+                }
         }
     }
 
     private val packageChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (
-                intent?.action == Intent.ACTION_PACKAGE_REMOVED &&
-                intent.getBooleanExtra(
-                    Intent.EXTRA_REPLACING,
-                    false,
-                )
-            ) {
-                return
-            }
-            val pendingResult = goAsync()
-            processScope.launch {
-                try {
-                    val state = registry.refresh(
-                        AddonRegistryRefreshMode.CACHE_ONLY,
-                    )
-                    localStore.reconcile(state)
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (error: Exception) {
-                    Log.e(
-                        LOG_TAG,
-                        "Addon registry refresh after package change failed",
-                        error,
-                    )
-                } finally {
-                    pendingResult.finish()
-                }
-            }
+            val action = intent?.action ?: return
+            val isReplacementStep = action == Intent.ACTION_PACKAGE_ADDED ||
+                action == Intent.ACTION_PACKAGE_REMOVED
+            if (isReplacementStep && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
+
+            // Startup and host resume discover packages again if Android stops this process.
+            packageChanges.trySend(Unit)
         }
     }
 
@@ -246,6 +254,7 @@ internal class OpenKsenaxAddonGraph(
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REMOVED)
             addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
             addDataScheme("package")
         }
 

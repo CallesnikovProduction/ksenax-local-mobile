@@ -40,7 +40,7 @@ internal data class AddonUninstallRequest(
  */
 internal interface AddonPackageUninstaller {
 
-    fun createRequest(
+    suspend fun createRequest(
         addonId: AddonId,
         packageName: String,
     ): AddonUninstallRequest
@@ -66,16 +66,17 @@ internal class AndroidAddonPackageUninstaller(
     private val packageManager = context.applicationContext.packageManager
 
     @Suppress("DEPRECATION")
-    override fun createRequest(
+    override suspend fun createRequest(
         addonId: AddonId,
         packageName: String,
-    ): AddonUninstallRequest {
+    ): AddonUninstallRequest = withContext(ioDispatcher) {
         val intent = Intent(
             Intent.ACTION_UNINSTALL_PACKAGE,
             "package:$packageName".toUri(),
         ).putExtra(Intent.EXTRA_RETURN_RESULT, true)
+            .targetSystemPackageActivity(packageManager)
 
-        return AddonUninstallRequest(
+        AddonUninstallRequest(
             addonId = addonId,
             packageName = packageName,
             confirmationIntent = intent,

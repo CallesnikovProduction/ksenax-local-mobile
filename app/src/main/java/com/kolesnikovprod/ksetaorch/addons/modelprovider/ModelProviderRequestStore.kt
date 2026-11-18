@@ -3,7 +3,6 @@ package com.kolesnikovprod.ksetaorch.addons.modelprovider
 import android.os.IBinder
 import dev.openksenax.addons.contract.model.ModelFailureCode
 import dev.openksenax.addons.contract.model.ModelProviderContract
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Job
 
 /**
@@ -17,17 +16,23 @@ import kotlinx.coroutines.Job
  */
 internal class ModelProviderRequestStore {
 
-    private val requests =
-        ConcurrentHashMap<ModelProviderRequestKey, TrackedModelRequest>()
-
-    private val registrationLock = Any()
+    private val requests = mutableMapOf<ModelProviderRequestKey, TrackedModelRequest>()
+    private val lock = Any()
+    private var closed = false
 
     fun register(
         key: ModelProviderRequestKey,
         request: TrackedModelRequest,
     ): ModelProviderRegistrationFailure? {
-        return synchronized(registrationLock) {
+        return synchronized(lock) {
             when {
+                closed ->
+                    ModelProviderRegistrationFailure(
+                        code = ModelFailureCode.PROVIDER_NOT_READY,
+                        message = "Model Provider service is stopping",
+                        retryable = true,
+                    )
+
                 requests.containsKey(key) ->
                     ModelProviderRegistrationFailure(
                         code = ModelFailureCode.DUPLICATE_REQUEST_ID,
@@ -44,8 +49,8 @@ internal class ModelProviderRequestStore {
                         retryable = true,
                     )
 
-                requests.values.count { running ->
-                    running.callingUid == request.callingUid
+                requests.keys.count { running ->
+                    running.callingUid == key.callingUid
                 } >= ModelProviderContract
                     .MAX_CONCURRENT_REQUESTS_PER_UID ->
                     ModelProviderRegistrationFailure(
@@ -64,20 +69,22 @@ internal class ModelProviderRequestStore {
     }
 
     fun jobFor(key: ModelProviderRequestKey): Job? {
-        return requests[key]?.job
+        return synchronized(lock) { requests[key]?.job }
     }
 
     fun complete(
         key: ModelProviderRequestKey,
         request: TrackedModelRequest,
     ) {
-        if (requests.remove(key, request)) {
-            request.unlinkDeathRecipient()
+        val removed = synchronized(lock) {
+            if (requests[key] === request) requests.remove(key) else null
         }
+        removed?.unlinkDeathRecipient()
     }
 
-    fun drain(): List<TrackedModelRequest> {
-        return synchronized(registrationLock) {
+    fun close(): List<TrackedModelRequest> {
+        return synchronized(lock) {
+            closed = true
             requests.values.toList().also {
                 requests.clear()
             }
@@ -112,7 +119,6 @@ internal data class ModelProviderRequestKey(
  * @since 0.4
  */
 internal data class TrackedModelRequest(
-    val callingUid: Int,
     val job: Job,
     val callbackBinder: IBinder,
     val deathRecipient: IBinder.DeathRecipient,

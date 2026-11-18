@@ -10,20 +10,19 @@ import com.kolesnikovprod.ksetaorch.addons.coordination.AddonActionFailure
 import com.kolesnikovprod.ksetaorch.addons.coordination.AddonActionResult
 import com.kolesnikovprod.ksetaorch.addons.coordination.AddonCoordinator
 import com.kolesnikovprod.ksetaorch.addons.coordination.AddonUninstallRequest
-import com.kolesnikovprod.ksetaorch.addons.download.AddonInstallProgress
-import com.kolesnikovprod.ksetaorch.addons.download.AddonInstallStage
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonInstallationState
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistry
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistryRefreshMode
+import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistrySourceFailureKind
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistrySourceStatus
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistryState
-import com.kolesnikovprod.ksetaorch.addons.storage.contract.AddonLocalStore
 import com.kolesnikovprod.ksetaorch.addons.storage.contract.InstalledAddonRecord
 import dev.openksenax.addons.contract.AddonId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,7 +43,7 @@ class AddonCatalogViewModel internal constructor(
     private val registry: AddonRegistry,
     private val coordinator: AddonCoordinator,
     private val bannerRepository: AddonBannerRepository,
-    private val localStore: AddonLocalStore,
+    private val installedRecords: StateFlow<Map<AddonId, InstalledAddonRecord>>,
 ) : ViewModel() {
 
     private val selectedAddonId = MutableStateFlow<AddonId?>(null)
@@ -59,18 +58,14 @@ class AddonCatalogViewModel internal constructor(
         MutableStateFlow<Set<AddonId>>(emptySet())
     private val updateMessages =
         MutableStateFlow<Map<AddonId, String>>(emptyMap())
-    private val infoOverlay =
-        MutableStateFlow<AddonInfoUiModel?>(null)
+    private val infoAddonId = MutableStateFlow<AddonId?>(null)
     private val pendingUninstallIds =
         MutableStateFlow<Set<AddonId>>(emptySet())
     private val hiddenAvailableAddonIds =
         MutableStateFlow<Set<AddonId>>(emptySet())
-    private val installedRecords =
-        MutableStateFlow<Map<AddonId, InstalledAddonRecord>>(emptyMap())
-
     private val bannerJobs = mutableMapOf<AddonId, Job>()
-    private val installSessions =
-        mutableMapOf<AddonId, ActiveInstallSession>()
+    private var bannerRequests = emptyMap<AddonId, BannerLoadRequest>()
+    private val installJobs = mutableMapOf<AddonId, Job>()
     private val updateJobs = mutableMapOf<AddonId, Job>()
     private val updateMessageExpiryJobs =
         mutableMapOf<AddonId, Job>()
@@ -79,6 +74,7 @@ class AddonCatalogViewModel internal constructor(
     private val mutableEffects =
         Channel<AddonCatalogEffect>(capacity = Channel.BUFFERED)
     private var manualRefreshJob: Job? = null
+    private var resumeRefreshJob: Job? = null
 
     internal val effects = mutableEffects.receiveAsFlow()
 
@@ -106,14 +102,16 @@ class AddonCatalogViewModel internal constructor(
         selectedAddonId,
         pendingInstallConfirmationId,
         actionMessage,
-        infoOverlay,
-    ) { registryInput, selectedId, confirmationId, message, overlay ->
+        infoAddonId,
+    ) { registryInput, selectedId, confirmationId, message, infoId ->
         PrimaryMappingInput(
             registryState = registryInput.registryState,
             selectedAddonId = selectedId,
             pendingInstallConfirmationId = confirmationId,
             actionMessage = message,
-            infoOverlay = overlay,
+            infoOverlay = registryInput.registryState.addons
+                .firstOrNull { it.addonId == infoId }
+                ?.let { it.toInfoUiModel(registryInput.installedRecords[it.addonId]) },
             hiddenAvailableAddonIds =
                 registryInput.hiddenAvailableAddonIds,
             installedRecords = registryInput.installedRecords,
@@ -166,34 +164,9 @@ class AddonCatalogViewModel internal constructor(
 
     init {
         viewModelScope.launch {
-            try {
-                registry.ensureInitialized()
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (error: Exception) {
-                actionMessage.value =
-                    error.message ?: "Не удалось инициализировать registry"
-            }
-        }
-        viewModelScope.launch {
-            registry.state.collect { state ->
-                if (state.isRefreshing) return@collect
-
-                try {
-                    val records = reconcileLocalProjection(state)
-                    syncBannerArtifacts(
-                        registryState = state,
-                        records = records,
-                    )
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (_: Exception) {
-                    // Локальная UI-проекция не меняет registry trust verdict.
-                    syncBannerArtifacts(
-                        registryState = state,
-                        records = installedRecords.value,
-                    )
-                }
+            combine(registry.state, installedRecords, ::Pair).collect { (state, records) ->
+                if (!state.isInitialized || state.isRefreshing) return@collect
+                syncBannerArtifacts(state, records)
                 clearMissingSelection(state)
                 clearMissingInfoOverlay(state)
                 clearMissingInstallConfirmation(state)
@@ -208,13 +181,11 @@ class AddonCatalogViewModel internal constructor(
      * @since 0.3
      */
     internal fun refresh() {
+        if (manualRefreshJob?.isActive == true) return
         pendingInstallConfirmationId.value = null
         hiddenAvailableAddonIds.value = emptySet()
-        clearFailedAvailableInstalls()
+        clearFailedInstalls()
         clearUnavailableBanners()
-        manualRefreshJob?.cancel(
-            CancellationException("Manual addon refresh restarted"),
-        )
         manualRefreshJob = refreshRegistry(
             mode = AddonRegistryRefreshMode.FORCE_REMOTE,
         )
@@ -226,30 +197,34 @@ class AddonCatalogViewModel internal constructor(
      * @since 0.3
      */
     internal fun onHostResumed() {
-        if (pendingUninstallIds.value.isNotEmpty()) return
-
-        refreshRegistry(
-            mode = AddonRegistryRefreshMode.DEFAULT,
-        )
+        if (!registry.state.value.isInitialized ||
+            pendingUninstallIds.value.isNotEmpty() ||
+            resumeRefreshJob?.isActive == true
+        ) return
+        resumeRefreshJob = refreshRegistry(AddonRegistryRefreshMode.CACHE_ONLY)
     }
 
     private fun refreshRegistry(
         mode: AddonRegistryRefreshMode,
     ): Job {
         return viewModelScope.launch {
-            actionMessage.value = null
+            val userRequested = mode == AddonRegistryRefreshMode.FORCE_REMOTE
+            if (userRequested) actionMessage.value = null
             try {
-                registry.refresh(mode)
+                val state = registry.refresh(mode)
+                if (userRequested) {
+                    actionMessage.value = state.catalogStatus.refreshError()
+                    syncBannerArtifacts(state, installedRecords.value)
+                }
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (error: Exception) {
-                actionMessage.value =
-                    error.message ?: "Не удалось обновить каталог аддонов"
+            } catch (_: Exception) {
+                if (userRequested) actionMessage.value = "Не удалось обновить каталог аддонов"
             }
         }
     }
 
-    private fun clearFailedAvailableInstalls() {
+    private fun clearFailedInstalls() {
         installStates.update { states ->
             states.filterValues { state ->
                 state !is AddonInstallUiState.Failed
@@ -264,14 +239,6 @@ class AddonCatalogViewModel internal constructor(
                     (addonId != null && candidateId != addonId)
             }
         }
-    }
-
-    private suspend fun reconcileLocalProjection(
-        state: AddonRegistryState,
-    ): Map<AddonId, InstalledAddonRecord> {
-        return localStore.reconcile(state)
-            .associateBy { record -> AddonId(record.addonId) }
-            .also { records -> installedRecords.value = records }
     }
 
     private fun clearMissingSelection(state: AddonRegistryState) {
@@ -300,67 +267,21 @@ class AddonCatalogViewModel internal constructor(
 
     private fun syncBannerArtifacts(
         registryState: AddonRegistryState,
-        records: Map<AddonId, InstalledAddonRecord> =
-            installedRecords.value,
+        records: Map<AddonId, InstalledAddonRecord>,
     ) {
         val requests = registryState.addons.mapNotNull { addon ->
-            val published = addon.catalogMetadata
-            val localRecord = records[addon.addonId]
-            val artifact = published?.bannerArtifact
-            val expectedSha256 = if (addon.isInstalled) {
-                localRecord?.bannerSha256 ?: artifact?.sha256
-            } else {
-                artifact?.sha256
-            }
-                ?: return@mapNotNull null
-            val packageName = published?.packageName
-                ?: addon.installedMetadata?.packageName
-                ?: localRecord?.packageName
-                ?: return@mapNotNull null
-            addon.addonId to BannerLoadRequest(
-                packageName = packageName,
-                isInstalled = addon.isInstalled,
-                bannerUrl = artifact
-                    ?.takeIf { banner ->
-                        banner.sha256 == expectedSha256
-                    }
-                    ?.url,
-                expectedSha256 = expectedSha256,
-            )
+            val record = addon.matchingInstalledRecord(records[addon.addonId])
+            if (addon.isInstalled && record == null) return@mapNotNull null
+            addon.bannerRequest(record)?.let { addon.addonId to it }
         }.toMap()
 
-        bannerJobs.keys
-            .filter { addonId ->
-                val expected = requests[addonId]
-                val runningSha = bannerStates.value[addonId]?.sha256
-                expected == null ||
-                    runningSha != expected.expectedSha256
-            }
-            .forEach { addonId ->
-                bannerJobs.remove(addonId)?.cancel()
-            }
+        val changedIds = bannerRequests.keys.filter { bannerRequests[it] != requests[it] }
+        changedIds.forEach { addonId -> bannerJobs.remove(addonId)?.cancel() }
+        bannerStates.update { it - changedIds.toSet() }
+        bannerRequests = requests
 
-        bannerStates.update { current ->
-            current.filter { (addonId, state) ->
-                state.sha256 == requests[addonId]?.expectedSha256
-            }
-        }
-
-        requests.forEach { (addonId, request) ->
-            val current = bannerStates.value[addonId]
-            val alreadyResolved =
-                current is AddonBannerUiState.Ready ||
-                    current is AddonBannerUiState.Unavailable
-            if (
-                current?.sha256 == request.expectedSha256 &&
-                (
-                    alreadyResolved ||
-                        current is AddonBannerUiState.Loading
-                    )
-            ) {
-                return@forEach
-            }
-            loadBanner(addonId, request)
+        for ((addonId, request) in requests) {
+            if (addonId !in bannerStates.value) loadBanner(addonId, request)
         }
     }
 
@@ -368,71 +289,44 @@ class AddonCatalogViewModel internal constructor(
         addonId: AddonId,
         request: BannerLoadRequest,
     ) {
-        bannerJobs.remove(addonId)?.cancel()
         bannerStates.update { current ->
-            current + (
-                addonId to AddonBannerUiState.Loading(
-                    request.expectedSha256,
-                )
-                )
+            current + (addonId to AddonBannerUiState.Loading(request.expectedSha256))
         }
 
         lateinit var loadingJob: Job
         loadingJob = viewModelScope.launch(
             start = CoroutineStart.LAZY,
         ) {
+            val unavailable = AddonBannerUiState.Unavailable(request.expectedSha256)
             try {
-                val bannerState = when (
-                    val result = bannerRepository.load(
-                        addonId = addonId,
-                        packageName = request.packageName,
-                        isInstalled = request.isInstalled,
-                        bannerUrl = request.bannerUrl,
-                        expectedSha256 = request.expectedSha256,
-                    )
-                ) {
-                    is AddonBannerLoadResult.Ready ->
-                        AddonBannerUiState.Ready(
-                            sha256 = request.expectedSha256,
-                            bitmap = result.bitmap,
+                val bannerState = try {
+                    when (
+                        val result = bannerRepository.load(
+                            addonId = addonId,
+                            packageName = request.packageName,
+                            isInstalled = request.isInstalled,
+                            bannerUrl = request.bannerUrl,
+                            expectedSha256 = request.expectedSha256,
                         )
-
-                    is AddonBannerLoadResult.Failed ->
-                        AddonBannerUiState.Unavailable(
-                            sha256 = request.expectedSha256,
-                        )
-                }
-
-                bannerStates.update { current ->
-                    if (
-                        current[addonId]?.sha256 ==
-                        request.expectedSha256
                     ) {
-                        current + (addonId to bannerState)
-                    } else {
-                        current
+                        is AddonBannerLoadResult.Ready ->
+                            AddonBannerUiState.Ready(request.expectedSha256, result.bitmap)
+                        is AddonBannerLoadResult.Failed -> unavailable
                     }
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    unavailable
                 }
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (_: Exception) {
-                bannerStates.update { current ->
-                    if (
-                        current[addonId]?.sha256 ==
-                        request.expectedSha256
-                    ) {
-                        current + (
-                            addonId to AddonBannerUiState.Unavailable(
-                                sha256 = request.expectedSha256,
-                            )
-                            )
-                    } else {
-                        current
-                    }
+                if (bannerJobs[addonId] === loadingJob) {
+                    bannerStates.update { it + (addonId to bannerState) }
                 }
             } finally {
                 if (bannerJobs[addonId] === loadingJob) {
                     bannerJobs.remove(addonId)
+                    if (bannerStates.value[addonId] is AddonBannerUiState.Loading) {
+                        bannerStates.update { it + (addonId to unavailable) }
+                    }
                 }
             }
         }
@@ -456,7 +350,7 @@ class AddonCatalogViewModel internal constructor(
     internal fun closeManagement() {
         selectedAddonId.value = null
         pendingInstallConfirmationId.value = null
-        infoOverlay.value = null
+        infoAddonId.value = null
         actionMessage.value = null
     }
 
@@ -475,7 +369,7 @@ class AddonCatalogViewModel internal constructor(
 
     internal fun uninstall(addonId: AddonId) {
         if (registry.find(addonId)?.isInstalled != true) return
-        if (addonId in pendingUninstallIds.value) return
+        if (pendingUninstallIds.value.isNotEmpty() || addonId in installJobs) return
 
         pendingUninstallIds.update { ids -> ids + addonId }
         viewModelScope.launch {
@@ -493,12 +387,11 @@ class AddonCatalogViewModel internal constructor(
                 handle(result)
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (error: Exception) {
+            } catch (_: Exception) {
                 pendingUninstallIds.update { ids ->
                     ids - addonId
                 }
-                actionMessage.value =
-                    error.message ?: "Удаление аддона не выполнено"
+                actionMessage.value = "Удаление аддона не выполнено"
             }
         }
     }
@@ -517,7 +410,8 @@ class AddonCatalogViewModel internal constructor(
     ) {
         val request = pendingUninstallRequests.remove(addonId)
         if (request == null) {
-            pendingUninstallIds.update { ids -> ids - addonId }
+            // Activity results may outlive the ViewModel after process recreation.
+            onHostResumed()
             return
         }
 
@@ -537,10 +431,6 @@ class AddonCatalogViewModel internal constructor(
                         coordinator.completeUninstall(request)
                 ) {
                     is AddonActionResult.AddonUninstalled -> {
-                        localStore.remove(
-                            addonId = result.addonId,
-                            packageName = result.packageName,
-                        )
                         clearAddonTransientState(result.addonId)
                         pendingUninstallIds.update { ids ->
                             ids - result.addonId
@@ -555,10 +445,9 @@ class AddonCatalogViewModel internal constructor(
                             selectedAddonId.value = null
                         }
                         if (
-                            infoOverlay.value?.addonId ==
-                            result.addonId
+                            infoAddonId.value == result.addonId
                         ) {
-                            infoOverlay.value = null
+                            infoAddonId.value = null
                         }
                         actionMessage.value = null
                     }
@@ -572,17 +461,16 @@ class AddonCatalogViewModel internal constructor(
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (error: Exception) {
+            } catch (_: Exception) {
                 pendingUninstallIds.update { ids -> ids - addonId }
-                actionMessage.value =
-                    error.message ?: "Удаление аддона не завершено"
+                actionMessage.value = "Удаление аддона не завершено"
             }
         }
     }
 
     private fun clearAddonTransientState(addonId: AddonId) {
         bannerJobs.remove(addonId)?.cancel()
-        installSessions.remove(addonId)?.cancel()
+        installJobs.remove(addonId)?.cancel()
         updateJobs.remove(addonId)?.cancel()
         updateMessageExpiryJobs.remove(addonId)?.cancel()
         bannerStates.update { states -> states - addonId }
@@ -596,13 +484,14 @@ class AddonCatalogViewModel internal constructor(
 
     internal fun onUninstallSystemUiLaunchFailed(
         addonId: AddonId,
-        message: String?,
     ) {
-        pendingUninstallRequests.remove(addonId)
+        if (pendingUninstallRequests.remove(addonId) == null) return
         pendingUninstallIds.update { ids -> ids - addonId }
-        actionMessage.value = message
-            ?.takeIf(String::isNotBlank)
-            ?: "Не удалось открыть системное удаление APK"
+        actionMessage.value = "Не удалось открыть системное удаление APK"
+    }
+
+    internal fun onInstallSettingsLaunchFailed() {
+        actionMessage.value = "Не удалось открыть настройки установки APK"
     }
 
     /**
@@ -612,23 +501,14 @@ class AddonCatalogViewModel internal constructor(
      * @since 0.3
      */
     internal fun install(addonId: AddonId) {
-        installSessions[addonId]
-            ?.takeIf { session -> session.job.isActive }
-            ?.let { session ->
-                session.job.cancel(
-                    CancellationException("Cancelled by user"),
-                )
-                return
-            }
-
-        if (
-            installStates.value[addonId] is
-            AddonInstallUiState.Failed
-        ) {
+        installJobs[addonId]?.let { job ->
+            job.cancel(CancellationException("Cancelled by user"))
             return
         }
 
-        if (pendingInstallConfirmationId.value != addonId) {
+        val addon = uiState.value.cards.firstOrNull { it.addonId == addonId } ?: return
+        if (!addon.canInstall || addonId in pendingUninstallIds.value) return
+        if (!addon.isInstalled && pendingInstallConfirmationId.value != addonId) {
             pendingInstallConfirmationId.value = addonId
             actionMessage.value = null
             return
@@ -645,26 +525,32 @@ class AddonCatalogViewModel internal constructor(
             start = CoroutineStart.LAZY,
         ) {
             actionMessage.value = null
-            installStates.update { current ->
-                current + (
-                    addonId to AddonInstallUiState.Active(
-                        progress = AddonInstallProgress(
-                            stage = AddonInstallStage.DOWNLOADING,
-                        ),
-                    )
-                    )
+            fun publishProgress() {
+                if (installJobs[addonId] === installJob && installJob.isActive) {
+                    installStates.update { it + (addonId to connectionMonitor.snapshot()) }
+                }
             }
+            publishProgress()
             try {
-                val result = coordinator.requestInstall(addonId) { progress ->
-                    connectionMonitor.update(progress)
-                    val quality = connectionMonitor.currentQuality()
-                    viewModelScope.launch {
-                        publishInstallProgress(
-                            addonId = addonId,
-                            installJob = installJob,
-                            progress = progress,
-                            connectionQuality = quality,
-                        )
+                val result = coroutineScope {
+                    val progressChanges = Channel<Unit>(Channel.CONFLATED)
+                    val publisher = launch {
+                        for (event in progressChanges) publishProgress()
+                    }
+                    val connectionPoll = launch {
+                        while (true) {
+                            delay(INSTALL_CONNECTION_POLL_MILLIS)
+                            publishProgress()
+                        }
+                    }
+                    try {
+                        coordinator.requestInstall(addonId) { progress ->
+                            connectionMonitor.update(progress)
+                            progressChanges.trySend(Unit)
+                        }
+                    } finally {
+                        publisher.cancel()
+                        connectionPoll.cancel()
                     }
                 }
                 if (
@@ -684,18 +570,15 @@ class AddonCatalogViewModel internal constructor(
                     handle(result)
                 }
             } catch (cancellation: CancellationException) {
-                if (installSessions[addonId]?.job === installJob) {
+                if (installJobs[addonId] === installJob) {
                     actionMessage.value = "Загрузка аддона отменена"
                 }
                 throw cancellation
-            } catch (error: Exception) {
-                actionMessage.value =
-                    error.message ?: "Установка аддона не выполнена"
+            } catch (_: Exception) {
+                actionMessage.value = "Установка аддона не выполнена"
             } finally {
-                val session = installSessions[addonId]
-                if (session?.job === installJob) {
-                    installSessions.remove(addonId)
-                    session.healthJob?.cancel()
+                if (installJobs[addonId] === installJob) {
+                    installJobs.remove(addonId)
                     installStates.update { current ->
                         if (
                             current[addonId] is
@@ -709,57 +592,8 @@ class AddonCatalogViewModel internal constructor(
                 }
             }
         }
-        val session = ActiveInstallSession(
-            job = installJob,
-            connectionMonitor = connectionMonitor,
-        )
-        installSessions[addonId] = session
+        installJobs[addonId] = installJob
         installJob.start()
-        session.healthJob = monitorInstallConnection(
-            addonId = addonId,
-            session = session,
-        )
-    }
-
-    private fun monitorInstallConnection(
-        addonId: AddonId,
-        session: ActiveInstallSession,
-    ): Job {
-        return viewModelScope.launch {
-            while (session.job.isActive) {
-                delay(INSTALL_CONNECTION_POLL_MILLIS)
-                val active = installStates.value[addonId]
-                    as? AddonInstallUiState.Active
-                    ?: continue
-                publishInstallProgress(
-                    addonId = addonId,
-                    installJob = session.job,
-                    progress = active.progress,
-                    connectionQuality =
-                        session.connectionMonitor.currentQuality(),
-                )
-            }
-        }
-    }
-
-    private fun publishInstallProgress(
-        addonId: AddonId,
-        installJob: Job,
-        progress: AddonInstallProgress,
-        connectionQuality: AddonInstallConnectionQuality,
-    ) {
-        installStates.update { current ->
-            if (installSessions[addonId]?.job !== installJob) {
-                current
-            } else {
-                current + (
-                    addonId to AddonInstallUiState.Active(
-                        progress = progress,
-                        connectionQuality = connectionQuality,
-                    )
-                    )
-            }
-        }
     }
 
     internal fun checkForUpdates(addonId: AddonId) {
@@ -782,7 +616,7 @@ class AddonCatalogViewModel internal constructor(
                     state.catalogStatus !=
                     AddonRegistrySourceStatus.Fresh
                 ) {
-                    "Не удалось получить свежий каталог"
+                    state.catalogStatus.refreshError()
                 } else {
                     state.addons
                         .firstOrNull { addon ->
@@ -793,16 +627,14 @@ class AddonCatalogViewModel internal constructor(
                 }
                 showTemporaryUpdateMessage(
                     addonId = addonId,
-                    message =
-                        message ?: "Аддон отсутствует в каталоге",
+                    message = message ?: "Аддон отсутствует в каталоге",
                 )
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (error: Exception) {
+            } catch (_: Exception) {
                 showTemporaryUpdateMessage(
                     addonId = addonId,
-                    message = error.message
-                        ?: "Проверка обновлений не выполнена",
+                    message = "Проверка обновлений не выполнена",
                 )
             } finally {
                 checkingUpdateIds.update { ids -> ids - addonId }
@@ -816,43 +648,24 @@ class AddonCatalogViewModel internal constructor(
     }
 
     internal fun showInfo(addonId: AddonId) {
-        val addon = registry.find(addonId) ?: return
-        val packageName = addon.installedMetadata?.packageName ?: return
-
-        viewModelScope.launch {
-            try {
-                reconcileLocalProjection(registry.state.value)
-                val record = localStore.read(packageName)
-                if (record == null) {
-                    actionMessage.value =
-                        "Локальные метаданные аддона недоступны"
-                } else {
-                    infoOverlay.value = record.toInfoUiModel()
-                }
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (error: Exception) {
-                actionMessage.value =
-                    error.message ?: "Не удалось прочитать метаданные аддона"
-            }
-        }
+        if (registry.find(addonId)?.isInstalled == true) infoAddonId.value = addonId
     }
 
     internal fun dismissInfo() {
-        infoOverlay.value = null
+        infoAddonId.value = null
     }
 
     private fun clearMissingInfoOverlay(
         state: AddonRegistryState,
     ) {
-        val overlay = infoOverlay.value ?: return
+        val addonId = infoAddonId.value ?: return
         if (
             state.addons.none { addon ->
-                addon.addonId == overlay.addonId &&
+                addon.addonId == addonId &&
                     addon.isInstalled
             }
         ) {
-            infoOverlay.value = null
+            infoAddonId.value = null
         }
     }
 
@@ -891,9 +704,8 @@ class AddonCatalogViewModel internal constructor(
                 handle(command())
             } catch (cancellation: CancellationException) {
                 throw cancellation
-            } catch (error: Exception) {
-                actionMessage.value =
-                    error.message ?: "Команда аддона не выполнена"
+            } catch (_: Exception) {
+                actionMessage.value = "Команда аддона не выполнена"
             }
         }
     }
@@ -953,14 +765,25 @@ class AddonCatalogViewModel internal constructor(
             }
 
             is AddonActionResult.Failed -> {
-                actionMessage.value = buildString {
-                    append(result.reason.name)
-                    result.message
-                        ?.takeIf(String::isNotBlank)
-                        ?.let { message ->
-                            append(": ")
-                            append(message)
-                        }
+                actionMessage.value = when (result.reason) {
+                    AddonActionFailure.ADDON_NOT_FOUND,
+                    AddonActionFailure.CATALOG_ENTRY_MISSING -> "Аддон отсутствует в каталоге"
+                    AddonActionFailure.ADDON_NOT_INSTALLED -> "Аддон не установлен"
+                    AddonActionFailure.ADDON_NOT_TRUSTED -> "Подпись аддона не подтверждена"
+                    AddonActionFailure.ADDON_INCOMPATIBLE -> "Аддон несовместим с этим OpenKsenax"
+                    AddonActionFailure.REGISTRY_SOURCE_UNAVAILABLE -> "Актуальный каталог недоступен"
+                    AddonActionFailure.APK_FILE_MISSING -> "Скачанный APK недоступен"
+                    AddonActionFailure.CONNECTION_FAILED,
+                    AddonActionFailure.REMOTE_COMMAND_FAILED -> "Не удалось связаться с аддоном"
+                    AddonActionFailure.UI_ENTRY_POINT_UNAVAILABLE -> "У аддона нет доступного экрана"
+                    AddonActionFailure.INSTALLER_FAILED -> "Не удалось открыть установщик Android"
+                    AddonActionFailure.ADDON_STILL_INSTALLED -> "Android ещё не подтвердил удаление"
+                    AddonActionFailure.ADDON_ALREADY_CURRENT -> "Уже установлена эта или более новая версия"
+                    AddonActionFailure.OPERATION_IN_PROGRESS -> "Операция с аддоном уже выполняется"
+                    AddonActionFailure.NETWORK_UNAVAILABLE -> "Нет подключения к интернету"
+                    AddonActionFailure.DOWNLOAD_FAILED -> "Не удалось скачать APK"
+                    AddonActionFailure.APK_VERIFICATION_FAILED -> "APK не прошёл проверку"
+                    AddonActionFailure.VERIFIED_APK_MISMATCH -> "APK больше не соответствует каталогу. Обновите каталог"
                 }
             }
         }
@@ -975,7 +798,7 @@ class AddonCatalogViewModel internal constructor(
         private val registry: AddonRegistry,
         private val coordinator: AddonCoordinator,
         private val bannerRepository: AddonBannerRepository,
-        private val localStore: AddonLocalStore,
+        private val installedRecords: StateFlow<Map<AddonId, InstalledAddonRecord>>,
     ) : ViewModelProvider.Factory {
 
         @Suppress("UNCHECKED_CAST")
@@ -991,7 +814,7 @@ class AddonCatalogViewModel internal constructor(
                 registry = registry,
                 coordinator = coordinator,
                 bannerRepository = bannerRepository,
-                localStore = localStore,
+                installedRecords = installedRecords,
             ) as T
         }
     }
@@ -1017,26 +840,21 @@ private fun AddonInstallationState?.toUpdateMessage(): String {
     }
 }
 
-private fun InstalledAddonRecord.toInfoUiModel(): AddonInfoUiModel {
-    return AddonInfoUiModel(
-        addonId = AddonId(addonId),
-        title = displayName,
-        packageName = packageName,
-        fullDescription = fullDescription
-            ?.takeIf(String::isNotBlank)
-            ?: shortDescription
-                .takeIf(String::isNotBlank)
-                .orEmpty(),
-        versionLabel = versionName
-            ?.let { version -> "v$version ($versionCode)" }
-            ?: "versionCode $versionCode",
-        installedAtEpochMillis = installedAtEpochMillis,
-        lastUpdatedAtEpochMillis = lastUpdatedAtEpochMillis,
-        requiredCapabilities = requiredHostCapabilities,
-        repositoryUrl = repositoryUrl,
-    )
+internal fun AddonRegistrySourceStatus.refreshError(): String? {
+    val failureKind = when (this) {
+        is AddonRegistrySourceStatus.Stale -> failureKind
+        is AddonRegistrySourceStatus.Unavailable -> failureKind
+        AddonRegistrySourceStatus.Fresh -> return null
+        AddonRegistrySourceStatus.NotLoaded -> null
+    }
+    return when (failureKind) {
+        AddonRegistrySourceFailureKind.NETWORK_UNAVAILABLE ->
+            "Нет подключения к интернету. Каталог обновить не удалось"
+        AddonRegistrySourceFailureKind.REMOTE_NOT_CONFIGURED ->
+            "Сетевой каталог аддонов не настроен"
+        else -> "Не удалось получить свежий каталог аддонов"
+    }
 }
-
 private data class PrimaryMappingInput(
     val registryState: AddonRegistryState,
     val selectedAddonId: AddonId?,
@@ -1060,27 +878,8 @@ private data class TransientMappingInput(
     val updateMessages: Map<AddonId, String>,
 )
 
-private data class BannerLoadRequest(
-    val packageName: String,
-    val isInstalled: Boolean,
-    val bannerUrl: String?,
-    val expectedSha256: String,
-)
-
 private const val UPDATE_MESSAGE_VISIBLE_MILLIS = 3_000L
 private const val INSTALL_CONNECTION_POLL_MILLIS = 1_000L
-
-private class ActiveInstallSession(
-    val job: Job,
-    val connectionMonitor: AddonInstallConnectionMonitor,
-) {
-    var healthJob: Job? = null
-
-    fun cancel() {
-        healthJob?.cancel()
-        job.cancel()
-    }
-}
 
 /**
  * Одноразовый Android UI-effect coordination-контура.

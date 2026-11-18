@@ -10,7 +10,9 @@ APK общим Ktor client, проверяет размер, SHA-256, Android pa
 ## Границы
 
 - URL обязан быть HTTPS и принадлежать явно разрешённому release host.
-- APK-кандидат загружается только в `files/addons/temp`.
+- APK-кандидат загружается в `files/addons/temp` с именем из addon ID,
+  versionCode и ожидаемого SHA-256. Любой повторно используемый файл
+  проходит полную APK-проверку перед передачей Android.
 - Частичный файл имеет суффикс `.part` и удаляется при ошибке или отмене.
 - Системный installer не принимает обычный `File`.
 - Verifier не принимает trust-решения за registry и не выдаёт capabilities.

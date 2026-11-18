@@ -4,8 +4,22 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
 import android.os.Build
+import androidx.core.content.pm.PackageInfoCompat
 import java.security.MessageDigest
-import java.util.Locale
+
+/**
+ * Android-данные установки, к которой относится verdict discovery.
+ *
+ * @since 0.4
+ */
+data class AddonPackageIdentity(
+    val packageName: String,
+    val uid: Int,
+    val versionCode: Long,
+    val firstInstallTimeEpochMillis: Long,
+    val lastUpdateTimeEpochMillis: Long,
+    val signingCertificateSha256: Set<String>,
+)
 
 /**
  * Повторно проверяет идентичность установленного addon APK перед предоставлением
@@ -15,9 +29,8 @@ import java.util.Locale
  * обнаруженного аддона, поскольку пакет мог быть удалён, переустановлен,
  * обновлён или заменён после discovery-прохода.
  *
- * Идентичность считается совпавшей, если текущий Android UID-пакет совпадает
- * с ожидаемым UID и хотя бы один текущий или исторический signing certificate
- * совпадает с ожидаемым SHA-256 fingerprint.
+ * Verdict применяется только к тому же установленному экземпляру APK.
+ * Пакет с shared UID не может подтвердить отдельную Binder-идентичность.
  *
  * Реализация может выполнять PackageManager IO и не должна вызываться
  * с главного потока.
@@ -31,19 +44,12 @@ fun interface AddonPackageIdentityVerifier {
      * Проверяет соответствие текущей идентичности установленного пакета
      * ранее зафиксированным данным обнаружением.
      *
-     * @param packageName Пакетное Android имя проверяемого addon APK.
-     * @param expectedUid UID package, сохранённый во время обнаружения.
-     * @param expectedSigningCertificateSha256 Ожидаемые SHA-256 fingerprints
-     * signing certificates.
-     * @return `true`, если UID и signing identity совпадают.
+     * @param expected Пакетная идентичность на момент discovery.
+     * @return `true`, если установленный экземпляр APK совпадает.
      *
-     * @since 0.3
+     * @since 0.4
      */
-    fun matches(
-        packageName                     : String,
-        expectedUid                     : Int,
-        expectedSigningCertificateSha256: Set<String>,
-    ): Boolean
+    fun matches(expected: AddonPackageIdentity): Boolean
 }
 
 /**
@@ -63,26 +69,12 @@ class PackageManagerAddonIdentityVerifier(
     private val packageManager: PackageManager,
 ) : AddonPackageIdentityVerifier {
 
-    override fun matches(
-        packageName                     : String,
-        expectedUid                     : Int,
-        expectedSigningCertificateSha256: Set<String>,
-    ): Boolean {
+    override fun matches(expected: AddonPackageIdentity): Boolean {
         return try {
-            // повторный запрос к Android прямо сейчас
-            val packageInfo = packageManager.readAddonPackageInfo(packageName)
-            // отсутствие applicationInfo = невозможна проверка идентичности
-            val currentUid = packageInfo.applicationInfo?.uid ?: return false
-            // нормализация ожидаемых сертификатов
-            val expectedSigners = expectedSigningCertificateSha256
-                .mapTo(mutableSetOf(), String::normalizeSha256)
-            // чтение текущих сертификатов
-            val currentSigners = packageInfo
-                .addonSigningCertificateSha256()
-                .mapTo(mutableSetOf(), String::normalizeSha256)
-
-            currentUid == expectedUid &&
-                currentSigners.any(expectedSigners::contains)
+            val current = packageManager.readAddonPackageInfo(expected.packageName)
+            current.sharedUserId.isNullOrEmpty() &&
+                current.signingInfo?.hasMultipleSigners() == false &&
+                current.addonPackageIdentity() == expected
         } catch (_: PackageManager.NameNotFoundException) {
             false
         } catch (_: RuntimeException) {
@@ -99,8 +91,9 @@ class PackageManagerAddonIdentityVerifier(
  */
 internal fun PackageManager.readAddonPackageInfo(
     packageName: String,
+    additionalFlags: Int = 0,
 ): PackageInfo {
-    val flags = PackageManager.GET_SIGNING_CERTIFICATES
+    val flags = PackageManager.GET_SIGNING_CERTIFICATES or additionalFlags
 
     // скрывается различие версий Android API, поскольку
     // 13+: появляются типизированные флаги
@@ -114,6 +107,18 @@ internal fun PackageManager.readAddonPackageInfo(
         @Suppress("DEPRECATION")
         getPackageInfo(packageName, flags)
     }
+}
+
+internal fun PackageInfo.addonPackageIdentity(): AddonPackageIdentity? {
+    val app = applicationInfo ?: return null
+    return AddonPackageIdentity(
+        packageName = packageName,
+        uid = app.uid,
+        versionCode = PackageInfoCompat.getLongVersionCode(this),
+        firstInstallTimeEpochMillis = firstInstallTime,
+        lastUpdateTimeEpochMillis = lastUpdateTime,
+        signingCertificateSha256 = addonSigningCertificateSha256(),
+    )
 }
 
 /**
@@ -137,34 +142,8 @@ internal fun PackageInfo.addonSigningCertificateSha256(): Set<String> {
             packageSigningInfo.signingCertificateHistory
         }
 
-    return signatures
-        .mapTo(mutableSetOf()) { signature ->
-            MessageDigest
-                .getInstance("SHA-256")
-                .digest(signature.toByteArray())
-                .joinToString(separator = "") { byte ->
-                    String.format(
-                        Locale.ROOT,
-                        "%02X",
-                        byte.toInt() and 0xFF,
-                    )
-                }
-        }
+    val digest = MessageDigest.getInstance("SHA-256")
+    return signatures.orEmpty().mapTo(mutableSetOf()) { signature ->
+        digest.digest(signature.toByteArray()).toHexString(HexFormat.UpperCase)
+    }
 }
-
-/**
- * Приводит фингерпринт к единому виду:
- *
- * Было:
- * ```
- * "aa:bb:cc"
- * ```
- *
- * Стало:
- * ```
- * "AABBCC"
- * ```
- */
-private fun String.normalizeSha256() = replace(":", "")
-        .trim()
-        .uppercase(Locale.ROOT)

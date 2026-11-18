@@ -80,11 +80,6 @@ sealed interface AddonCompatibility {
             val executionModel: AddonExecutionModel,
         ) : Reason
 
-        data class CatalogPackageMismatch(
-            val catalogPackageName: String,
-            val installedPackageName: String,
-        ) : Reason
-
         data class CatalogProtocolMismatch(
             val catalogProtocolVersion: Int,
             val installedProtocolVersion: Int,

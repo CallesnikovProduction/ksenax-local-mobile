@@ -29,7 +29,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import com.kolesnikovprod.ksetaorch.R
@@ -141,7 +141,7 @@ fun KsenaxMainScreen(
 
     val uiState = viewModel.uiState
     val theme = uiState.settingsUiState.savedSnapshot.themeId.visuals
-    val addonCatalogUiState by addonCatalogViewModel.uiState.collectAsState()
+    val addonCatalogUiState by addonCatalogViewModel.uiState.collectAsStateWithLifecycle()
     val activeChat = uiState.activeChat
 
 
@@ -326,20 +326,26 @@ fun KsenaxMainScreen(
     LaunchedEffect(addonCatalogViewModel, context) {
         addonCatalogViewModel.effects.collect { effect ->
             when (effect) {
-                is AddonCatalogEffect.OpenAndroidIntent ->
-                    context.startActivity(effect.intent)
+                is AddonCatalogEffect.OpenAndroidIntent -> {
+                    try {
+                        context.startActivity(effect.intent)
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        addonCatalogViewModel.onInstallSettingsLaunchFailed()
+                    } catch (_: SecurityException) {
+                        addonCatalogViewModel.onInstallSettingsLaunchFailed()
+                    }
+                }
 
                 is AddonCatalogEffect.ConfirmAddonUninstall -> {
                     pendingUninstallAddonIdValue =
                         effect.addonId.value
                     try {
                         addonUninstallLauncher.launch(effect.intent)
-                    } catch (error: Exception) {
+                    } catch (_: Exception) {
                         pendingUninstallAddonIdValue = null
                         addonCatalogViewModel
                             .onUninstallSystemUiLaunchFailed(
                                 addonId = effect.addonId,
-                                message = error.message,
                             )
                     }
                 }

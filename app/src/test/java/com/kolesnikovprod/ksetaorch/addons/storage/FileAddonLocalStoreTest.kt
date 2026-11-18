@@ -31,7 +31,7 @@ class FileAddonLocalStoreTest {
     val temporaryFolder = TemporaryFolder()
 
     @Test
-    fun promotesArtifactsOnlyAfterRegistryConfirmsInstallation() =
+    fun publishesInstalledBannerAfterDiscoveryAndRetainsInstallerUri() =
         runBlocking {
             val layout = AddonFileLayout(
                 temporaryFolder.newFolder("addons"),
@@ -42,40 +42,33 @@ class FileAddonLocalStoreTest {
                 ioDispatcher = Dispatchers.Unconfined,
             )
             val addon = installedAddon()
-            layout.temporaryApk(
+            val stagedApk = layout.temporaryApk(
                 addon.addonId,
                 versionCode = 2L,
-            ).writeOwnedBytes("apk")
+                sha256 = SHA_256,
+            ).apply { writeOwnedBytes("apk") }
             layout.temporaryBanner(
                 addon.addonId,
                 sha256 = SHA_256,
             ).writeOwnedBytes("banner")
 
-            val records = store.reconcile(
-                installedRegistryState(addon),
-            )
+            val empty = store.reconcile(installedRegistryState(addon).copy(addons = emptyList()))
+            assertTrue(empty.isEmpty())
+            assertFalse(layout.packageDirectory(PACKAGE_NAME).exists())
 
-            val record = records.single()
+            val record = store.reconcile(installedRegistryState(addon)).single()
             assertEquals(123L, record.installedAtEpochMillis)
             assertEquals(456L, record.lastUpdatedAtEpochMillis)
             assertEquals(
                 "Full description",
                 record.fullDescription,
             )
-            assertTrue(
-                layout.installedApk(PACKAGE_NAME).isFile,
-            )
+            assertTrue(stagedApk.isFile)
             assertTrue(
                 layout.installedBanner(
                     PACKAGE_NAME,
                     SHA_256,
                 ).isFile,
-            )
-            assertFalse(
-                layout.temporaryApk(
-                    addon.addonId,
-                    2L,
-                ).exists(),
             )
             assertEquals(
                 PACKAGE_NAME,
@@ -133,6 +126,11 @@ class FileAddonLocalStoreTest {
             val onlineRecord = store.reconcile(
                 installedRegistryState(onlineAddon),
             ).single()
+            // Simulate the previous release's directory before an offline upgrade.
+            assertTrue(
+                layout.packageDirectory(PACKAGE_NAME)
+                    .renameTo(layout.legacyPackageDirectory(PACKAGE_NAME)),
+            )
             val nextBannerSha256 = "B".repeat(64)
             val updatedCatalogAddon = onlineAddon.copy(
                 catalogMetadata = requireNotNull(
@@ -154,6 +152,7 @@ class FileAddonLocalStoreTest {
             assertTrue(
                 layout.installedBanner(PACKAGE_NAME, SHA_256).isFile,
             )
+            assertFalse(layout.legacyPackageDirectory(PACKAGE_NAME).exists())
             assertFalse(
                 layout.installedBanner(
                     PACKAGE_NAME,
@@ -205,7 +204,34 @@ class FileAddonLocalStoreTest {
         }
 
     @Test
-    fun explicitRemovalDeletesOnlyTargetAddonArtifacts() =
+    fun offlineRestartFindsBannerPublishedAfterMetadataWasSaved() = runBlocking {
+        val layout = AddonFileLayout(temporaryFolder.newFolder("addons"))
+        val firstStore = FileAddonLocalStore(layout)
+        val addon = installedAddon()
+        layout.temporaryBanner(addon.addonId, SHA_256).writeOwnedBytes("previous")
+        firstStore.reconcile(installedRegistryState(addon))
+
+        val nextDigest = "B".repeat(64)
+        val updated = addon.copy(
+            catalogMetadata = requireNotNull(addon.catalogMetadata).copy(
+                bannerArtifact = AddonBannerArtifact("https://example.invalid/banner-v2.webp", nextDigest),
+            ),
+        )
+        val beforeDownload = firstStore.reconcile(installedRegistryState(updated)).single()
+        assertEquals(SHA_256, beforeDownload.bannerSha256)
+        assertEquals(nextDigest, beforeDownload.expectedBannerSha256)
+
+        // The repository can publish the verified asset before there is another registry refresh.
+        layout.installedBanner(PACKAGE_NAME, nextDigest).writeOwnedBytes("latest")
+        val restartedStore = FileAddonLocalStore(layout)
+        val offline = installedRegistryState(updated.copy(catalogMetadata = null)).copy(
+            catalogStatus = AddonRegistrySourceStatus.Unavailable("offline"),
+        )
+        assertEquals(nextDigest, restartedStore.reconcile(offline).single().bannerSha256)
+    }
+
+    @Test
+    fun removingOnePackageDoesNotRemoveOtherProjectionsOrRecentTransfers() =
         runBlocking {
             val layout = AddonFileLayout(
                 temporaryFolder.newFolder("addons"),
@@ -215,38 +241,69 @@ class FileAddonLocalStoreTest {
                 ioDispatcher = Dispatchers.Unconfined,
             )
             val addon = installedAddon()
-            val otherAddonId = AddonId(
-                "dev.openksenax.addon.other",
+            val sameLeafPackage = "com.example.noradar"
+            val tempLeafPackage = "com.example.temp"
+            val peer = addon.copy(
+                addonId = AddonId("${addon.addonId}-extra"),
+                catalogMetadata = null,
+                installedMetadata = requireNotNull(addon.installedMetadata).copy(packageName = sameLeafPackage),
             )
-            store.reconcile(installedRegistryState(addon))
-            val targetApk = layout.temporaryApk(
+            val tempLeafAddon = peer.copy(
+                addonId = AddonId("addon.temp"),
+                installedMetadata = requireNotNull(peer.installedMetadata).copy(packageName = tempLeafPackage),
+            )
+            val stagedApk = layout.temporaryApk(
                 addon.addonId,
                 versionCode = 3L,
-            ).apply { writeOwnedBytes("target") }
-            val targetBanner = layout.temporaryBanner(
-                addon.addonId,
                 sha256 = SHA_256,
-            ).apply { writeOwnedBytes("target-banner") }
-            val legacyTargetApk = layout.rootDirectory.resolve(
-                "${addon.addonId.value}-2.apk",
-            ).apply { writeOwnedBytes("legacy-target") }
-            val otherApk = layout.temporaryApk(
-                otherAddonId,
-                versionCode = 1L,
-            ).apply { writeOwnedBytes("other") }
+            ).apply { writeOwnedBytes("staged") }
 
-            store.remove(
-                addonId = addon.addonId,
-                packageName = PACKAGE_NAME,
+            val state = installedRegistryState(addon).copy(
+                addons = listOf(addon, peer, tempLeafAddon),
+            )
+            assertEquals(3, store.reconcile(state).size)
+            assertEquals(
+                2,
+                store.reconcile(state.copy(addons = listOf(peer, tempLeafAddon))).size,
             )
 
-            assertFalse(
-                layout.packageDirectory(PACKAGE_NAME).exists(),
+            assertFalse(layout.packageDirectory(PACKAGE_NAME).exists())
+            assertEquals(sameLeafPackage, store.read(sameLeafPackage)?.packageName)
+            assertEquals(tempLeafPackage, store.read(tempLeafPackage)?.packageName)
+            assertTrue(stagedApk.isFile)
+        }
+
+    @Test
+    fun staleDiscoveryPreservesProjectionAndExpiredTransfersAreReapedOnFreshDiscovery() =
+        runBlocking {
+            val layout = AddonFileLayout(temporaryFolder.newFolder("addons"))
+            val now = 172_800_000L
+            val store = FileAddonLocalStore(layout, currentTimeMillis = { now })
+            val addon = installedAddon()
+            val state = installedRegistryState(addon)
+            store.reconcile(state)
+
+            val expiredPartial = layout.temporaryApk(addon.addonId, 3L, SHA_256)
+                .let { File(it.path + ".part") }
+                .apply {
+                    writeOwnedBytes("partial")
+                    assertTrue(setLastModified(1_000L))
+                }
+            val recentApk = layout.temporaryApk(addon.addonId, 4L, SHA_256).apply {
+                writeOwnedBytes("handoff")
+                assertTrue(setLastModified(now))
+            }
+            val stale = state.copy(
+                addons = emptyList(),
+                discoveryStatus = AddonRegistrySourceStatus.Stale("offline"),
             )
-            assertFalse(targetApk.exists())
-            assertFalse(targetBanner.exists())
-            assertFalse(legacyTargetApk.exists())
-            assertTrue(otherApk.isFile)
+            store.reconcile(stale)
+            assertTrue(expiredPartial.isFile)
+            assertTrue(layout.packageDirectory(PACKAGE_NAME).isDirectory)
+
+            store.reconcile(state)
+            assertFalse(expiredPartial.exists())
+            assertTrue(recentApk.isFile)
         }
 
     private fun installedRegistryState(

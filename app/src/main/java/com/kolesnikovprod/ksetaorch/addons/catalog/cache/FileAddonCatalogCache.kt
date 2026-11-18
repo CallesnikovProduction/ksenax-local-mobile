@@ -1,8 +1,12 @@
 package com.kolesnikovprod.ksetaorch.addons.catalog.cache
 
 import android.content.Context
+import com.kolesnikovprod.ksetaorch.addons.catalog.MAXIMUM_CATALOG_BYTES
+import com.kolesnikovprod.ksetaorch.addons.catalog.serialization.decodeCatalogUtf8
+import java.io.DataInputStream
 import java.io.File
-import java.nio.file.AtomicMoveNotSupportedException
+import java.io.IOException
+import java.nio.charset.CharacterCodingException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,23 +21,34 @@ import kotlinx.coroutines.withContext
  *
  * @since 0.3
  */
-class FileAddonCatalogCache(
-    context: Context,
+class FileAddonCatalogCache internal constructor(
+    filesDirectory: File,
     fileName: String,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AddonCatalogCache {
+
+    /**
+     * Открывает кэш каталога во внутреннем хранилище приложения.
+     *
+     * @since 0.4
+     */
+    constructor(
+        context: Context,
+        fileName: String,
+        ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    ) : this(context.filesDir, fileName, ioDispatcher)
 
     init {
         require(fileName.isNotBlank()) {
             "fileName must not be blank"
         }
-        require(fileName == File(fileName).name) {
+        require(fileName != "." && fileName != ".." && fileName == File(fileName).name) {
             "fileName must be a file name, not a path"
         }
     }
 
     private val cacheDirectory = File(
-        context.filesDir,
+        filesDirectory,
         "addon-catalog",
     )
 
@@ -44,19 +59,40 @@ class FileAddonCatalogCache(
 
     override suspend fun read(): CachedAddonCatalog? {
         return withContext(ioDispatcher) {
-            if (!catalogFile.exists()) {
+            if (!catalogFile.isFile) {
                 return@withContext null
             }
 
-            CachedAddonCatalog(
-                rawDocument = catalogFile.readText(Charsets.UTF_8),
-                storedAtEpochMillis = catalogFile.lastModified(),
-            )
+            val rawDocument = try {
+                catalogFile.inputStream().use { input ->
+                    val size = input.channel.size()
+                    if (size !in 1L..MAXIMUM_CATALOG_BYTES.toLong()) {
+                        null
+                    } else {
+                        val bytes = ByteArray(size.toInt())
+                        DataInputStream(input).readFully(bytes)
+                        bytes.decodeCatalogUtf8()
+                    }
+                }
+            } catch (_: CharacterCodingException) {
+                null
+            }
+
+            if (rawDocument == null) {
+                Files.deleteIfExists(catalogFile.toPath())
+                return@withContext null
+            }
+
+            CachedAddonCatalog(rawDocument, catalogFile.lastModified())
         }
     }
 
     override suspend fun write(rawDocument: String) {
         withContext(ioDispatcher) {
+            val bytes = rawDocument.toByteArray(Charsets.UTF_8)
+            if (bytes.size !in 1..MAXIMUM_CATALOG_BYTES) {
+                throw IOException("Catalog document exceeds its cache limits")
+            }
             Files.createDirectories(cacheDirectory.toPath())
 
             val temporaryFile = File.createTempFile(
@@ -66,25 +102,16 @@ class FileAddonCatalogCache(
             )
 
             try {
-                temporaryFile.writeText(
-                    text = rawDocument,
-                    charset = Charsets.UTF_8,
-                )
-
-                try {
-                    Files.move(
-                        temporaryFile.toPath(),
-                        catalogFile.toPath(),
-                        StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING,
-                    )
-                } catch (_: AtomicMoveNotSupportedException) {
-                    Files.move(
-                        temporaryFile.toPath(),
-                        catalogFile.toPath(),
-                        StandardCopyOption.REPLACE_EXISTING,
-                    )
+                temporaryFile.outputStream().use { output ->
+                    output.write(bytes)
+                    output.fd.sync()
                 }
+                Files.move(
+                    temporaryFile.toPath(),
+                    catalogFile.toPath(),
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING,
+                )
             } finally {
                 temporaryFile.delete()
             }

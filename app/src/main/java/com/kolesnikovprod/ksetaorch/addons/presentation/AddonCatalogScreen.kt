@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -374,30 +375,25 @@ private fun AddonCatalogSections(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (installed.isEmpty()) {
-                EmptySectionText("Установленных аддонов пока нет")
+                EmptySectionText(
+                    if (state.isRefreshing) "Поиск установленных аддонов…"
+                    else "Установленных аддонов пока нет",
+                )
             } else {
                 installed.forEach { card ->
-                    InstalledAddonItem(
-                        card = card,
-                        expanded =
-                            state.selectedAddonId == card.addonId,
-                        theme = theme,
-                        onToggle = {
-                            onSelectAddon(card.addonId)
-                        },
-                        onOpen = {
-                            onOpenAddon(card.addonId)
-                        },
-                        onInfo = {
-                            onShowInfo(card.addonId)
-                        },
-                        onCheckForUpdates = {
-                            onCheckForUpdates(card.addonId)
-                        },
-                        onUninstall = {
-                            onUninstallAddon(card.addonId)
-                        },
-                    )
+                    key(card.addonId) {
+                        InstalledAddonItem(
+                            card = card,
+                            expanded = state.selectedAddonId == card.addonId,
+                            theme = theme,
+                            onToggle = { onSelectAddon(card.addonId) },
+                            onOpen = { onOpenAddon(card.addonId) },
+                            onInfo = { onShowInfo(card.addonId) },
+                            onCheckForUpdates = { onCheckForUpdates(card.addonId) },
+                            onInstallOrCancel = { onInstallAddon(card.addonId) },
+                            onUninstall = { onUninstallAddon(card.addonId) },
+                        )
+                    }
                 }
             }
         }
@@ -406,15 +402,18 @@ private fun AddonCatalogSections(
     SectionTitle("Доступные к скачиванию")
 
     if (available.isEmpty()) {
-        EmptySectionText("Новых аддонов в каталоге пока нет")
+        EmptySectionText(
+            if (state.isRefreshing) "Загрузка каталога…"
+            else "Новых аддонов в каталоге пока нет",
+        )
     } else {
         available.forEach { card ->
-            AvailableAddonItem(
-                card = card,
-                onInstallOrCancel = {
-                    onInstallAddon(card.addonId)
-                },
-            )
+            key(card.addonId) {
+                AvailableAddonItem(
+                    card = card,
+                    onInstallOrCancel = { onInstallAddon(card.addonId) },
+                )
+            }
         }
     }
 
@@ -482,6 +481,7 @@ private fun InstalledAddonItem(
     onOpen: () -> Unit,
     onInfo: () -> Unit,
     onCheckForUpdates: () -> Unit,
+    onInstallOrCancel: () -> Unit,
     onUninstall: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -510,6 +510,7 @@ private fun InstalledAddonItem(
                 onOpen = onOpen,
                 onInfo = onInfo,
                 onCheckForUpdates = onCheckForUpdates,
+                onInstallOrCancel = onInstallOrCancel,
                 onUninstall = onUninstall,
             )
         }
@@ -673,6 +674,7 @@ private fun InstalledAddonActions(
     onOpen: () -> Unit,
     onInfo: () -> Unit,
     onCheckForUpdates: () -> Unit,
+    onInstallOrCancel: () -> Unit,
     onUninstall: () -> Unit,
 ) {
     Column(
@@ -730,6 +732,12 @@ private fun InstalledAddonActions(
                 fontSize = 11.sp,
                 lineHeight = 15.sp,
                 modifier = Modifier.padding(horizontal = 8.dp),
+            )
+        }
+        if (card.canInstall || card.isInstallInProgress) {
+            PixelActionButton(
+                text = if (card.isInstallInProgress) "Отменить загрузку" else "Установить обновление",
+                onClick = onInstallOrCancel,
             )
         }
         PixelActionButton(
@@ -912,10 +920,12 @@ private fun AddonBanner(
                             1f
                         },
                     color = if (isWeak) AddonsGold else AddonsGreen,
-                    message = if (isWeak) {
-                        "Слабый Интернет"
-                    } else {
-                        "Аддон устанавливается"
+                    message = when (install.progress.stage) {
+                        AddonInstallStage.DOWNLOADING ->
+                            if (isWeak) "Слабое подключение" else "Скачивание APK"
+                        AddonInstallStage.VERIFYING_FILE,
+                        AddonInstallStage.VERIFYING_APK -> "Проверка APK"
+                        AddonInstallStage.READY_FOR_INSTALLER -> "Открытие установщика Android"
                     },
                     modifier = Modifier
                         .fillMaxSize()

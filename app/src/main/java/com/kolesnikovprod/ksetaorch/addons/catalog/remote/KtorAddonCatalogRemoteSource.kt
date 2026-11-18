@@ -1,5 +1,7 @@
 package com.kolesnikovprod.ksetaorch.addons.catalog.remote
 
+import com.kolesnikovprod.ksetaorch.addons.catalog.MAXIMUM_CATALOG_BYTES
+import com.kolesnikovprod.ksetaorch.addons.catalog.serialization.decodeCatalogUtf8
 import io.ktor.client.HttpClient
 import io.ktor.client.request.accept
 import io.ktor.client.request.header
@@ -11,8 +13,7 @@ import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import io.ktor.utils.io.readRemaining
 import java.io.IOException
-import java.nio.ByteBuffer
-import java.nio.charset.CodingErrorAction
+import java.nio.charset.CharacterCodingException
 import kotlinx.io.readByteArray
 
 /**
@@ -28,7 +29,7 @@ import kotlinx.io.readByteArray
 class KtorAddonCatalogRemoteSource(
     private val httpClient: HttpClient,
     registryUrl: Url,
-    private val maxResponseBytes: Int = DEFAULT_MAX_RESPONSE_BYTES,
+    private val maxResponseBytes: Int = MAXIMUM_CATALOG_BYTES,
 ) : AddonCatalogRemoteSource {
 
     private val registryUrl: Url = validateRegistryUrl(registryUrl)
@@ -47,7 +48,7 @@ class KtorAddonCatalogRemoteSource(
     constructor(
         httpClient: HttpClient,
         registryUrl: String,
-        maxResponseBytes: Int = DEFAULT_MAX_RESPONSE_BYTES,
+        maxResponseBytes: Int = MAXIMUM_CATALOG_BYTES,
     ) : this(
         httpClient = httpClient,
         registryUrl = parseRegistryUrl(registryUrl),
@@ -73,9 +74,10 @@ class KtorAddonCatalogRemoteSource(
                 )
             }
 
-            val declaredLength = response.headers[
-                HttpHeaders.ContentLength
-            ]?.toLongOrNull()
+            val declaredLength = response.headers[HttpHeaders.ContentLength]?.let { value ->
+                value.toLongOrNull()?.takeIf { it > 0L }
+                    ?: throw AddonCatalogRemoteResponseException("Invalid addon registry Content-Length")
+            }
 
             if (
                 declaredLength != null &&
@@ -97,8 +99,8 @@ class KtorAddonCatalogRemoteSource(
             }
 
             try {
-                decodeStrictUtf8(bodyBytes)
-            } catch (error: Exception) {
+                bodyBytes.decodeCatalogUtf8()
+            } catch (error: CharacterCodingException) {
                 throw AddonCatalogRemoteResponseException(
                     message =
                         "Addon registry response is not valid UTF-8",
@@ -109,7 +111,6 @@ class KtorAddonCatalogRemoteSource(
     }
 
     private companion object {
-        const val DEFAULT_MAX_RESPONSE_BYTES: Int = 1_048_576
         const val USER_AGENT: String =
             "OpenKsenax-Addon-Catalog/0.4"
         val SUCCESSFUL_STATUS_RANGE: IntRange = 200..299
@@ -143,14 +144,6 @@ class KtorAddonCatalogRemoteSource(
                     url.user == null &&
                     url.password == null &&
                     url.fragment.isEmpty()
-        }
-
-        fun decodeStrictUtf8(bytes: ByteArray): String {
-            return Charsets.UTF_8.newDecoder()
-                .onMalformedInput(CodingErrorAction.REPORT)
-                .onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(bytes))
-                .toString()
         }
     }
 }

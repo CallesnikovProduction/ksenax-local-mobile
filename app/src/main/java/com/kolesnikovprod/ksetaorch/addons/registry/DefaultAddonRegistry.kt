@@ -3,8 +3,10 @@ package com.kolesnikovprod.ksetaorch.addons.registry
 import com.kolesnikovprod.ksetaorch.addons.catalog.AddonCatalog
 import com.kolesnikovprod.ksetaorch.addons.catalog.AddonCatalogException
 import com.kolesnikovprod.ksetaorch.addons.catalog.AddonCatalogSnapshot
+import com.kolesnikovprod.ksetaorch.addons.catalog.AddonCatalogSource
 import com.kolesnikovprod.ksetaorch.addons.catalog.CatalogRefreshPolicy
 import com.kolesnikovprod.ksetaorch.addons.discovery.AddonDiscovery
+import com.kolesnikovprod.ksetaorch.addons.discovery.AddonPackageIdentity
 import com.kolesnikovprod.ksetaorch.addons.discovery.AddonPackageIdentityVerifier
 import com.kolesnikovprod.ksetaorch.addons.discovery.AddonDiscoveryRejectionReason
 import com.kolesnikovprod.ksetaorch.addons.discovery.AddonDiscoverySnapshot
@@ -50,7 +52,6 @@ class DefaultAddonRegistry(
     }
 
     private val refreshMutex = Mutex()
-    private val initializationMutex = Mutex()
     private val resolver = AddonRegistrationResolver()
     private val mutableState = MutableStateFlow(AddonRegistryState())
 
@@ -64,100 +65,104 @@ class DefaultAddonRegistry(
         mode: AddonRegistryRefreshMode,
     ): AddonRegistryState {
         return refreshMutex.withLock {
-            mutableState.update { previous ->
-                previous.copy(isRefreshing = true)
+            refreshLocked(mode)
+        }
+    }
+
+    private suspend fun refreshLocked(mode: AddonRegistryRefreshMode): AddonRegistryState {
+        mutableState.update { previous ->
+            previous.copy(isRefreshing = true)
+        }
+
+        try {
+            val (catalogResult, discoveryResult) = coroutineScope {
+                val catalogDeferred = async {
+                    resultOfSuspend {
+                        catalog.getSnapshot(mode.toCatalogPolicy())
+                    }
+                }
+                val discoveryDeferred = async {
+                    resultOfSuspend(discovery::discover)
+                }
+
+                catalogDeferred.await() to
+                        discoveryDeferred.await()
             }
 
-            try {
-                val (catalogResult, discoveryResult) = coroutineScope {
-                    val catalogDeferred = async {
-                        resultOfSuspend {
-                            catalog.getSnapshot(mode.toCatalogPolicy())
+            val previousCatalogSnapshot = lastCatalogSnapshot
+            val refreshedCatalogSnapshot = catalogResult.getOrNull()
+            val catalogSnapshot = when {
+                refreshedCatalogSnapshot == null -> previousCatalogSnapshot
+                // Cache-only refresh must not roll back a validated network policy.
+                previousCatalogSnapshot?.source == AddonCatalogSource.NETWORK &&
+                    refreshedCatalogSnapshot.source == AddonCatalogSource.CACHE ->
+                    previousCatalogSnapshot
+                else -> refreshedCatalogSnapshot
+            }
+            val discoverySnapshot = discoveryResult.getOrNull() ?: lastDiscoverySnapshot
+            val catalogAuthorizationCurrent =
+                catalogSnapshot?.isCurrentForAuthorization() == true
+            val catalogStatus = sourceStatus(
+                result = catalogResult,
+                hasPreviousValue = previousCatalogSnapshot != null,
+                successfulValueIsCurrent = catalogAuthorizationCurrent,
+            )
+            val discoveryStatus = sourceStatus(
+                result = discoveryResult,
+                hasPreviousValue = lastDiscoverySnapshot != null,
+                successfulValueIsCurrent = true,
+            )
+            val resolution =
+                withContext(computationDispatcher) {
+                    resolver.resolve(
+                        catalogEntries =
+                            catalogSnapshot?.entries.orEmpty(),
+                        discoveredAddons =
+                            discoverySnapshot?.addons.orEmpty(),
+                        catalogKnown = catalogSnapshot != null,
+                        discoveryKnown = discoverySnapshot != null,
+                        authorizationSourcesCurrent =
+                            catalogAuthorizationCurrent &&
+                                discoveryResult.isSuccess,
+                        environment = hostEnvironmentProvider(),
+                    )
+                }
+
+            return AddonRegistryState(
+                addons = resolution.addons,
+                discoveryIssues =
+                    discoverySnapshot
+                        ?.rejectedCandidates
+                        ?.map { candidate ->
+                            candidate.toRegistryIssue()
                         }
-                    }
-                    val discoveryDeferred = async {
-                        resultOfSuspend(discovery::discover)
-                    }
-
-                    catalogDeferred.await() to
-                            discoveryDeferred.await()
-                }
-
-                catalogResult.onSuccess { snapshot ->
-                    lastCatalogSnapshot = snapshot
-                }
-                discoveryResult.onSuccess { snapshot ->
-                    lastDiscoverySnapshot = snapshot
-                }
-
-                val refreshedCatalogSnapshot = catalogResult.getOrNull()
-                val catalogAuthorizationCurrent =
-                    (refreshedCatalogSnapshot ?: lastCatalogSnapshot)
-                        ?.isCurrentForAuthorization()
-                        ?: false
-                val catalogStatus = sourceStatus(
-                    result = catalogResult,
-                    hasPreviousValue = lastCatalogSnapshot != null,
-                    successfulValueIsCurrent =
-                        refreshedCatalogSnapshot
-                            ?.isCurrentForAuthorization()
-                            ?: false,
-                )
-                val discoveryStatus = sourceStatus(
-                    result = discoveryResult,
-                    hasPreviousValue = lastDiscoverySnapshot != null,
-                    successfulValueIsCurrent = true,
-                )
-                val registeredAddons =
-                    withContext(computationDispatcher) {
-                        resolver.resolve(
-                            catalogEntries =
-                                lastCatalogSnapshot?.entries.orEmpty(),
-                            discoveredAddons =
-                                lastDiscoverySnapshot?.addons.orEmpty(),
-                            catalogKnown = lastCatalogSnapshot != null,
-                            discoveryKnown = lastDiscoverySnapshot != null,
-                            authorizationSourcesCurrent =
-                                catalogAuthorizationCurrent &&
-                                    discoveryResult.isSuccess,
-                            environment = hostEnvironmentProvider(),
-                        )
-                    }
-
-                AddonRegistryState(
-                    addons = registeredAddons,
-                    discoveryIssues =
-                        lastDiscoverySnapshot
-                            ?.rejectedCandidates
-                            ?.map { candidate ->
-                                candidate.toRegistryIssue()
-                            }
-                            .orEmpty(),
-                    isRefreshing = false,
-                    catalogStatus = catalogStatus,
-                    discoveryStatus = discoveryStatus,
-                    refreshedAtEpochMillis = currentTimeMillis(),
-                    authorizationValidUntilEpochMillis =
-                        lastCatalogSnapshot
-                            ?.takeIf {
-                                catalogAuthorizationCurrent &&
-                                    discoveryResult.isSuccess
-                            }
-                            ?.let { snapshot ->
-                                snapshot.loadedAtEpochMillis +
-                                    maximumTrustedCatalogCacheAgeMillis
-                            },
-                    isInitialized = true,
-                ).also { newState ->
-                    mutableState.value = newState
-                }
-            } finally {
-                mutableState.update { current ->
-                    if (current.isRefreshing) {
-                        current.copy(isRefreshing = false)
-                    } else {
-                        current
-                    }
+                        .orEmpty() + resolution.issues,
+                isRefreshing = false,
+                catalogStatus = catalogStatus,
+                discoveryStatus = discoveryStatus,
+                refreshedAtEpochMillis = currentTimeMillis(),
+                authorizationValidUntilEpochMillis =
+                    catalogSnapshot
+                        ?.takeIf {
+                            catalogAuthorizationCurrent &&
+                                discoveryResult.isSuccess
+                        }
+                        ?.let { snapshot ->
+                            snapshot.loadedAtEpochMillis + maximumTrustedCatalogCacheAgeMillis
+                                .coerceAtMost(Long.MAX_VALUE - snapshot.loadedAtEpochMillis)
+                        },
+                isInitialized = true,
+            ).also { newState ->
+                lastCatalogSnapshot = catalogSnapshot
+                lastDiscoverySnapshot = discoverySnapshot
+                mutableState.value = newState
+            }
+        } finally {
+            mutableState.update { current ->
+                if (current.isRefreshing) {
+                    current.copy(isRefreshing = false)
+                } else {
+                    current
                 }
             }
         }
@@ -167,19 +172,25 @@ class DefaultAddonRegistry(
         state.value.takeIf(AddonRegistryState::isInitialized)
             ?.let { current -> return current }
 
-        return initializationMutex.withLock {
+        return refreshMutex.withLock {
             val current = state.value
             if (current.isInitialized) {
                 current
             } else {
-                refresh(AddonRegistryRefreshMode.DEFAULT)
+                refreshLocked(AddonRegistryRefreshMode.DEFAULT)
             }
         }
     }
 
-    override fun authorizationState(): AddonRegistryState {
-        val current = state.value
-        if (!current.isInitialized) return current
+    override fun authorizationState(packageName: String?): AddonRegistryState {
+        val snapshot = state.value
+        if (!snapshot.isInitialized) return snapshot
+
+        val current = if (packageName == null) {
+            snapshot
+        } else {
+            snapshot.copy(addons = snapshot.addons.filter { it.installedMetadata?.packageName == packageName })
+        }
 
         val validUntil = current.authorizationValidUntilEpochMillis
         if (validUntil == null || currentTimeMillis() > validUntil) {
@@ -194,10 +205,14 @@ class DefaultAddonRegistry(
                 addon.canBeManaged &&
                 installed != null &&
                 !identityVerifier.matches(
-                    packageName = installed.packageName,
-                    expectedUid = installed.uid,
-                    expectedSigningCertificateSha256 =
-                        installed.signingCertificateSha256,
+                    AddonPackageIdentity(
+                        packageName = installed.packageName,
+                        uid = installed.uid,
+                        versionCode = installed.versionCode,
+                        firstInstallTimeEpochMillis = installed.firstInstallTimeEpochMillis,
+                        lastUpdateTimeEpochMillis = installed.lastUpdateTimeEpochMillis,
+                        signingCertificateSha256 = installed.signingCertificateSha256,
+                    ),
                 )
             ) {
                 addon.copy(
@@ -208,6 +223,15 @@ class DefaultAddonRegistry(
             } else {
                 addon
             }
+        }
+
+        val latest = state.value
+        if (
+            latest.addons !== snapshot.addons ||
+            latest.authorizationValidUntilEpochMillis != validUntil ||
+            currentTimeMillis() > validUntil
+        ) {
+            return current.withRevokedAuthorization(AddonManagementBlockReason.SOURCE_UNAVAILABLE)
         }
 
         return if (verifiedAddons == current.addons) {
@@ -266,11 +290,6 @@ class DefaultAddonRegistry(
                 AddonRegistryDiscoveryIssueKind
                     .MULTIPLE_SERVICES_IN_PACKAGE to
                         rejection.packageName
-
-            is AddonDiscoveryRejectionReason.DuplicateAddonId ->
-                AddonRegistryDiscoveryIssueKind
-                    .DUPLICATE_ADDON_ID to
-                        rejection.addonId.value
 
             is AddonDiscoveryRejectionReason.UnexpectedFailure ->
                 AddonRegistryDiscoveryIssueKind
@@ -352,6 +371,7 @@ class DefaultAddonRegistry(
         reason: AddonManagementBlockReason,
     ): AddonRegistryState {
         return copy(
+            authorizationValidUntilEpochMillis = null,
             addons = addons.map { addon ->
                 addon.copy(
                     grantedHostCapabilities = emptySet(),

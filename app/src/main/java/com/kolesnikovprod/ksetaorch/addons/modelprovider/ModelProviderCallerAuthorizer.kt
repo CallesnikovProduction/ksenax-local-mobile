@@ -1,11 +1,13 @@
 package com.kolesnikovprod.ksetaorch.addons.modelprovider
 
-import android.content.pm.PackageManager
 import dev.openksenax.addons.contract.AddonId
 import dev.openksenax.addons.contract.HostCapabilityId
 import dev.openksenax.addons.contract.model.ModelFailureCode
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonManagementBlockReason
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistry
+import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistryState
+import com.kolesnikovprod.ksetaorch.addons.registry.InstalledAddonMetadata
+import com.kolesnikovprod.ksetaorch.addons.registry.RegisteredAddon
 
 /**
  * Сопоставляет Binder UID с registry-owned addon identity.
@@ -17,17 +19,19 @@ import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistry
  * @since 0.3
  */
 internal class ModelProviderCallerAuthorizer(
-    private val packageManager: PackageManager,
     private val registry: AddonRegistry,
     private val availableCapabilities: () -> Set<HostCapabilityId>,
+    private val packageNamesForUid: (Int) -> Array<String>?,
 ) {
 
     fun authorize(
         callingUid: Int,
         claimedAddonId: AddonId,
         requestedCapability: HostCapabilityId,
+        expectedInstallation: InstalledAddonMetadata? = null,
     ): ModelProviderAuthorization {
-        val state = registry.authorizationState()
+        val state = stateForCaller(callingUid)
+            ?: return unauthorizedCaller()
         if (!state.isInitialized) {
             return ModelProviderAuthorization.Rejected(
                 code = ModelFailureCode.PROVIDER_NOT_READY,
@@ -40,32 +44,23 @@ internal class ModelProviderCallerAuthorizer(
             .firstOrNull { candidate ->
                 candidate.addonId == claimedAddonId
             }
-            ?: return ModelProviderAuthorization.Rejected(
-                code = ModelFailureCode.UNAUTHORIZED_CALLER,
-                message = "Unknown addonId",
-            )
+            ?: return unauthorizedCaller()
 
-        val addonPackage = addon.managementEndpoint
-            ?.packageName
-            ?: return ModelProviderAuthorization.Rejected(
-                code = ModelFailureCode.UNAUTHORIZED_CALLER,
-                message = "Addon management endpoint is unavailable",
-            )
-
-        if (
-            addon.installedMetadata?.uid != callingUid ||
-            addonPackage !in packagesForUid(callingUid)
-        ) {
-            return ModelProviderAuthorization.Rejected(
-                code = ModelFailureCode.UNAUTHORIZED_CALLER,
-                message =
-                    "Calling UID does not own claimed addonId",
-            )
+        val installation = addon.installedMetadata ?: return unauthorizedCaller()
+        if (expectedInstallation != null && installation != expectedInstallation) {
+            return unauthorizedCaller()
         }
 
         addon.managementBlockReason
             ?.toAuthorizationRejection()
             ?.let { rejection -> return rejection }
+
+        if (!addon.canUseHostCapability(requestedCapability)) {
+            return ModelProviderAuthorization.Rejected(
+                code = ModelFailureCode.CAPABILITY_NOT_DECLARED,
+                message = "Capability is not granted to this addon",
+            )
+        }
 
         if (requestedCapability !in availableCapabilities()) {
             return ModelProviderAuthorization.Rejected(
@@ -75,69 +70,17 @@ internal class ModelProviderCallerAuthorizer(
             )
         }
 
-        if (
-            requestedCapability !in
-            addon.grantedHostCapabilities
-        ) {
-            return ModelProviderAuthorization.Rejected(
-                code = ModelFailureCode.CAPABILITY_NOT_DECLARED,
-                message =
-                    "Capability is not granted to this addon",
-            )
-        }
-
-        if (!addon.canUseHostCapability(requestedCapability)) {
-            return ModelProviderAuthorization.Rejected(
-                code = ModelFailureCode.UNAUTHORIZED_CALLER,
-                message = "Registry denied host capability",
-            )
-        }
-
-        return ModelProviderAuthorization.Authorized
+        return ModelProviderAuthorization.Authorized(installation)
     }
 
     fun enforceAuthorizedCaller(callingUid: Int) {
-        val state = registry.authorizationState()
-        if (!state.isInitialized) {
-            throw SecurityException("Addon registry is not ready")
-        }
-
-        val callerPackages = packagesForUid(callingUid)
-        val authorized = state.addons.any { addon ->
-            addon.canBeManaged &&
-                    addon.installedMetadata?.uid == callingUid &&
-                    addon.managementEndpoint
-                        ?.packageName in callerPackages
-        }
-
-        if (!authorized) {
-            throw SecurityException(
-                "Caller is not an authorized addon",
-            )
-        }
+        authorizedAddons(callingUid)
     }
 
     fun capabilitiesForCaller(
         callingUid: Int,
     ): Set<HostCapabilityId> {
-        val state = registry.authorizationState()
-        if (!state.isInitialized) {
-            throw SecurityException("Addon registry is not ready")
-        }
-
-        val callerPackages = packagesForUid(callingUid)
-        val callerAddons = state.addons.filter { addon ->
-            addon.installedMetadata?.uid == callingUid &&
-                    addon.managementEndpoint
-                ?.packageName in callerPackages
-        }
-
-        if (callerAddons.none { addon -> addon.canBeManaged }) {
-            throw SecurityException(
-                "Caller is not an authorized addon",
-            )
-        }
-
+        val callerAddons = authorizedAddons(callingUid)
         return availableCapabilities()
             .filterTo(mutableSetOf()) { capability ->
                 callerAddons.any { addon ->
@@ -146,15 +89,36 @@ internal class ModelProviderCallerAuthorizer(
             }
     }
 
-    private fun packagesForUid(callingUid: Int): Set<String> {
-        return try {
-            packageManager
-                .getPackagesForUid(callingUid)
-                .orEmpty()
-                .toSet()
-        } catch (_: RuntimeException) {
-            emptySet()
+    private fun authorizedAddons(callingUid: Int): List<RegisteredAddon> {
+        val state = stateForCaller(callingUid)
+            ?: throw SecurityException("Caller is not an authorized addon")
+        if (!state.isInitialized) throw SecurityException("Addon registry is not ready")
+        return state.addons.filter(RegisteredAddon::canBeManaged).ifEmpty {
+            throw SecurityException("Caller is not an authorized addon")
         }
+    }
+
+    private fun stateForCaller(callingUid: Int): AddonRegistryState? {
+        val packageName = try {
+            packageNamesForUid(callingUid)?.singleOrNull()
+        } catch (_: RuntimeException) {
+            null
+        } ?: return null
+
+        val state = registry.authorizationState(packageName)
+        return state.copy(
+            addons = state.addons.filter { addon ->
+                addon.installedMetadata?.uid == callingUid &&
+                    addon.managementEndpoint?.packageName == packageName
+            },
+        )
+    }
+
+    private fun unauthorizedCaller(): ModelProviderAuthorization.Rejected {
+        return ModelProviderAuthorization.Rejected(
+            code = ModelFailureCode.UNAUTHORIZED_CALLER,
+            message = "Caller does not own claimed addonId",
+        )
     }
 
     private fun AddonManagementBlockReason
@@ -196,7 +160,9 @@ internal class ModelProviderCallerAuthorizer(
  */
 internal sealed interface ModelProviderAuthorization {
 
-    data object Authorized : ModelProviderAuthorization
+    data class Authorized(
+        val installation: InstalledAddonMetadata,
+    ) : ModelProviderAuthorization
 
     data class Rejected(
         val code: ModelFailureCode,

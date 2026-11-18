@@ -9,6 +9,7 @@ import com.kolesnikovprod.ksetaorch.addons.download.AddonArtifactPreparer
 import com.kolesnikovprod.ksetaorch.addons.download.AddonInstallProgress
 import com.kolesnikovprod.ksetaorch.addons.download.VerifiedAddonApk
 import com.kolesnikovprod.ksetaorch.addons.download.normalizeSha256
+import com.kolesnikovprod.ksetaorch.addons.registry.AddonCatalogMetadata
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonCompatibility
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonManagementBlockReason
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonManagementEndpoint
@@ -16,10 +17,15 @@ import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistry
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistryRefreshMode
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistrySourceFailureKind
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistrySourceStatus
+import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistryState
+import com.kolesnikovprod.ksetaorch.addons.registry.RegisteredAddon
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
@@ -38,31 +44,40 @@ internal class DefaultAddonCoordinator(
     private val packageUninstaller: AddonPackageUninstaller,
     private val uiLauncher: AddonUiLauncher,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val currentTimeMillis: () -> Long = System::currentTimeMillis,
 ) : AddonCoordinator {
+
+    private val activeInstalls = ConcurrentHashMap.newKeySet<AddonId>()
 
     override suspend fun requestInstall(
         addonId: AddonId,
         onProgress: (AddonInstallProgress) -> Unit,
     ): AddonActionResult {
+        if (!activeInstalls.add(addonId)) {
+            return failed(AddonActionFailure.OPERATION_IN_PROGRESS)
+        }
+        return try {
+            prepareAndLaunchInstall(addonId, onProgress)
+        } finally {
+            activeInstalls.remove(addonId)
+        }
+    }
+
+    private suspend fun prepareAndLaunchInstall(
+        addonId: AddonId,
+        onProgress: (AddonInstallProgress) -> Unit,
+    ): AddonActionResult {
         val registryState = registry.state.value
-        if (
-            registryState.catalogStatus !=
-            AddonRegistrySourceStatus.Fresh
-        ) {
-            return failed(
-                registryState.catalogStatus.installFailure(),
-                "A current registry snapshot is required for installation",
-            )
+        if (!registryState.hasCurrentInstallCatalog()) {
+            return registryState.installSourceFailure()
         }
         val addon = registryState.addons
             .firstOrNull { it.addonId == addonId }
             ?: return failed(AddonActionFailure.ADDON_NOT_FOUND)
 
         val published = addon.catalogMetadata
-        val artifact = published?.installArtifact
-        if (artifact == null) {
-            return failed(AddonActionFailure.CATALOG_ENTRY_MISSING)
-        }
+            ?: return failed(AddonActionFailure.CATALOG_ENTRY_MISSING)
+        val artifact = published.installArtifact
         if (!published.official) {
             return failed(
                 AddonActionFailure.ADDON_NOT_TRUSTED,
@@ -72,20 +87,27 @@ internal class DefaultAddonCoordinator(
         if (addon.compatibility !is AddonCompatibility.Compatible) {
             return failed(AddonActionFailure.ADDON_INCOMPATIBLE)
         }
+        if (addon.hasSameOrNewerInstalledVersion(artifact.versionCode)) {
+            return failed(AddonActionFailure.ADDON_ALREADY_CURRENT)
+        }
 
-        val prepared = artifactPreparer.prepare(addon, onProgress)
-        if (prepared is AddonArtifactPreparationResult.Failed) {
-            return failed(
+        val verifiedApk = when (
+            val prepared = artifactPreparer.prepare(addon, onProgress)
+        ) {
+            is AddonArtifactPreparationResult.Ready -> prepared.apk
+            is AddonArtifactPreparationResult.Failed -> return failed(
                 reason = prepared.reason.toActionFailure(),
                 message = prepared.message,
             )
         }
-        val verifiedApk =
-            (prepared as AddonArtifactPreparationResult.Ready).apk
+
+        currentCoroutineContext().ensureActive()
+        currentInstallRejection(addonId, published)?.let { return it }
 
         val artifactMatches =
-            published.packageName == verifiedApk.packageName &&
-            artifact.versionCode == verifiedApk.versionCode &&
+            verifiedApk.addonId == addonId &&
+                published.packageName == verifiedApk.packageName &&
+                artifact.versionCode == verifiedApk.versionCode &&
                 artifact.apkSha256.normalizeSha256() == verifiedApk.sha256 &&
                 artifact.signingCertificateSha256.normalizeSha256() ==
                     verifiedApk.signingCertificateSha256 &&
@@ -95,12 +117,20 @@ internal class DefaultAddonCoordinator(
             return failed(AddonActionFailure.VERIFIED_APK_MISMATCH)
         }
 
-        return when (val result = installer.requestInstall(verifiedApk)) {
+        return when (
+            val result = installer.requestInstall(verifiedApk) {
+                currentInstallRejection(addonId, published) == null
+            }
+        ) {
             AddonInstallerResult.SystemUiOpened ->
                 AddonActionResult.InstallationUiOpened
 
             AddonInstallerResult.ApkFileUnavailable ->
                 failed(AddonActionFailure.APK_FILE_MISSING)
+
+            AddonInstallerResult.RegistryApprovalChanged ->
+                currentInstallRejection(addonId, published)
+                    ?: failed(AddonActionFailure.VERIFIED_APK_MISMATCH)
 
             is AddonInstallerResult
             .UnknownSourcesPermissionRequired -> {
@@ -119,6 +149,9 @@ internal class DefaultAddonCoordinator(
     override suspend fun requestUninstall(
         addonId: AddonId,
     ): AddonActionResult {
+        if (addonId in activeInstalls) {
+            return failed(AddonActionFailure.OPERATION_IN_PROGRESS)
+        }
         val addon = registry.find(addonId)
             ?: return failed(AddonActionFailure.ADDON_NOT_FOUND)
         val packageName = addon.installedMetadata?.packageName
@@ -154,10 +187,12 @@ internal class DefaultAddonCoordinator(
                     registry.refresh(
                         AddonRegistryRefreshMode.CACHE_ONLY,
                     )
-                    return AddonActionResult.AddonUninstalled(
-                        addonId = request.addonId,
-                        packageName = request.packageName,
-                    )
+                    if (!packageUninstaller.isPackageInstalled(request.packageName)) {
+                        return AddonActionResult.AddonUninstalled(
+                            addonId = request.addonId,
+                            packageName = request.packageName,
+                        )
+                    }
                 }
                 if (attempt < UNINSTALL_VERIFICATION_ATTEMPTS - 1) {
                     delay(UNINSTALL_VERIFICATION_DELAY_MILLIS)
@@ -304,7 +339,13 @@ internal class DefaultAddonCoordinator(
         return withContext(ioDispatcher) {
             try {
                 serviceConnector.connect(endpoint).use { session ->
-                    block(session)
+                    val latest = registry.authorizationState(endpoint.packageName).addons
+                        .firstOrNull { it.managementEndpoint == endpoint }
+                    if (latest?.canBeManaged == true) {
+                        block(session)
+                    } else {
+                        failed(latest?.managementBlockReason.toActionFailure())
+                    }
                 }
             } catch (cancellation: CancellationException) {
                 throw cancellation
@@ -313,7 +354,7 @@ internal class DefaultAddonCoordinator(
                     requestFailure,
                     error.message,
                 )
-            } catch (error: Throwable) {
+            } catch (error: Exception) {
                 failed(
                     AddonActionFailure.CONNECTION_FAILED,
                     error.message,
@@ -406,6 +447,56 @@ internal class DefaultAddonCoordinator(
             AddonActionFailure.REGISTRY_SOURCE_UNAVAILABLE
         }
     }
+
+    private fun AddonRegistryState.hasCurrentInstallCatalog(): Boolean =
+        catalogStatus == AddonRegistrySourceStatus.Fresh &&
+            authorizationValidUntilEpochMillis?.let { it >= currentTimeMillis() } == true
+
+    private fun AddonRegistryState.installSourceFailure(): AddonActionResult.Failed =
+        failed(
+            catalogStatus.installFailure(),
+            "A current registry snapshot is required for installation",
+        )
+
+    private fun currentInstallRejection(
+        addonId: AddonId,
+        expected: AddonCatalogMetadata,
+    ): AddonActionResult.Failed? {
+        val current = registry.state.value
+        if (!current.hasCurrentInstallCatalog()) return current.installSourceFailure()
+
+        val addon = current.addons.firstOrNull { it.addonId == addonId }
+        val published = addon?.catalogMetadata
+        if (addon == null || addon.compatibility !is AddonCompatibility.Compatible ||
+            published == null || !expected.matchesInstallRequirements(published)
+        ) {
+            return failed(
+                AddonActionFailure.VERIFIED_APK_MISMATCH,
+                "Install requirements changed during APK preparation",
+            )
+        }
+        return if (addon.hasSameOrNewerInstalledVersion(published.installArtifact.versionCode)) {
+            failed(AddonActionFailure.ADDON_ALREADY_CURRENT)
+        } else {
+            null
+        }
+    }
+
+    private fun RegisteredAddon.hasSameOrNewerInstalledVersion(versionCode: Long): Boolean =
+        installedMetadata?.let { it.versionCode >= versionCode } == true
+
+    private fun AddonCatalogMetadata.matchesInstallRequirements(
+        latest: AddonCatalogMetadata,
+    ): Boolean =
+        latest.official &&
+            packageName == latest.packageName &&
+            installArtifact == latest.installArtifact &&
+            protocolVersion == latest.protocolVersion &&
+            managementApiVersion == latest.managementApiVersion &&
+            minimumHostApi == latest.minimumHostApi &&
+            minimumAndroidSdk == latest.minimumAndroidSdk &&
+            executionModel == latest.executionModel &&
+            requiredHostCapabilities == latest.requiredHostCapabilities
 
     private companion object {
         const val UNINSTALL_VERIFICATION_ATTEMPTS = 8

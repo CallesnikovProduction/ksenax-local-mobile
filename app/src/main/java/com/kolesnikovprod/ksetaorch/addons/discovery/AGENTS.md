@@ -60,3 +60,13 @@ Discovery не зависит от catalog.
 - числовые manifest meta-data проверяются до сужения `Long -> Int`;
 - locale-sensitive нормализация использует `Locale.ROOT`;
 - composition выполняется единым addon graph приложения, а не локальным factory.
+
+## Идентичность APK в 0.4
+
+@since 0.4
+
+Discovery читает service metadata, версию APK и signing information из
+одного `PackageInfo`. Снимок сохраняет независимые пакеты с одинаковым
+заявленным `addonId`. Совпадение с опубликованным именем пакета определяет
+registry. Discovery отклоняет APK с несколькими addon services из-за
+неоднозначной точки входа.

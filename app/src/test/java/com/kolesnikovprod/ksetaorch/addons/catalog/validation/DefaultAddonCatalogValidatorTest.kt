@@ -26,7 +26,7 @@ class DefaultAddonCatalogValidatorTest {
 
         assertTrue(validator.validate(document).isEmpty())
 
-        val snapshot = DefaultAddonCatalogMapper().map(
+        val snapshot = DefaultAddonCatalogMapper.map(
             document = document,
             source = AddonCatalogSource.NETWORK,
             loadedAtEpochMillis = 2L,
@@ -179,7 +179,7 @@ class DefaultAddonCatalogValidatorTest {
     }
 
     @Test
-    fun rejectsPackagesThatWouldShareOneStorageDirectory() {
+    fun acceptsDistinctPackagesWithTheSameFinalSegment() {
         val first = validEntry().copy(
             addonId = "dev.openksenax.addon.first",
             packageName = "dev.openksenax.first.shared",
@@ -193,12 +193,7 @@ class DefaultAddonCatalogValidatorTest {
             validDocument().copy(addons = listOf(first, second)),
         )
 
-        assertTrue(
-            violations.any { violation ->
-                violation.message ==
-                    "Duplicate addon storage directory: shared"
-            },
-        )
+        assertTrue(violations.isEmpty())
     }
 
     private fun validDocument(): AddonCatalogDocument {

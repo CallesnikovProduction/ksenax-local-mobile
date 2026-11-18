@@ -50,8 +50,7 @@ internal interface AddonServiceConnector {
  */
 internal class AddonServiceSession(
     private val management: IOpenKsenaxAddonManagement,
-    private val context: Context,
-    private val connection: ServiceConnection,
+    private val releaseBinding: () -> Unit,
     private val expectedPackageName: String,
     private val expectedUid: Int,
     private val requestTimeoutMillis: Long,
@@ -204,16 +203,21 @@ internal class AddonServiceSession(
                     }
                 }
 
-                continuation.invokeOnCancellation {
-                    if (completed.compareAndSet(false, true)) {
-                        unlinkDeathRecipient()
-                        cancelRemoteRequest()
-                    }
-                }
-
                 try {
                     binder.linkToDeath(deathRecipient, 0)
-                    send(requestId, callback)
+                    continuation.invokeOnCancellation {
+                        if (completed.compareAndSet(false, true)) {
+                            unlinkDeathRecipient()
+                            cancelRemoteRequest()
+                        }
+                    }
+                    if (continuation.isActive && !completed.get()) {
+                        send(requestId, callback)
+                        if (continuation.isCancelled) {
+                            // Cancellation may have raced the oneway transaction.
+                            cancelRemoteRequest()
+                        }
+                    }
                 } catch (error: Exception) {
                     fail(error)
                 }
@@ -237,7 +241,7 @@ internal class AddonServiceSession(
 
     override fun close() {
         if (closed.compareAndSet(false, true)) {
-            context.unbindSafely(connection)
+            releaseBinding()
         }
     }
 }
@@ -342,11 +346,19 @@ internal class AndroidAddonServiceConnector(
         return withTimeoutOrNull(connectionTimeoutMillis.milliseconds) {
             suspendCancellableCoroutine { continuation ->
                 val bindingCompleted = AtomicBoolean(false)
+                val bindingReleased = AtomicBoolean(false)
 
                 lateinit var serviceConnection: ServiceConnection
 
+                fun releaseBinding() {
+                    if (bindingReleased.compareAndSet(false, true)) {
+                        applicationContext.unbindSafely(serviceConnection)
+                    }
+                }
+
                 fun fail(error: Throwable) {
                     if (bindingCompleted.compareAndSet(false, true)) {
+                        releaseBinding()
                         continuation.resumeWithException(error)
                     }
                 }
@@ -369,8 +381,7 @@ internal class AndroidAddonServiceConnector(
                         continuation.resume(
                             AddonServiceSession(
                                 management = management,
-                                context = applicationContext,
-                                connection = this,
+                                releaseBinding = ::releaseBinding,
                                 expectedPackageName = endpoint.packageName,
                                 expectedUid = endpoint.uid,
                                 requestTimeoutMillis = requestTimeoutMillis,
@@ -384,8 +395,12 @@ internal class AndroidAddonServiceConnector(
                         fail(AddonConnectionException.ConnectionLost())
                     }
 
+                    override fun onBindingDied(name: ComponentName) {
+                        releaseBinding()
+                        fail(AddonConnectionException.ConnectionLost())
+                    }
+
                     override fun onNullBinding(name: ComponentName) {
-                        applicationContext.unbindSafely(this)
                         fail(AddonConnectionException.NullBinding())
                     }
                 }
@@ -410,12 +425,12 @@ internal class AndroidAddonServiceConnector(
                     false
                 }
 
-                if (!bindingAccepted) {
+                if (bindingAccepted) {
+                    continuation.invokeOnCancellation {
+                        releaseBinding()
+                    }
+                } else {
                     fail(AddonConnectionException.BindingRejected())
-                }
-
-                continuation.invokeOnCancellation {
-                    applicationContext.unbindSafely(serviceConnection)
                 }
             }
         } ?: throw AddonConnectionException.Timeout(

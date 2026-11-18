@@ -41,8 +41,8 @@ registry ─── storage
 - `remote` предоставляет один общий Ktor file-transfer механизм;
 - `banner` накладывает SHA-256 и bitmap-dimensions verification поверх
   `remote`, после чего отдаёт presentation только проверенный bitmap.
-- `storage` материализует только PackageManager-подтверждённые установки в
-  `files/addons/<package-leaf>` и не принимает download за установку.
+- `storage` материализует metadata и баннеры подтверждённых PackageManager
+  установок в `files/addons/.packages/<package-name>` (с версии 0.4).
 
 Общая composition root остаётся в `KsenaxAndroidApplication`. Внутри этого
 package допустим один process-owned `OpenKsenaxAddonGraph`, но не глобальные

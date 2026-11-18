@@ -118,8 +118,8 @@ fun KsenaxAppRoute(ksenaxVersion: String) {
                     coordinator = application.addonGraph.coordinator,
                     bannerRepository =
                         application.addonGraph.bannerRepository,
-                    localStore =
-                        application.addonGraph.localStore,
+                    installedRecords =
+                        application.addonGraph.installedRecords,
                 ),
             )
 

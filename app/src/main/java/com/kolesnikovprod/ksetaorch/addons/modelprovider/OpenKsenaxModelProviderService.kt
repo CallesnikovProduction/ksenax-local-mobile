@@ -6,6 +6,7 @@ import android.os.Binder
 import android.os.IBinder
 import android.os.RemoteException
 import android.util.Log
+import java.util.concurrent.atomic.AtomicBoolean
 import dev.openksenax.addons.contract.AddonId
 import dev.openksenax.addons.contract.HostCapabilityId
 import dev.openksenax.addons.contract.model.IModelGenerationCallback
@@ -20,6 +21,7 @@ import dev.openksenax.addons.contract.model.ModelRequestValidationIssue
 import dev.openksenax.addons.contract.model.ModelRequestValidationKind
 import dev.openksenax.addons.contract.model.validationIssue
 import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistry
+import com.kolesnikovprod.ksetaorch.addons.registry.InstalledAddonMetadata
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -28,6 +30,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
 /**
@@ -74,12 +77,12 @@ class OpenKsenaxModelProviderService : Service() {
 
     private val callerAuthorizer by lazy {
         ModelProviderCallerAuthorizer(
-            packageManager = packageManager,
             registry = dependencies.addonRegistry,
             availableCapabilities = {
                 dependencies.modelGenerationEngine
                     .availableCapabilities
             },
+            packageNamesForUid = packageManager::getPackagesForUid,
         )
     }
 
@@ -91,7 +94,7 @@ class OpenKsenaxModelProviderService : Service() {
     }
 
     override fun onDestroy() {
-        requestStore.drain().forEach { request ->
+        requestStore.close().forEach { request ->
             request.unlinkDeathRecipient()
             request.job.cancel(
                 CancellationException(
@@ -128,18 +131,21 @@ class OpenKsenaxModelProviderService : Service() {
             }
 
             override fun generate(
-                request: ModelGenerationRequest,
-                callback: IModelGenerationCallback,
+                request: ModelGenerationRequest?,
+                callback: IModelGenerationCallback?,
             ) {
+                if (callback == null) return
                 val callingUid = Binder.getCallingUid()
-                val validationIssue = request.validationIssue()
+                val validationIssue = request?.validationIssue()
 
-                if (validationIssue != null) {
+                if (request == null || validationIssue != null) {
                     callback.safeComplete(
                         ModelGenerationResult.failure(
-                            requestId = request.requestId,
-                            code = validationIssue.toFailureCode(),
-                            message = validationIssue.message,
+                            requestId = request?.requestId.orEmpty()
+                                .take(ModelProviderContract.MAX_REQUEST_ID_CHARACTERS),
+                            code = validationIssue?.toFailureCode()
+                                ?: ModelFailureCode.INVALID_REQUEST,
+                            message = validationIssue?.message ?: "Missing generation request",
                         ),
                     )
                     return
@@ -153,34 +159,38 @@ class OpenKsenaxModelProviderService : Service() {
                     claimedAddonId = addonId,
                     requestedCapability = capabilityId,
                 )
-                if (authorization is ModelProviderAuthorization.Rejected) {
-                    callback.safeComplete(
-                        ModelGenerationResult.failure(
-                            requestId = request.requestId,
-                            code = authorization.code,
-                            message = authorization.message,
-                            retryable = authorization.retryable,
-                        ),
+                when (authorization) {
+                    is ModelProviderAuthorization.Rejected -> callback.safeComplete(
+                        authorization.toIpcResult(request.requestId),
                     )
+
+                    is ModelProviderAuthorization.Authorized -> startGeneration(
+                        callingUid = callingUid,
+                        command = request.toAuthorizedCommand(
+                            addonId = addonId,
+                            capabilityId = capabilityId,
+                        ),
+                        expectedInstallation = authorization.installation,
+                        callback = callback,
+                    )
+                }
+            }
+
+            override fun cancel(requestId: String?) {
+                if (requestId.isNullOrBlank() ||
+                    requestId.length > ModelProviderContract.MAX_REQUEST_ID_CHARACTERS
+                ) return
+
+                val callingUid = Binder.getCallingUid()
+                try {
+                    callerAuthorizer.enforceAuthorizedCaller(callingUid)
+                } catch (_: SecurityException) {
                     return
                 }
 
-                startGeneration(
-                    callingUid = callingUid,
-                    command = request.toAuthorizedCommand(
-                        addonId = addonId,
-                        capabilityId = capabilityId,
-                    ),
-                    callback = callback,
-                )
-            }
-
-            override fun cancel(requestId: String) {
-                if (requestId.isBlank()) return
-
                 requestStore.jobFor(
                     ModelProviderRequestKey(
-                        callingUid = Binder.getCallingUid(),
+                        callingUid = callingUid,
                         requestId = requestId,
                     ),
                 )?.cancel(
@@ -194,6 +204,7 @@ class OpenKsenaxModelProviderService : Service() {
     private fun startGeneration(
         callingUid: Int,
         command: AuthorizedModelGenerationCommand,
+        expectedInstallation: InstalledAddonMetadata,
         callback: IModelGenerationCallback,
     ) {
         val key = ModelProviderRequestKey(
@@ -202,103 +213,40 @@ class OpenKsenaxModelProviderService : Service() {
         )
         val acceptedAtNanos = System.nanoTime()
         val callbackBinder = callback.asBinder()
+        val resultReported = AtomicBoolean(false)
 
-        lateinit var trackedRequest: TrackedModelRequest
-
-        val job = serviceScope.launch(
-            start = CoroutineStart.LAZY,
-        ) {
-            try {
-                val outcome = withTimeout(
-                    command.timeoutMillis,
-                ) {
-                    dependencies.modelGenerationEngine
-                        .generate(command)
-                }
-
-                callback.safeComplete(
-                    outcome.toIpcResult(
-                        requestId = command.requestId,
-                        elapsedMillis = elapsedMillisSince(
-                            acceptedAtNanos,
-                        ),
-                    ),
-                )
-            } catch (_: TimeoutCancellationException) {
-                callback.safeComplete(
-                    ModelGenerationResult.failure(
-                        requestId = command.requestId,
-                        code = ModelFailureCode.TIMEOUT,
-                        message = "Model generation timed out",
-                        retryable = true,
-                    ),
-                )
-            } catch (cancellation: CancellationException) {
-                callback.safeComplete(
-                    ModelGenerationResult.failure(
-                        requestId = command.requestId,
-                        code = ModelFailureCode.CANCELLED,
-                        message = cancellation.message
-                            .limitedProviderFailureMessage(),
-                        retryable = true,
-                    ),
-                )
-            } catch (_: ModelGenerationEngineNotReadyException) {
-                callback.safeComplete(
-                    ModelGenerationResult.failure(
-                        requestId = command.requestId,
-                        code = ModelFailureCode.PROVIDER_NOT_READY,
-                        message =
-                            "OpenKsenax text-generation model is not ready",
-                        retryable = true,
-                    ),
-                )
-            } catch (error: Exception) {
-                Log.e(
-                    LOG_TAG,
-                    "Model generation failed for a trusted addon request",
-                    error,
-                )
-                callback.safeComplete(
-                    ModelGenerationResult.failure(
-                        requestId = command.requestId,
-                        code = ModelFailureCode.ENGINE_FAILURE,
-                        // Не отдаём addon-у runtime path из exception message.
-                        message = "Model generation failed",
-                        retryable = true,
-                    ),
-                )
-            } finally {
-                requestStore.complete(
-                    key = key,
-                    request = trackedRequest,
-                )
+        fun report(result: ModelGenerationResult) {
+            if (resultReported.compareAndSet(false, true)) {
+                callback.safeComplete(result)
             }
         }
 
-        val deathRecipient = IBinder.DeathRecipient {
-            job.cancel(
-                CancellationException(
-                    "Addon callback process died",
-                ),
-            )
+        val job = serviceScope.launch(start = CoroutineStart.LAZY) {
+            report(generationResult(callingUid, command, expectedInstallation, acceptedAtNanos))
         }
 
-        trackedRequest = TrackedModelRequest(
-            callingUid = callingUid,
+        val deathRecipient = IBinder.DeathRecipient {
+            job.cancel(CancellationException("Addon callback process died"))
+        }
+        val trackedRequest = TrackedModelRequest(
             job = job,
             callbackBinder = callbackBinder,
             deathRecipient = deathRecipient,
         )
 
-        val registrationFailure = requestStore.register(
-            key = key,
-            request = trackedRequest,
-        )
-
-        if (registrationFailure != null) {
+        // После регистрации только store владеет связью со смертью callback.
+        try {
+            callbackBinder.linkToDeath(deathRecipient, 0)
+        } catch (_: RemoteException) {
             job.cancel()
-            callback.safeComplete(
+            return
+        }
+
+        val registrationFailure = requestStore.register(key, trackedRequest)
+        if (registrationFailure != null) {
+            trackedRequest.unlinkDeathRecipient()
+            job.cancel()
+            report(
                 ModelGenerationResult.failure(
                     requestId = command.requestId,
                     code = registrationFailure.code,
@@ -309,18 +257,87 @@ class OpenKsenaxModelProviderService : Service() {
             return
         }
 
-        try {
-            callbackBinder.linkToDeath(deathRecipient, 0)
-        } catch (_: RemoteException) {
+        job.invokeOnCompletion { cause ->
             requestStore.complete(key, trackedRequest)
-            job.cancel()
-            return
+            if (cause is CancellationException) {
+                report(
+                    ModelGenerationResult.failure(
+                        requestId = command.requestId,
+                        code = ModelFailureCode.CANCELLED,
+                        message = "Model generation was cancelled",
+                        retryable = true,
+                    ),
+                )
+            }
         }
+        job.start()
+    }
 
-        if (!job.start()) {
-            requestStore.complete(key, trackedRequest)
+    private suspend fun generationResult(
+        callingUid: Int,
+        command: AuthorizedModelGenerationCommand,
+        expectedInstallation: InstalledAddonMetadata,
+        acceptedAtNanos: Long,
+    ): ModelGenerationResult {
+        val requestId = command.requestId
+        return try {
+            withTimeout(command.timeoutMillis) {
+                val initialRejection = authorizeCommand(callingUid, command, expectedInstallation)
+                if (initialRejection != null) return@withTimeout initialRejection.toIpcResult(requestId)
+
+                val outcome = dependencies.modelGenerationEngine.generate(command)
+                val finalRejection = authorizeCommand(callingUid, command, expectedInstallation)
+                finalRejection?.toIpcResult(requestId)
+                    ?: outcome.toIpcResult(requestId, elapsedMillisSince(acceptedAtNanos))
+            }
+        } catch (_: TimeoutCancellationException) {
+            ModelGenerationResult.failure(
+                requestId = requestId,
+                code = ModelFailureCode.TIMEOUT,
+                message = "Model generation timed out",
+                retryable = true,
+            )
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: ModelGenerationEngineNotReadyException) {
+            ModelGenerationResult.failure(
+                requestId = requestId,
+                code = ModelFailureCode.PROVIDER_NOT_READY,
+                message = "OpenKsenax text-generation model is not ready",
+                retryable = true,
+            )
+        } catch (error: Exception) {
+            Log.e(LOG_TAG, "Model generation failed for a trusted addon request", error)
+            ModelGenerationResult.failure(
+                requestId = requestId,
+                code = ModelFailureCode.ENGINE_FAILURE,
+                message = "Model generation failed",
+                retryable = true,
+            )
         }
     }
+
+    private suspend fun authorizeCommand(
+        callingUid: Int,
+        command: AuthorizedModelGenerationCommand,
+        expectedInstallation: InstalledAddonMetadata,
+    ): ModelProviderAuthorization.Rejected? = withContext(Dispatchers.IO) {
+        callerAuthorizer.authorize(
+            callingUid,
+            command.addonId,
+            command.capabilityId,
+            expectedInstallation,
+        ) as? ModelProviderAuthorization.Rejected
+    }
+
+    private fun ModelProviderAuthorization.Rejected.toIpcResult(
+        requestId: String,
+    ): ModelGenerationResult = ModelGenerationResult.failure(
+        requestId = requestId,
+        code = code,
+        message = message,
+        retryable = retryable,
+    )
 
     private fun ModelGenerationEngineResult.toIpcResult(
         requestId: String,

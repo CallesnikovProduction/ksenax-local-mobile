@@ -68,27 +68,23 @@ internal object AddonUiMapper {
     ): AddonCardUiModel {
         val published = catalogMetadata
         val installed = installedMetadata
-        val bannerSha256 = if (isInstalled) {
-            localRecord?.bannerSha256
-                ?: published?.bannerArtifact?.sha256
-        } else {
-            published?.bannerArtifact?.sha256
-        }
+        val record = matchingInstalledRecord(localRecord)
+        val bannerSha256 = bannerRequest(record)?.expectedSha256
         return AddonCardUiModel(
             addonId = addonId,
-            packageName = published?.packageName
-                ?: installed?.packageName
-                ?: localRecord?.packageName
+            packageName = installed?.packageName
+                ?: published?.packageName
                 ?: addonId.value,
             title = published?.displayName
-                ?: localRecord?.displayName
+                ?: record?.displayName
                 ?: displayName,
             description = published?.shortDescription
-                ?: localRecord?.shortDescription
+                ?: record?.shortDescription
                     ?.takeIf(String::isNotBlank)
                 ?: "Установленный addon APK без доступного описания каталога.",
             versionLabel = when {
-                installed?.versionName != null -> "v${installed.versionName}"
+                installed != null -> installed.versionName?.let { "v$it" }
+                    ?: "versionCode ${installed.versionCode}"
                 published != null ->
                     "v${published.installArtifact.versionName}"
                 else -> "версия неизвестна"
@@ -111,7 +107,7 @@ internal object AddonUiMapper {
                     ) &&
                     installState is AddonInstallUiState.Idle,
             canManageRuntime = canBeManaged,
-            canUninstall = isInstalled,
+            canUninstall = isInstalled && installState !is AddonInstallUiState.Active,
             installState = installState,
             isInstallConfirmationVisible =
                 isInstallConfirmationVisible,
@@ -121,10 +117,11 @@ internal object AddonUiMapper {
                 ?.takeIf { state ->
                     state.sha256 == bannerSha256
                 }
-                ?: bannerSha256?.let { sha256 ->
-                    AddonBannerUiState.Loading(sha256)
-                }
-                ?: AddonBannerUiState.Unavailable(sha256 = null),
+                ?: if (bannerSha256 != null && (!isInstalled || record != null)) {
+                    AddonBannerUiState.Loading(bannerSha256)
+                } else {
+                    AddonBannerUiState.Unavailable(bannerSha256)
+                },
         )
     }
 
@@ -156,4 +153,59 @@ internal object AddonUiMapper {
             "Несовместим: ${reasons.size} проверок не пройдено"
     }
 
+}
+
+internal data class BannerLoadRequest(
+    val packageName: String,
+    val isInstalled: Boolean,
+    val bannerUrl: String?,
+    val expectedSha256: String,
+)
+
+internal fun RegisteredAddon.bannerRequest(
+    record: InstalledAddonRecord?,
+): BannerLoadRequest? {
+    val published = catalogMetadata
+    val packageName = installedMetadata?.packageName ?: published?.packageName ?: return null
+    val artifact = published?.takeIf { it.packageName == packageName }?.bannerArtifact
+    val sha256 = artifact?.sha256 ?: record?.bannerSha256 ?: return null
+    return BannerLoadRequest(packageName, isInstalled, artifact?.url, sha256)
+}
+
+internal fun RegisteredAddon.matchingInstalledRecord(
+    record: InstalledAddonRecord?,
+): InstalledAddonRecord? {
+    val installed = installedMetadata ?: return null
+    return record?.takeIf {
+        it.addonId == addonId.value &&
+            it.packageName == installed.packageName &&
+            it.versionCode == installed.versionCode &&
+            (installed.lastUpdateTimeEpochMillis <= 0 ||
+                it.lastUpdatedAtEpochMillis == installed.lastUpdateTimeEpochMillis)
+    }
+}
+
+internal fun RegisteredAddon.toInfoUiModel(
+    localRecord: InstalledAddonRecord?,
+): AddonInfoUiModel? {
+    val installed = installedMetadata ?: return null
+    val published = catalogMetadata
+    val record = matchingInstalledRecord(localRecord)
+    return AddonInfoUiModel(
+        addonId = addonId,
+        title = published?.displayName ?: record?.displayName ?: displayName,
+        packageName = installed.packageName,
+        fullDescription = published?.fullDescription?.takeIf(String::isNotBlank)
+            ?: published?.shortDescription ?: record?.fullDescription?.takeIf(String::isNotBlank)
+            ?: record?.shortDescription.orEmpty(),
+        versionLabel = installed.versionName?.let { "v$it (${installed.versionCode})" }
+            ?: "versionCode ${installed.versionCode}",
+        installedAtEpochMillis = installed.firstInstallTimeEpochMillis.takeIf { it > 0L }
+            ?: record?.installedAtEpochMillis ?: 0L,
+        lastUpdatedAtEpochMillis = installed.lastUpdateTimeEpochMillis.takeIf { it > 0L }
+            ?: record?.lastUpdatedAtEpochMillis ?: 0L,
+        requiredCapabilities = published?.requiredHostCapabilities?.map { it.value }?.sorted()
+            ?: record?.requiredHostCapabilities.orEmpty(),
+        repositoryUrl = published?.repositoryUrl ?: record?.repositoryUrl,
+    )
 }

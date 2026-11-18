@@ -1,26 +1,26 @@
 {
-  "node_count": 4550,
+  "node_count": 4690,
   "unverified_node_count": 0,
-  "raw_edge_count": 14972,
+  "raw_edge_count": 15570,
   "non_object_edges": 0,
   "missing_endpoint_edges": 0,
-  "dangling_endpoint_edges": 2224,
+  "dangling_endpoint_edges": 2313,
   "external_reference_edges": 4,
-  "self_loop_edges": 89,
-  "valid_candidate_edges": 12744,
-  "exact_duplicate_edges": 455,
-  "directed_unique_endpoint_pairs": 12055,
-  "directed_same_endpoint_collapsed_edges": 689,
-  "undirected_unique_endpoint_pairs": 11852,
-  "undirected_same_endpoint_collapsed_edges": 892,
-  "same_endpoint_group_count": 654,
-  "relation_variant_groups": 83,
+  "self_loop_edges": 90,
+  "valid_candidate_edges": 13253,
+  "exact_duplicate_edges": 486,
+  "directed_unique_endpoint_pairs": 12522,
+  "directed_same_endpoint_collapsed_edges": 731,
+  "undirected_unique_endpoint_pairs": 12319,
+  "undirected_same_endpoint_collapsed_edges": 934,
+  "same_endpoint_group_count": 696,
+  "relation_variant_groups": 88,
   "source_file_variant_groups": 0,
-  "source_location_variant_groups": 81,
-  "context_variant_groups": 42,
+  "source_location_variant_groups": 86,
+  "context_variant_groups": 43,
   "post_build_graph_type": "DiGraph",
-  "post_build_node_count": 5058,
-  "post_build_edge_count": 14254,
+  "post_build_node_count": 5211,
+  "post_build_edge_count": 14810,
   "post_build_error": "",
   "producer_suppression": {
     "path": "C:\\Users\\Степан\\AppData\\Roaming\\uv\\tools\\graphifyy\\Lib\\site-packages\\graphify\\extract.py",
@@ -162,10 +162,10 @@
         "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/presentation/AddonCatalogViewModel.kt"
       ],
       "source_locations": [
-        "L1042",
-        "L1043",
-        "L1046",
-        "L1047"
+        "L860",
+        "L861",
+        "L864",
+        "L865"
       ],
       "contexts": [
         "field",
@@ -183,10 +183,10 @@
         "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/presentation/AddonCatalogViewModel.kt"
       ],
       "source_locations": [
-        "L1057",
-        "L1058",
-        "L1059",
-        "L1060"
+        "L875",
+        "L876",
+        "L877",
+        "L878"
       ],
       "contexts": [
         "generic_arg"

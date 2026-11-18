@@ -10,6 +10,16 @@ import java.net.URI
 import java.util.Locale
 
 /**
+ * Одна конкретная проблема во внешнем registry.
+ *
+ * @since 0.3
+ */
+data class CatalogViolation(
+    val path: String,
+    val message: String,
+)
+
+/**
  * Полная семантическая проверка внешнего registry документа до его
  * преобразования во внутренние типы.
  *
@@ -22,7 +32,7 @@ import java.util.Locale
 internal class DefaultAddonCatalogValidator(
     private val supportedSchemaVersion: Int,
     private val expectedChannel: AddonChannel,
-) : AddonCatalogValidator {
+) {
 
     init {
         require(supportedSchemaVersion > 0) {
@@ -30,7 +40,7 @@ internal class DefaultAddonCatalogValidator(
         }
     }
 
-    override fun validate(
+    fun validate(
         document: AddonCatalogDocument,
     ): List<CatalogViolation> {
         val violations = mutableListOf<CatalogViolation>()
@@ -86,22 +96,6 @@ internal class DefaultAddonCatalogValidator(
             violations += CatalogViolation(
                 path = "addons",
                 message = "Duplicate packageName: $packageName",
-            )
-        }
-
-        val duplicateStorageLeaves = document.addons
-            .groupingBy { entry ->
-                entry.packageName.substringAfterLast('.')
-            }
-            .eachCount()
-            .filterValues { count -> count > 1 }
-            .keys
-
-        duplicateStorageLeaves.forEach { packageLeaf ->
-            violations += CatalogViolation(
-                path = "addons",
-                message =
-                    "Duplicate addon storage directory: $packageLeaf",
             )
         }
 

@@ -23,30 +23,50 @@ internal class AddonRegistrationResolver {
         discoveryKnown: Boolean,
         authorizationSourcesCurrent: Boolean,
         environment: AddonHostEnvironment,
-    ): List<RegisteredAddon> {
+    ): AddonRegistrationResolution {
         val catalogById = catalogEntries.associateBy(
             AddonCatalogEntry::addonId,
         )
-        val discoveredById = discoveredAddons.associateBy(
+        val discoveredById = discoveredAddons.groupBy(
             DiscoveredAddon::addonId,
         )
         val allIds: Set<AddonId> =
             catalogById.keys + discoveredById.keys
 
-        return allIds
-            .map { addonId ->
-                resolveOne(
-                    addonId = addonId,
-                    catalogEntry = catalogById[addonId],
-                    installedAddon = discoveredById[addonId],
-                    catalogKnown = catalogKnown,
-                    discoveryKnown = discoveryKnown,
-                    authorizationSourcesCurrent =
-                        authorizationSourcesCurrent,
-                    environment = environment,
+        val issues = mutableListOf<AddonRegistryDiscoveryIssue>()
+        val addons = allIds.mapNotNull { addonId ->
+            val published = catalogById[addonId]
+            val candidates = discoveredById[addonId].orEmpty()
+            val installed = if (published == null) {
+                candidates.singleOrNull()
+            } else {
+                candidates.singleOrNull { it.packageName == published.packageName }
+            }
+            candidates.filter { it !== installed }.mapTo(issues) { candidate ->
+                AddonRegistryDiscoveryIssue(
+                    packageName = candidate.packageName,
+                    serviceClassName = candidate.serviceClassName,
+                    kind = if (published != null && candidate.packageName != published.packageName) {
+                        AddonRegistryDiscoveryIssueKind.CATALOG_PACKAGE_MISMATCH
+                    } else {
+                        AddonRegistryDiscoveryIssueKind.DUPLICATE_ADDON_ID
+                    },
+                    detail = addonId.value,
                 )
             }
-            .sortedBy(RegisteredAddon::displayName)
+            if (published == null && installed == null) return@mapNotNull null
+
+            resolveOne(
+                addonId = addonId,
+                catalogEntry = published,
+                installedAddon = installed,
+                catalogKnown = catalogKnown,
+                discoveryKnown = discoveryKnown,
+                authorizationSourcesCurrent = authorizationSourcesCurrent,
+                environment = environment,
+            )
+        }.sortedBy(RegisteredAddon::displayName)
+        return AddonRegistrationResolution(addons, issues)
     }
 
     private fun resolveOne(
@@ -99,12 +119,15 @@ internal class AddonRegistrationResolver {
             installation = installation,
             compatibility = compatibility,
             trust = trust,
-            grantedHostCapabilities =
+            grantedHostCapabilities = if (managementBlockReason == null) {
                 determineGrantedCapabilities(
                     catalogEntry = catalogEntry,
                     installedAddon = installedAddon,
                     environment = environment,
-                ),
+                )
+            } else {
+                emptySet()
+            },
             managementBlockReason = managementBlockReason,
         )
     }
@@ -179,7 +202,8 @@ internal class AddonRegistrationResolver {
             .map(::normalizeFingerprint)
             .toSet()
 
-        return if (expected in actual) {
+        // Каталог хранит один pin. При co-signing требуется весь набор.
+        return if (!installedAddon.hasMultipleSigners && expected in actual) {
             AddonTrustState.TrustedOfficial
         } else {
             AddonTrustState.SignatureMismatch(
@@ -288,13 +312,6 @@ internal class AddonRegistrationResolver {
         }
 
         installedAddon?.let { addon ->
-            if (catalogEntry.packageName != addon.packageName) {
-                reasons +=
-                    AddonCompatibility.Reason.CatalogPackageMismatch(
-                        catalogPackageName = catalogEntry.packageName,
-                        installedPackageName = addon.packageName,
-                    )
-            }
             if (
                 catalogEntry.compatibility.protocolVersion !=
                 addon.protocolVersion
@@ -388,7 +405,7 @@ internal class AddonRegistrationResolver {
             installedAddon == null ->
                 AddonManagementBlockReason.ADDON_NOT_INSTALLED
 
-            trust !is AddonTrustState.TrustedOfficial ->
+            trust !is AddonTrustState.TrustedOfficial || installedAddon.usesSharedUid ->
                 AddonManagementBlockReason.ADDON_NOT_TRUSTED
 
             compatibility !is AddonCompatibility.Compatible ->
@@ -447,3 +464,13 @@ internal class AddonRegistrationResolver {
             .uppercase(Locale.ROOT)
     }
 }
+
+/**
+ * Сопоставленные записи и конфликты заявленной package identity.
+ *
+ * @since 0.4
+ */
+internal data class AddonRegistrationResolution(
+    val addons: List<RegisteredAddon>,
+    val issues: List<AddonRegistryDiscoveryIssue>,
+)

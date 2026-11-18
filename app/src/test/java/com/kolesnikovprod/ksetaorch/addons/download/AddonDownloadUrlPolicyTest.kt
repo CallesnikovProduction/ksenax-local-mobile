@@ -1,5 +1,6 @@
 package com.kolesnikovprod.ksetaorch.addons.download
 
+import com.kolesnikovprod.ksetaorch.addons.remote.AddonRemoteUrlPolicy
 import io.ktor.http.Url
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -8,7 +9,7 @@ import org.junit.Test
 
 class AddonDownloadUrlPolicyTest {
 
-    private val policy = AddonDownloadUrlPolicy(
+    private val policy = AddonRemoteUrlPolicy(
         setOf(
             "github.com",
             "release-assets.githubusercontent.com",

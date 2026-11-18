@@ -13,10 +13,8 @@ import java.util.Locale
  * reconciliation самостоятельно.
  *
  * Временные артефакты размещаются в `addons/temp`, а подтверждённо
- * установленные Android packages получают отдельный каталог по безопасному
- * последнему сегменту package name:
- *
- * `addons/<package-leaf>/`
+ * установленные Android packages получают отдельный каталог
+ * `addons/.packages/<package-name>/`.
  *
  * Все имена файлов, зависящие от внешних идентификаторов или hashes,
  * нормализуются и валидируются перед использованием в пути.
@@ -37,22 +35,30 @@ internal class AddonFileLayout(val rootDirectory: File) {
     val temporaryDirectory: File
         get() = rootDirectory.resolve(TEMPORARY_DIRECTORY_NAME)
 
+    val packagesDirectory: File
+        get() = rootDirectory.resolve(".packages")
+
     /**
-     * Возвращает путь временного APK конкретной версии аддона.
+     * Возвращает путь временного APK конкретного релиза аддона.
+     *
+     * Digest отделяет разные опубликованные APK с одинаковым versionCode,
+     * в том числе когда прежний файл ещё открыт системным установщиком.
      *
      * @param addonId логический идентификатор аддона.
      * @param versionCode ожидаемый Android version code.
+     * @param sha256 ожидаемый digest опубликованного APK.
      * @return путь внутри temporary storage.
      *
-     * @since 0.3
+     * @since 0.4
      */
     fun temporaryApk(
         addonId: AddonId,
         versionCode: Long,
+        sha256: String,
     ): File {
         require(versionCode > 0L)
         return temporaryDirectory.resolve(
-            "${addonId.safeFileSegment()}-$versionCode.apk",
+            "${addonId.safeFileSegment()}-$versionCode-${sha256.fileSha256()}.apk",
         )
     }
 
@@ -73,41 +79,27 @@ internal class AddonFileLayout(val rootDirectory: File) {
     }
 
     /**
-     * Использовать только последний сегмент, а не полный `packageName`.
-     * Для
-     * ```
-     * com.example.noradar
-     * ```
+     * Использует полный проверенный package name. APK с одинаковым
+     * последним сегментом не разделяют файлы проекции.
      *
-     * даст:
-     * ```
-     * noradar
-     * ```
-     *
-     * @since 0.3
+     * @since 0.4
      */
     fun packageDirectory(packageName: String): File {
-        return rootDirectory.resolve(packageLeaf(packageName))
+        require(AddonIdentityPolicy.isSupportedPackageName(packageName))
+        return packagesDirectory.resolve(packageName)
     }
 
-    /**
-     * Возвращает путь локальной копии APK установленного addon package.
-     *
-     * ```
-     * addons/<package-leaf>/addon.apk
-     * ```
-     *
-     * @since 0.3
-     */
-    fun installedApk(packageName: String): File {
-        return packageDirectory(packageName).resolve(INSTALLED_APK_FILE_NAME)
+    fun legacyPackageDirectory(packageName: String): File {
+        return rootDirectory.resolve(
+            requireNotNull(AddonIdentityPolicy.storagePackageLeafOrNull(packageName)),
+        )
     }
 
     /**
      * Возвращает путь локального файла с баннером, имея SHA-256 внутри названия.
      *
      * ```
-     * addons/<leaf>/banner-<SHA256>.asset
+     * addons/.packages/<package-name>/banner-<SHA256>.asset
      * ```
      *
      * @since 0.3
@@ -125,60 +117,13 @@ internal class AddonFileLayout(val rootDirectory: File) {
      * Возвращает путь локального файла с метаданными.
      *
      * ```
-     * addons/<leaf>/metadata.json
+     * addons/.packages/<package-name>/metadata.json
      * ```
      *
      * @since 0.3
      */
     fun installedMetadata(packageName: String): File {
         return packageDirectory(packageName).resolve(METADATA_FILE_NAME)
-    }
-
-    /**
-     * Проверяет, может ли указанный файл считаться download-артефактом
-     * конкретного аддона.
-     *
-     * Допускаются только файлы, расположенные непосредственно в текущей
-     * temporary-директории или в legacy-корне addon storage и имеющие имя,
-     * начинающееся с безопасного filesystem-сегмента [addonId].
-     *
-     * Проверка используется для ограниченного cleanup и не является
-     * доказательством целостности или trust артефакта.
-     *
-     * @since 0.3
-     */
-    fun isDownloadArtifactFor(
-        addonId: AddonId,
-        file   : File,
-    ): Boolean {
-        val root            = rootDirectory.canonicalFile
-        val temporaryRoot   = temporaryDirectory.canonicalFile
-        val candidate       = file.canonicalFile
-        val candidateParent = candidate.parentFile ?: return false
-        return (
-            candidateParent == root ||
-                candidateParent == temporaryRoot
-            ) &&
-            candidate.name.startsWith(
-                "${addonId.safeFileSegment()}-",
-            )
-    }
-
-    /**
-     * Преобразует Android package name в безопасный leaf-каталог
-     * installed storage.
-     *
-     * Используется только последний сегмент package name. Полученное значение
-     * обязано соответствовать ограниченному filesystem-safe формату.
-     *
-     * @since 0.3
-     */
-    fun packageLeaf(packageName: String): String {
-        return requireNotNull(
-            AddonIdentityPolicy.storagePackageLeafOrNull(packageName),
-        ) {
-            "Invalid or unsupported packageName: $packageName"
-        }
     }
 
     /**
@@ -201,24 +146,20 @@ internal class AddonFileLayout(val rootDirectory: File) {
         require(AddonIdentityPolicy.isSupportedAddonId(this)) {
             "AddonId exceeds the host identity length limit"
         }
-        return value.replace(NON_FILE_NAME, "_")
-    }
-
-    private fun String.fileSha256(): String {
-        val normalized = replace(":", "")
-            .trim()
-            .uppercase(Locale.ROOT)
-        require(SHA_256_REGEX.matches(normalized)) {
-            "Invalid SHA-256"
-        }
-        return normalized
+        return value
     }
 
     internal companion object {
-        const val TEMPORARY_DIRECTORY_NAME = "temp"
-        const val INSTALLED_APK_FILE_NAME = "addon.apk"
+        private const val TEMPORARY_DIRECTORY_NAME = "temp"
         const val METADATA_FILE_NAME = "metadata.json"
-        private val SHA_256_REGEX = Regex("^[A-F0-9]{64}$")
-        private val NON_FILE_NAME = Regex("[^A-Za-z0-9._-]")
     }
 }
+
+private val SHA_256_FILE_PATTERN = Regex("[A-F0-9]{64}")
+
+internal fun String.fileSha256OrNull(): String? =
+    replace(":", "").trim().uppercase(Locale.ROOT)
+        .takeIf(SHA_256_FILE_PATTERN::matches)
+
+private fun String.fileSha256(): String =
+    requireNotNull(fileSha256OrNull()) { "Invalid SHA-256" }

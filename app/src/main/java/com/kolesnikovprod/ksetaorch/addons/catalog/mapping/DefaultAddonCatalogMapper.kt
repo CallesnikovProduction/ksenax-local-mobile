@@ -20,14 +20,13 @@ import java.util.Locale
  * snapshot.
  *
  * Mapper не валидирует внешний документ повторно: его входом должен быть DTO,
- * уже принятый [com.kolesnikovprod.ksetaorch.addons.catalog.validation.AddonCatalogValidator].
+ * уже принятый [com.kolesnikovprod.ksetaorch.addons.catalog.validation.DefaultAddonCatalogValidator].
  *
  * @since 0.4
  */
-internal class DefaultAddonCatalogMapper :
-    AddonCatalogMapper {
+internal object DefaultAddonCatalogMapper {
 
-    override fun map(
+    fun map(
         document: AddonCatalogDocument,
         source: AddonCatalogSource,
         loadedAtEpochMillis: Long,

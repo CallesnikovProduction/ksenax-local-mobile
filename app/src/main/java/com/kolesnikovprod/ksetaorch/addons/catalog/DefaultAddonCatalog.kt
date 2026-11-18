@@ -1,11 +1,11 @@
 package com.kolesnikovprod.ksetaorch.addons.catalog
 
 import com.kolesnikovprod.ksetaorch.addons.catalog.cache.AddonCatalogCache
-import com.kolesnikovprod.ksetaorch.addons.catalog.mapping.AddonCatalogMapper
+import com.kolesnikovprod.ksetaorch.addons.catalog.mapping.DefaultAddonCatalogMapper
 import com.kolesnikovprod.ksetaorch.addons.catalog.remote.AddonCatalogRemoteSource
-import com.kolesnikovprod.ksetaorch.addons.catalog.remote.AddonCatalogRemoteResponseException
 import com.kolesnikovprod.ksetaorch.addons.catalog.serialization.AddonCatalogDecoder
-import com.kolesnikovprod.ksetaorch.addons.catalog.validation.AddonCatalogValidator
+import com.kolesnikovprod.ksetaorch.addons.catalog.validation.DefaultAddonCatalogValidator
+import com.kolesnikovprod.ksetaorch.addons.remote.isNetworkUnavailable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -29,8 +29,7 @@ internal class DefaultAddonCatalog(
     private val remoteSource: AddonCatalogRemoteSource?,
     private val cache: AddonCatalogCache,
     private val decoder: AddonCatalogDecoder,
-    private val validator: AddonCatalogValidator,
-    private val mapper: AddonCatalogMapper,
+    private val validator: DefaultAddonCatalogValidator,
     private val currentTimeMillis: () -> Long =
         System::currentTimeMillis,
     private val computationDispatcher: CoroutineDispatcher =
@@ -72,14 +71,12 @@ internal class DefaultAddonCatalog(
             configuredRemoteSource.fetchRawDocument()
         } catch (error: CancellationException) {
             throw error
-        } catch (error: AddonCatalogRemoteResponseException) {
-            throw AddonCatalogException.RemoteResponseRejected(
-                cause = error,
-            )
         } catch (error: Exception) {
-            throw AddonCatalogException.NetworkUnavailable(
-                cause = error,
-            )
+            throw if (error.isNetworkUnavailable()) {
+                AddonCatalogException.NetworkUnavailable(error)
+            } else {
+                AddonCatalogException.RemoteResponseRejected(error)
+            }
         }
 
         val snapshot = parse(
@@ -88,14 +85,13 @@ internal class DefaultAddonCatalog(
             loadedAtEpochMillis = currentTimeMillis(),
         )
 
-        // Ошибка записи кэша не должна уничтожать
-        // успешно загруженный сетевой каталог.
         try {
             cache.write(rawDocument)
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            // Сетевой snapshot уже проверен и остаётся пригодным.
+            // После перезапуска старый каталог не должен восстановить отозванные grants.
+            clearCacheBestEffort()
         }
 
         return snapshot
@@ -119,15 +115,18 @@ internal class DefaultAddonCatalog(
         } catch (error: CancellationException) {
             throw error
         } catch (_: AddonCatalogException) {
-            try {
-                cache.clear()
-            } catch (error: CancellationException) {
-                throw error
-            } catch (_: Exception) {
-                // Повреждённый кэш просто больше не используется.
-            }
-
+            clearCacheBestEffort()
             null
+        }
+    }
+
+    private suspend fun clearCacheBestEffort() {
+        try {
+            cache.clear()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // Доступность storage не влияет на уже вычисленный результат.
         }
     }
 
@@ -155,7 +154,7 @@ internal class DefaultAddonCatalog(
                 )
             }
 
-            mapper.map(
+            DefaultAddonCatalogMapper.map(
                 document = document,
                 source = source,
                 loadedAtEpochMillis = loadedAtEpochMillis,

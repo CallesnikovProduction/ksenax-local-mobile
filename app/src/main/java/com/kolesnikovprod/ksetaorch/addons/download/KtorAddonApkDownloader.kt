@@ -3,7 +3,6 @@ package com.kolesnikovprod.ksetaorch.addons.download
 import com.kolesnikovprod.ksetaorch.addons.remote.AddonRemoteFileFailure
 import com.kolesnikovprod.ksetaorch.addons.remote.AddonRemoteFileRequest
 import com.kolesnikovprod.ksetaorch.addons.remote.AddonRemoteFileResult
-import com.kolesnikovprod.ksetaorch.addons.remote.AddonRemoteUrlPolicy
 import com.kolesnikovprod.ksetaorch.addons.remote.KtorAddonRemoteFileDownloader
 import com.kolesnikovprod.ksetaorch.addons.storage.AddonFileLayout
 import dev.openksenax.addons.contract.AddonId
@@ -32,32 +31,32 @@ internal class KtorAddonApkDownloader(
         addonId: AddonId,
         versionCode: Long,
         rawUrl: String,
+        expectedSha256: String,
         expectedSizeBytes: Long?,
         onProgress: (AddonInstallProgress) -> Unit,
     ): AddonDownloadResult {
         val destination = fileLayout.temporaryApk(
             addonId = addonId,
             versionCode = versionCode,
+            sha256 = expectedSha256,
         )
-        if (
-            destination.isFile &&
-            destination.length() > 0L &&
-            (
-                expectedSizeBytes == null ||
-                    destination.length() == expectedSizeBytes
-                )
+        val cachedSize = destination.length()
+        if (destination.isFile && cachedSize in 1L..maximumApkBytes &&
+            (expectedSizeBytes == null || expectedSizeBytes == cachedSize)
         ) {
+            // Keep the file available through any subsequent Android confirmation.
+            destination.setLastModified(System.currentTimeMillis())
             onProgress(
                 AddonInstallProgress(
                     stage = AddonInstallStage.DOWNLOADING,
-                    downloadedBytes = destination.length(),
-                    totalBytes =
-                        expectedSizeBytes ?: destination.length(),
+                    downloadedBytes = cachedSize,
+                    totalBytes = cachedSize,
                 ),
             )
             return AddonDownloadResult.Downloaded(
                 file = destination,
-                sizeBytes = destination.length(),
+                sizeBytes = cachedSize,
+                fromCache = true,
             )
         }
         val speedEstimator = AddonTransferSpeedEstimator()
@@ -129,13 +128,6 @@ internal class KtorAddonApkDownloader(
 }
 
 /**
- * Совместимое имя policy для существующих APK-тестов.
- *
- * @since 0.3
- */
-internal typealias AddonDownloadUrlPolicy = AddonRemoteUrlPolicy
-
-/**
  * Результат транспортной стадии APK download до Android archive verification.
  *
  * @since 0.4
@@ -144,6 +136,7 @@ internal sealed interface AddonDownloadResult {
     data class Downloaded(
         val file: File,
         val sizeBytes: Long,
+        val fromCache: Boolean = false,
     ) : AddonDownloadResult
 
     data class Failed(

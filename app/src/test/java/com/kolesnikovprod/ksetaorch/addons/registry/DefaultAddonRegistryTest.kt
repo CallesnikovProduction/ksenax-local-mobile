@@ -17,10 +17,14 @@ import dev.openksenax.addons.contract.HostCapabilities
 import dev.openksenax.addons.contract.management.AddonManagementContract
 import com.kolesnikovprod.ksetaorch.addons.discovery.AddonDiscovery
 import com.kolesnikovprod.ksetaorch.addons.discovery.AddonDiscoverySnapshot
+import com.kolesnikovprod.ksetaorch.addons.discovery.AddonPackageIdentity
 import com.kolesnikovprod.ksetaorch.addons.discovery.AddonPackageIdentityVerifier
 import com.kolesnikovprod.ksetaorch.addons.discovery.DiscoveredAddon
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -119,6 +123,101 @@ class DefaultAddonRegistryTest {
     }
 
     @Test
+    fun sameSignerReplacementMustMatchInstalledVersionAndTimestamps() = runBlocking {
+        val installed = discoveredAddon().copy(
+            versionCode = 3L,
+            firstInstallTimeEpochMillis = 10L,
+            lastUpdateTimeEpochMillis = 35L,
+        )
+        val discoveredIdentity = AddonPackageIdentity(
+            packageName = installed.packageName,
+            uid = installed.uid,
+            versionCode = 3L,
+            firstInstallTimeEpochMillis = 10L,
+            lastUpdateTimeEpochMillis = 35L,
+            signingCertificateSha256 = installed.signingCertificateSha256,
+        )
+        var currentIdentity = discoveredIdentity
+        val registry = createRegistry(
+            cacheLoadedAt = 100L,
+            currentTime = 100L,
+            maximumCacheAge = 1_000L,
+            installedAddons = listOf(installed),
+            identityVerifier = AddonPackageIdentityVerifier { it == currentIdentity },
+        )
+        registry.refresh()
+
+        assertTrue(registry.authorizationState(PACKAGE_NAME).addons.single().canBeManaged)
+        for (replacement in listOf(
+            discoveredIdentity.copy(versionCode = 4L),
+            discoveredIdentity.copy(firstInstallTimeEpochMillis = 50L),
+            discoveredIdentity.copy(lastUpdateTimeEpochMillis = 50L),
+        )) {
+            currentIdentity = replacement
+            val addon = registry.authorizationState(PACKAGE_NAME).addons.single()
+            assertEquals(AddonManagementBlockReason.ADDON_NOT_TRUSTED, addon.managementBlockReason)
+            assertTrue(addon.grantedHostCapabilities.isEmpty())
+            assertTrue(addon.isInstalled)
+        }
+    }
+
+    @Test
+    fun olderDiskCatalogCannotRestoreRevokedGrantAfterNetworkRefresh() = runBlocking {
+        val oldCache = catalogSnapshot(100L, AddonCatalogSource.CACHE)
+        val newCatalog = catalogSnapshot(200L, AddonCatalogSource.NETWORK)
+            .copy(entries = emptyList())
+        val registry = createRegistry(
+            cacheLoadedAt = 100L,
+            currentTime = 201L,
+            maximumCacheAge = 1_000L,
+            catalogOverride = object : AddonCatalog {
+                override suspend fun getSnapshot(
+                    refreshPolicy: CatalogRefreshPolicy,
+                ): AddonCatalogSnapshot = when (refreshPolicy) {
+                    CatalogRefreshPolicy.CACHE_ONLY -> oldCache
+                    else -> newCatalog
+                }
+            },
+        )
+
+        assertTrue(registry.refresh(AddonRegistryRefreshMode.CACHE_ONLY).addons.single().canBeManaged)
+        registry.refresh(AddonRegistryRefreshMode.FORCE_REMOTE)
+        val afterPackageEvent = registry.refresh(AddonRegistryRefreshMode.CACHE_ONLY)
+
+        val addon = afterPackageEvent.addons.single()
+        assertEquals(AddonTrustState.UnlistedInstalled, addon.trust)
+        assertTrue(addon.canOpenUi)
+        assertTrue(addon.grantedHostCapabilities.isEmpty())
+        assertFalse(registry.authorizationState(PACKAGE_NAME).addons.single().canBeManaged)
+    }
+
+    @Test
+    fun initializationJoinsAnAlreadyRunningRefresh() = runBlocking {
+        val completeCatalog = CompletableDeferred<AddonCatalogSnapshot>()
+        var requests = 0
+        val registry = createRegistry(
+            cacheLoadedAt = 100L,
+            currentTime = 200L,
+            maximumCacheAge = 1_000L,
+            catalogOverride = object : AddonCatalog {
+                override suspend fun getSnapshot(
+                    refreshPolicy: CatalogRefreshPolicy,
+                ): AddonCatalogSnapshot {
+                    requests += 1
+                    return completeCatalog.await()
+                }
+            },
+        )
+
+        val refresh = async(start = CoroutineStart.UNDISPATCHED) { registry.refresh() }
+        val initialize = async(start = CoroutineStart.UNDISPATCHED) { registry.ensureInitialized() }
+        completeCatalog.complete(catalogSnapshot(100L, AddonCatalogSource.CACHE))
+
+        assertEquals(refresh.await(), initialize.await())
+        assertEquals(1, requests)
+    }
+
+    @Test
     fun failedRemoteRefreshKeepsTrustedInstalledAddonVisible() = runBlocking {
         val trustedSnapshot = catalogSnapshot(
             loadedAt = 1_000L,
@@ -214,6 +313,8 @@ class DefaultAddonRegistryTest {
         identityMatches: Boolean = true,
         currentTimeProvider: () -> Long = { currentTime },
         catalogOverride: AddonCatalog? = null,
+        installedAddons: List<DiscoveredAddon> = listOf(discoveredAddon()),
+        identityVerifier: AddonPackageIdentityVerifier = AddonPackageIdentityVerifier { identityMatches },
     ): DefaultAddonRegistry {
         val catalogSnapshot = catalogSnapshot(cacheLoadedAt, source)
         return DefaultAddonRegistry(
@@ -224,14 +325,12 @@ class DefaultAddonRegistryTest {
             },
             discovery = object : AddonDiscovery {
                 override suspend fun discover() = AddonDiscoverySnapshot(
-                    addons = listOf(discoveredAddon()),
+                    addons = installedAddons,
                     rejectedCandidates = emptyList(),
                     scannedAtEpochMillis = currentTime,
                 )
             },
-            identityVerifier = AddonPackageIdentityVerifier { _, _, _ ->
-                identityMatches
-            },
+            identityVerifier = identityVerifier,
             hostEnvironmentProvider = {
                 AddonHostEnvironment(
                     hostApiVersion = 1,

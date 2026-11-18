@@ -45,6 +45,9 @@ internal class AddonInstallConnectionMonitor(
     }
 
     @Synchronized
+    fun snapshot() = AddonInstallUiState.Active(latestProgress, currentQuality())
+
+    @Synchronized
     fun currentQuality(): AddonInstallConnectionQuality {
         if (latestProgress.stage != AddonInstallStage.DOWNLOADING) {
             return AddonInstallConnectionQuality.NORMAL

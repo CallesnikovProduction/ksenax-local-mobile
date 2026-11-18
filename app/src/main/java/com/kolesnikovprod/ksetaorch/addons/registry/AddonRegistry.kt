@@ -38,12 +38,13 @@ interface AddonRegistry {
      * Возвращает fail-closed state для command/model authorization.
      *
      * В отличие от наблюдаемого UI snapshot, этот вызов повторно проверяет
-     * trust TTL и текущую Android package identity. Его следует выполнять вне
-     * main thread.
+     * trust TTL и текущую Android package identity. При указанном packageName
+     * результат содержит только установленный APK этого пакета. Его следует
+     * выполнять вне main thread.
      *
-     * @since 0.3
+     * @since 0.4
      */
-    fun authorizationState(): AddonRegistryState
+    fun authorizationState(packageName: String? = null): AddonRegistryState
 
     fun find(addonId: AddonId): RegisteredAddon? {
         return state.value.addons
@@ -108,6 +109,7 @@ enum class AddonRegistryDiscoveryIssueKind {
     SIGNING_CERTIFICATE_UNAVAILABLE,
     MULTIPLE_SERVICES_IN_PACKAGE,
     DUPLICATE_ADDON_ID,
+    CATALOG_PACKAGE_MISMATCH,
     UNEXPECTED_FAILURE,
 }
 

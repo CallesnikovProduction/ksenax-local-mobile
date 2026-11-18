@@ -19,8 +19,13 @@ import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.nio.channels.UnresolvedAddressException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * Общий потоковый Ktor-механизм загрузки удалённых addon-артефактов.
@@ -56,7 +61,6 @@ internal class KtorAddonRemoteFileDownloader(
 
         val initialUrl = urlPolicy.parse(request.rawUrl)
             ?: run {
-                partial.delete()
                 return AddonRemoteFileResult.Failed(
                     reason = AddonRemoteFileFailure.UNSAFE_URL,
                     message = "URL must use an approved HTTPS host",
@@ -66,7 +70,6 @@ internal class KtorAddonRemoteFileDownloader(
             request.expectedSizeBytes != null &&
             request.expectedSizeBytes > request.maximumBytes
         ) {
-            partial.delete()
             return AddonRemoteFileResult.Failed(
                 reason = AddonRemoteFileFailure.SIZE_MISMATCH,
                 message = "Published file exceeds the host size limit",
@@ -94,7 +97,6 @@ internal class KtorAddonRemoteFileDownloader(
                             current = currentUrl,
                             location = outcome.location,
                         ) ?: run {
-                            partial.delete()
                             return AddonRemoteFileResult.Failed(
                                 reason = AddonRemoteFileFailure.UNSAFE_URL,
                                 message =
@@ -104,19 +106,13 @@ internal class KtorAddonRemoteFileDownloader(
                     }
 
                     is RequestOutcome.Complete -> {
-                        if (
-                            destination.exists() &&
-                            !destination.delete()
-                        ) {
-                            throw IOException(
-                                "Cannot replace cached file",
-                            )
-                        }
-                        if (!partial.renameTo(destination)) {
-                            throw IOException(
-                                "Cannot finalize downloaded file",
-                            )
-                        }
+                        currentCoroutineContext().ensureActive()
+                        Files.move(
+                            partial.toPath(),
+                            destination.toPath(),
+                            ATOMIC_MOVE,
+                            REPLACE_EXISTING,
+                        )
                         return AddonRemoteFileResult.Downloaded(
                             file = destination,
                             sizeBytes = outcome.sizeBytes,
@@ -130,16 +126,13 @@ internal class KtorAddonRemoteFileDownloader(
 
             error("Unreachable redirect state")
         } catch (cancellation: CancellationException) {
-            partial.delete()
             throw cancellation
         } catch (error: AddonRemoteSizeMismatchException) {
-            partial.delete()
             AddonRemoteFileResult.Failed(
                 reason = AddonRemoteFileFailure.SIZE_MISMATCH,
                 message = error.message,
             )
         } catch (error: Exception) {
-            partial.delete()
             AddonRemoteFileResult.Failed(
                 reason = if (error.isNetworkUnavailable()) {
                     AddonRemoteFileFailure.NETWORK_UNAVAILABLE
@@ -148,6 +141,8 @@ internal class KtorAddonRemoteFileDownloader(
                 },
                 message = error.message,
             )
+        } finally {
+            partial.delete()
         }
     }
 
@@ -175,8 +170,11 @@ internal class KtorAddonRemoteFileDownloader(
                 throw IOException("Request failed with HTTP $status")
             }
 
-            val declaredSize = response.headers[HttpHeaders.ContentLength]
-                ?.toLongOrNull()
+            val declaredSize = response.headers[HttpHeaders.ContentLength]?.let {
+                it.toLongOrNull() ?: throw AddonRemoteSizeMismatchException(
+                    "Published file has invalid Content-Length",
+                )
+            }
             if (
                 declaredSize != null &&
                 (declaredSize <= 0L ||
@@ -199,9 +197,11 @@ internal class KtorAddonRemoteFileDownloader(
 
             var received = 0L
             val buffer = ByteArray(BUFFER_SIZE)
+            val coroutineContext = currentCoroutineContext()
             FileOutputStream(partial, false).use { output ->
                 val channel = response.bodyAsChannel()
                 while (true) {
+                    coroutineContext.ensureActive()
                     val count = channel.readAvailable(
                         buffer = buffer,
                         offset = 0,
@@ -211,7 +211,7 @@ internal class KtorAddonRemoteFileDownloader(
                     if (count == 0) continue
 
                     received += count
-                    if (received > request.maximumBytes) {
+                    if (received > (total ?: request.maximumBytes)) {
                         throw AddonRemoteSizeMismatchException(
                             "File exceeds the host size limit",
                         )
@@ -226,8 +226,7 @@ internal class KtorAddonRemoteFileDownloader(
                 throw IOException("Downloaded file is empty")
             }
             if (
-                request.expectedSizeBytes != null &&
-                received != request.expectedSizeBytes
+                total != null && received != total
             ) {
                 return@execute RequestOutcome.SizeMismatch
             }

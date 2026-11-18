@@ -1,7 +1,10 @@
 package com.kolesnikovprod.ksetaorch.addons.coordination
 
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
@@ -24,6 +27,7 @@ internal interface AddonInstaller {
 
     suspend fun requestInstall(
         verifiedApk: VerifiedAddonApk,
+        isStillApproved: () -> Boolean,
     ): AddonInstallerResult
 }
 
@@ -37,6 +41,8 @@ internal sealed interface AddonInstallerResult {
     data object SystemUiOpened : AddonInstallerResult
 
     data object ApkFileUnavailable : AddonInstallerResult
+
+    data object RegistryApprovalChanged : AddonInstallerResult
 
     data class UnknownSourcesPermissionRequired(
         val settingsIntent: Intent,
@@ -65,46 +71,44 @@ internal class AndroidAddonInstaller(
 
     override suspend fun requestInstall(
         verifiedApk: VerifiedAddonApk,
+        isStillApproved: () -> Boolean,
     ): AddonInstallerResult {
-        val apkUri = try {
+        val systemIntent = try {
             withContext(ioDispatcher) {
                 val apkFile = verifiedApk.file
-                if (!apkFile.exists() || !apkFile.isFile) {
+                if (!apkFile.isFile) {
                     return@withContext null
                 }
 
-                FileProvider.getUriForFile(
+                val packageManager = applicationContext.packageManager
+                if (!packageManager.canRequestPackageInstalls()) {
+                    return@withContext Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        "package:${applicationContext.packageName}".toUri(),
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                val uri = FileProvider.getUriForFile(
                     applicationContext,
                     fileProviderAuthority,
                     apkFile,
                 )
+                Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }.targetSystemPackageActivity(packageManager)
             }
         } catch (cancellation: CancellationException) {
             throw cancellation
-        } catch (error: Throwable) {
+        } catch (error: Exception) {
             return AddonInstallerResult.Failed(error.message)
         } ?: return AddonInstallerResult.ApkFileUnavailable
 
-        if (!applicationContext.packageManager.canRequestPackageInstalls()) {
-            val settingsIntent = Intent(
-                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                "package:${applicationContext.packageName}".toUri(),
-            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (!isStillApproved()) return AddonInstallerResult.RegistryApprovalChanged
 
-            return AddonInstallerResult
-                .UnknownSourcesPermissionRequired(settingsIntent)
+        if (systemIntent.action == Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES) {
+            return AddonInstallerResult.UnknownSourcesPermissionRequired(systemIntent)
         }
-
-        return launchSystemUi(
-            Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(
-                    apkUri,
-                    "application/vnd.android.package-archive",
-                )
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            },
-        )
+        return launchSystemUi(systemIntent)
     }
 
     private fun launchSystemUi(
@@ -117,4 +121,20 @@ internal class AndroidAddonInstaller(
             AddonInstallerResult.Failed(error.message)
         }
     }
+}
+
+/**
+ * Закрепляет системный обработчик Android перед передачей package-команды.
+ *
+ * @since 0.4
+ */
+internal fun Intent.targetSystemPackageActivity(packageManager: PackageManager): Intent {
+    @Suppress("DEPRECATION")
+    val target = packageManager.queryIntentActivities(
+        this,
+        PackageManager.MATCH_DEFAULT_ONLY or PackageManager.MATCH_SYSTEM_ONLY,
+    ).firstOrNull { it.activityInfo?.exported == true }?.activityInfo
+        ?: throw ActivityNotFoundException("No system activity can handle the package action")
+    component = ComponentName(target.packageName, target.name)
+    return this
 }

@@ -89,15 +89,50 @@ class AddonRegistrationResolverTest {
                     .CatalogCapabilitiesMismatch
             },
         )
-        assertEquals(
-            setOf(modelGeneration),
-            addon.grantedHostCapabilities,
-        )
+        assertTrue(addon.grantedHostCapabilities.isEmpty())
         assertEquals(
             AddonManagementBlockReason.ADDON_INCOMPATIBLE,
             addon.managementBlockReason,
         )
         assertFalse(addon.canUseHostCapability(modelGeneration))
+    }
+
+    @Test
+    fun pinnedCertificateCanBeInSingleSignerRotationHistory() {
+        val addon = resolveOne(
+            catalogEntry(),
+            installedAddon().copy(signingCertificateSha256 = setOf(fingerprint, "C".repeat(64))),
+        )
+
+        assertEquals(AddonTrustState.TrustedOfficial, addon.trust)
+        assertTrue(addon.canUseHostCapability(modelGeneration))
+    }
+
+    @Test
+    fun wrongSignerOrIncompleteMultiSignerPinCannotGrantCapability() {
+        for (packageIdentity in listOf(
+            installedAddon().copy(signingCertificateSha256 = setOf("C".repeat(64))),
+            installedAddon().copy(
+                hasMultipleSigners = true,
+                signingCertificateSha256 = setOf(fingerprint, "C".repeat(64)),
+            ),
+        )) {
+            val addon = resolveOne(catalogEntry(), packageIdentity)
+
+            assertTrue(addon.isInstalled)
+            assertTrue(addon.trust is AddonTrustState.SignatureMismatch)
+            assertEquals(AddonManagementBlockReason.ADDON_NOT_TRUSTED, addon.managementBlockReason)
+            assertTrue(addon.grantedHostCapabilities.isEmpty())
+        }
+    }
+
+    @Test
+    fun sharedUidCannotGrantPrivilegedAccess() {
+        val addon = resolveOne(catalogEntry(), installedAddon().copy(usesSharedUid = true))
+
+        assertTrue(addon.canOpenUi)
+        assertEquals(AddonManagementBlockReason.ADDON_NOT_TRUSTED, addon.managementBlockReason)
+        assertTrue(addon.grantedHostCapabilities.isEmpty())
     }
 
     @Test
@@ -126,7 +161,7 @@ class AddonRegistrationResolverTest {
             discoveryKnown = true,
             authorizationSourcesCurrent = false,
             environment = hostEnvironment(),
-        ).single()
+        ).addons.single()
 
         assertEquals(AddonTrustState.CatalogUnavailable, addon.trust)
         assertEquals(
@@ -163,6 +198,52 @@ class AddonRegistrationResolverTest {
         assertFalse(addon.canBeManaged)
     }
 
+    @Test
+    fun catalogBindingSelectsExpectedPackageAmongSameIdCandidates() {
+        val expected = installedAddon()
+        val unrelated = expected.copy(
+            packageName = "dev.openksenax.other.app",
+            serviceClassName = ".OtherService",
+        )
+        val resolved = resolver.resolve(
+            catalogEntries = listOf(catalogEntry()),
+            discoveredAddons = listOf(unrelated, expected),
+            catalogKnown = true,
+            discoveryKnown = true,
+            authorizationSourcesCurrent = true,
+            environment = hostEnvironment(),
+        )
+
+        val addon = resolved.addons.single()
+        assertEquals(expected.packageName, addon.installedMetadata?.packageName)
+        assertTrue(addon.canUseHostCapability(modelGeneration))
+        val issue = resolved.issues.single()
+        assertEquals(unrelated.packageName, issue.packageName)
+        assertEquals(AddonRegistryDiscoveryIssueKind.CATALOG_PACKAGE_MISMATCH, issue.kind)
+
+        val canonicalAbsent = resolveOne(catalogEntry(), unrelated)
+        assertFalse(canonicalAbsent.isInstalled)
+        assertFalse(canonicalAbsent.canOpenUi)
+        assertEquals(AddonInstallationState.NotInstalled, canonicalAbsent.installation)
+    }
+
+    @Test
+    fun ambiguousUnlistedIdDoesNotChooseArbitraryInstalledPackage() {
+        val installed = installedAddon()
+        val resolved = resolver.resolve(
+            catalogEntries = emptyList(),
+            discoveredAddons = listOf(installed, installed.copy(packageName = "dev.openksenax.other.app")),
+            catalogKnown = true,
+            discoveryKnown = true,
+            authorizationSourcesCurrent = true,
+            environment = hostEnvironment(),
+        )
+
+        assertTrue(resolved.addons.isEmpty())
+        assertEquals(2, resolved.issues.size)
+        assertTrue(resolved.issues.all { it.kind == AddonRegistryDiscoveryIssueKind.DUPLICATE_ADDON_ID })
+    }
+
     private fun resolveOne(
         catalogEntry: AddonCatalogEntry,
         installedAddon: DiscoveredAddon,
@@ -178,7 +259,7 @@ class AddonRegistrationResolverTest {
             authorizationSourcesCurrent =
                 authorizationSourcesCurrent,
             environment = hostEnvironment(availableCapabilities),
-        ).single()
+        ).addons.single()
     }
 
     private fun catalogEntry(

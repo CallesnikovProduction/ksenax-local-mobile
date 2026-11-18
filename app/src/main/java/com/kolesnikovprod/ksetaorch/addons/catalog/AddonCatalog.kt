@@ -1,5 +1,7 @@
 package com.kolesnikovprod.ksetaorch.addons.catalog
 
+internal const val MAXIMUM_CATALOG_BYTES = 1_048_576
+
 /**
  * Главный порт чтения каталога аддонов.
  *
