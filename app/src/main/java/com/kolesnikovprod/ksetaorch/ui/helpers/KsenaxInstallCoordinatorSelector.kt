@@ -1,13 +1,13 @@
 package com.kolesnikovprod.ksetaorch.ui.helpers
 
-import com.kolesnikovprod.ksetaorch.download.KsenaxModelInstallCoordinator
+import com.kolesnikovprod.ksetaorch.download.OKxModelInstallCoordinator
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxInstallOverlayTarget
 
 /**
  * Хранит соответствие между install-target главного экрана и координатором установки.
  *
  * Селектор не запускает скачивание сам по себе. Он только отвечает на вопрос:
- * какой [KsenaxModelInstallCoordinator] должен обслуживать конкретную цель установки.
+ * какой [OKxModelInstallCoordinator] должен обслуживать конкретную цель установки.
  *
  * Это нужно, чтобы ViewModel не содержала прямой when-маппинг между UI-target
  * и install-координаторами Gemma/Vosk.
@@ -16,9 +16,9 @@ import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxInstallOverlayTarget
  * @author Stephan Kolesnikov
  */
 class KsenaxInstallCoordinatorSelector(
-    private val gemmaCoordinator: KsenaxModelInstallCoordinator,
-    private val functionGemmaCoordinator: KsenaxModelInstallCoordinator,
-    private val voskCoordinator : KsenaxModelInstallCoordinator
+    private val gemmaCoordinator: OKxModelInstallCoordinator,
+    private val functionGemmaCoordinator: OKxModelInstallCoordinator,
+    private val voskCoordinator : OKxModelInstallCoordinator
 ) {
 
     /**
@@ -32,7 +32,7 @@ class KsenaxInstallCoordinatorSelector(
      */
     fun coordinatorFor(
         target: KsenaxInstallOverlayTarget,
-    ): KsenaxModelInstallCoordinator {
+    ): OKxModelInstallCoordinator {
         return when (target) {
             KsenaxInstallOverlayTarget.Gemma4E2B -> gemmaCoordinator
             KsenaxInstallOverlayTarget.FunctionGemma270M ->

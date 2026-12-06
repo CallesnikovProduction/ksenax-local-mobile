@@ -10,8 +10,8 @@ package com.kolesnikovprod.ksetaorch.communication.model
  *
  * @since 0.2
  * @author Stephan Kolesnikov
- * @see KsenaxModelSession
- * @see LiteRtKsenaxModelSession
+ * @see OKxModelSession
+ * @see LiteRtModelSession
  */
 data class KsenaxModelRequest(
     val prompt:            String,

@@ -13,13 +13,13 @@ import com.kolesnikovprod.ksetaorch.communication.voice.KsenaxRecordedVoiceInput
 import com.kolesnikovprod.ksetaorch.communication.voice.KsenaxVoiceController
 import com.kolesnikovprod.ksetaorch.communication.voice.vosk.KsenaxVoskModelReachabilityProbe
 import com.kolesnikovprod.ksetaorch.KsenaxAndroidApplication
-import com.kolesnikovprod.ksetaorch.download.KsenaxModelInstallCoordinator
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadPolicy
-import com.kolesnikovprod.ksetaorch.download.domain.usecases.KsenaxGemma4E2BInstallUseCase
-import com.kolesnikovprod.ksetaorch.download.domain.usecases.KsenaxFunctionGemmaInstallUseCase
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallSnapshot
+import com.kolesnikovprod.ksetaorch.download.OKxModelInstallCoordinator
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadPolicy
+import com.kolesnikovprod.ksetaorch.download.usecase.OKxGemma4E2BInstallUseCase
+import com.kolesnikovprod.ksetaorch.download.usecase.OKxFunctionGemmaInstallUseCase
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallSnapshot
 import com.kolesnikovprod.ksetaorch.download.domain.data.NO_DOWNLOAD_ID
-import com.kolesnikovprod.ksetaorch.download.domain.usecases.KsenaxVoskRuSmallInstallUseCase
+import com.kolesnikovprod.ksetaorch.download.usecase.OKxVoskRuSmallInstallUseCase
 import com.kolesnikovprod.ksetaorch.ui.controllers.KsenaxModelRuntimeSettingsController
 import com.kolesnikovprod.ksetaorch.ui.controllers.KsenaxVoiceInputController
 import com.kolesnikovprod.ksetaorch.ui.controllers.KsenaxDownloadStallTracker
@@ -44,7 +44,6 @@ import com.kolesnikovprod.ksetaorch.ui.helpers.KsenaxPendingInstallAction
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.kolesnikovprod.ksetaorch.ui.helpers.permissions.KsenaxWorkingFolderSelection
@@ -88,10 +87,10 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
         Context.MODE_PRIVATE,
     )
 
-    private val gemmaInstallUseCase = KsenaxGemma4E2BInstallUseCase(appContext)
+    private val gemmaInstallUseCase = OKxGemma4E2BInstallUseCase(appContext)
     private val functionGemmaInstallUseCase =
-        KsenaxFunctionGemmaInstallUseCase(appContext)
-    private val voskInstallUseCase = KsenaxVoskRuSmallInstallUseCase(appContext)
+        OKxFunctionGemmaInstallUseCase(appContext)
+    private val voskInstallUseCase = OKxVoskRuSmallInstallUseCase(appContext)
 
     /*
      * ╦            ╔════════════════════════════╗
@@ -100,10 +99,10 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
      */
 
     private val installCoordinatorSelector = KsenaxInstallCoordinatorSelector(
-        gemmaCoordinator = KsenaxModelInstallCoordinator(gemmaInstallUseCase),
+        gemmaCoordinator = OKxModelInstallCoordinator(gemmaInstallUseCase),
         functionGemmaCoordinator =
-            KsenaxModelInstallCoordinator(functionGemmaInstallUseCase),
-        voskCoordinator  = KsenaxModelInstallCoordinator(voskInstallUseCase),
+            OKxModelInstallCoordinator(functionGemmaInstallUseCase),
+        voskCoordinator  = OKxModelInstallCoordinator(voskInstallUseCase),
     )
 
     private val voiceController = KsenaxVoiceController()
@@ -586,7 +585,7 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
 
         val nextSnapshot = installCoordinatorSelector.coordinatorFor(target).startDownload(
             currentSnapshot = currentSnapshot,
-            policy = KsenaxDownloadPolicy(
+            policy = OKxDownloadPolicy(
                 allowOverMeteredNetwork = uiState.allowDownloadOverMeteredNetwork,
                 allowOverRoaming = uiState.allowDownloadOverRoaming,
             ),
@@ -833,7 +832,7 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
 
     private fun observeInstallState(
         target: KsenaxInstallOverlayTarget,
-        snapshot: KsenaxInstallSnapshot,
+        snapshot: OKxInstallSnapshot,
     ) {
         installObservationJob?.cancel()
         installObservationJob = viewModelScope.launch {
@@ -851,7 +850,7 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
 
     private fun onInstallSnapshotChanged(
         target: KsenaxInstallOverlayTarget,
-        snapshot: KsenaxInstallSnapshot,
+        snapshot: OKxInstallSnapshot,
     ) {
         uiState = KsenaxInstallUiStateReducer.withSnapshot(uiState, target, snapshot)
         uiState = uiState.copy(

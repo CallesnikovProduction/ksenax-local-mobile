@@ -23,7 +23,7 @@ class KsenaxModelRuntimeConfigTest {
 
     @Test
     fun `session applies context window without eager engine initialization`() = runBlocking {
-        val session: KsenaxModelSession = LiteRtKsenaxModelSession(
+        val session: OKxModelSession = LiteRtModelSession(
             modelPath = "not-used-before-initialization.litertlm",
             cacheDirPath = "not-used-before-initialization-cache",
             audioBackend = null,

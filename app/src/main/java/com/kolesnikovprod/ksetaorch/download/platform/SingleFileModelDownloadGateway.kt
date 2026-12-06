@@ -1,162 +1,244 @@
 package com.kolesnikovprod.ksetaorch.download.platform
 
-import android.content.Context
-import com.kolesnikovprod.ksetaorch.download.contracts.KsenaxDownloadGateway
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadTaskSnapshot
+import com.kolesnikovprod.ksetaorch.download.contracts.OKxDownloadGateway
 import com.kolesnikovprod.ksetaorch.download.domain.data.ModelArtifactSpec
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallTarget
-import com.kolesnikovprod.ksetaorch.download.domain.ArtifactFileInstaller
-import com.kolesnikovprod.ksetaorch.download.domain.FileIntegrityVerifier
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadTaskSnapshot
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallTarget
+import com.kolesnikovprod.ksetaorch.download.infrastructure.filesystem.ArtifactFileInstaller
+import com.kolesnikovprod.ksetaorch.download.infrastructure.filesystem.FileIntegrityVerifier
 import java.io.File
-import java.util.UUID
 
 /**
- * Базовый gateway для моделей, распространяемых как один готовый runtime-файл.
- * Класс помечен абстрактным, поскольку напрямую создаваться **НЕ ДОЛЖЕН**!
+ * **Базовый gateway для моделей, распространяемых одним runtime-файлом.**
  *
- * Класс реализует общий [KsenaxDownloadGateway] для single-file моделей:
- * `.litertlm`, `.task` или другого уже подготовленного runtime-артефакта,
- * который не требует распаковки, конвертации или дополнительного
- * post-processing после загрузки.
+ * Реализует общий [OKxDownloadGateway] для артефактов, которые не требуют
+ * распаковки или дополнительной обработки после загрузки.
  *
- * Конкретный наследник передаёт [ModelArtifactSpec], где зафиксированы:
- * URL модели, локальное имя файла, директория хранения, ожидаемый размер
- * и SHA-256. Вся дальнейшая механика одинакова для всех таких моделей.
+ * Конкретный наследник передаёт [ModelArtifactSpec], определяющую
+ * источник загрузки, локальное имя, директорию, размер и SHA-256.
  *
- * Gateway не работает с Android DownloadManager и файловой системой напрямую.
- * Эти платформенные операции делегируются [AndroidModelDownloadBackend].
- * Сам gateway связывает модельную спецификацию с backend-операциями и
- * возвращает наружу доменные сущности download-контура.
+ * Платформенные операции делегируются [AndroidModelDownloadBackend].
+ * Проверка целостности выполняется перед публикацией файла.
  *
- * Загрузка идёт в отдельный staging. Runtime-файл заменяется атомарно только
- * после проверки кандидата; предыдущая установка сохраняется при отказе.
+ * Все методы контракта объявлены `final`, чтобы наследники
+ * не изменяли общий алгоритм загрузки и установки.
  *
- * Проверка валидности модели через [hasValidModel] требует не только наличия
- * файла, но и совпадения размера и SHA-256. Поэтому битая, неполная или
- * подменённая загрузка не будет считаться установленной моделью.
- *
- * Все override-методы помечены как final, чтобы конкретные gateway-классы
- * не расходились в install/download-поведении. Наследники должны задавать
- * только [ModelArtifactSpec], а не менять общий алгоритм single-file установки.
- *
- * @author Stephan Kolesnikov
  * @since 0.2
+ * @author Stephan Kolesnikov
  */
 internal abstract class SingleFileModelDownloadGateway(
-    context: Context,
+    context: android.content.Context,
     private val artifact: ModelArtifactSpec,
     final override var allowOverMeteredNetwork: Boolean = false,
-    final override var allowOverRoaming:        Boolean = false,
-) : KsenaxDownloadGateway {
+    final override var allowOverRoaming: Boolean = false,
+) : OKxDownloadGateway {
 
     /**
-     * Нижний платформенный слой, умеющий работать с низкоуровневыми операциями
-     * по установке ([android.app.DownloadManager]) и с файлами ([java.io.File] API)
+     * Платформенный backend для операций загрузки и работы с файлами.
      *
      * @since 0.2
      */
-    private val backend = AndroidModelDownloadBackend(context.applicationContext)
+    private val backend = AndroidModelDownloadBackend(
+        context.applicationContext,
+    )
 
+    // DOWNLOAD / ЗАГРУЗКА
+
+    /**
+     * Создаёт задачу загрузки артефакта во временный staging-файл.
+     *
+     * @return идентификатор системной задачи загрузки.
+     * @since 0.2
+     */
     final override fun enqueue(): Long {
         return backend.enqueueNew(
-            url                     = artifact.url,
-            fileName                = "${artifact.localFileName}.${UUID.randomUUID()}.partial",
-            modelNameAsDirectory    = artifact.storageDirectoryName,
+            url = artifact.url,
+            fileName = artifact.stagingFileName(),
+            modelNameAsDirectory = artifact.storageDirectoryName,
             allowOverMeteredNetwork = allowOverMeteredNetwork,
-            allowOverRoaming        = allowOverRoaming,
+            allowOverRoaming = allowOverRoaming,
             expectedSizeBytes = artifact.expectedSizeBytes,
-            displayName = KsenaxInstallTarget.entries.firstOrNull {
+            displayName = OKxInstallTarget.entries.firstOrNull {
                 it.storageDirectoryName == artifact.storageDirectoryName
             }?.displayName ?: artifact.storageDirectoryName,
             staging = true,
         )
     }
 
-    final override fun findExistingDownload(): Long? = backend.findExistingDownload(
-        artifact.url, artifact.storageDirectoryName, artifact.localFileName,
-    )
+    /**
+     * Ищет существующую задачу загрузки указанного артефакта.
+     *
+     * @since 0.2
+     */
+    final override fun findExistingDownload(): Long? {
+        return backend.findExistingDownload(artifact)
+    }
 
-    final override fun getDownloadFile(downloadId: Long): File = backend.downloadFile(
-        downloadId, artifact.url, artifact.storageDirectoryName, artifact.localFileName,
-    )
+    /**
+     * Возвращает файл, связанный с системной задачей загрузки.
+     *
+     * @since 0.2
+     */
+    final override fun getDownloadFile(downloadId: Long): File {
+        return backend.downloadFile(downloadId, artifact)
+    }
 
-    final override fun deleteDownloadArtifacts(downloadId: Long): Boolean = backend.deleteDownloadArtifacts(
-        downloadId, artifact.url, artifact.storageDirectoryName, artifact.localFileName,
-    )
+    /**
+     * Отменяет системную задачу загрузки.
+     *
+     * @since 0.2
+     */
+    final override fun cancelBy(downloadId: Long) {
+        backend.cancelBy(downloadId, artifact)
+    }
 
+    // SNAPSHOT / СОСТОЯНИЕ ЗАГРУЗКИ
+
+    /**
+     * Получает актуальный снимок состояния задачи загрузки.
+     *
+     * @since 0.2
+     */
+    final override fun querySnapshotBy(
+        downloadId: Long,
+    ): OKxDownloadTaskSnapshot? {
+        return backend.querySnapshotBy(
+            downloadId,
+            artifact,
+        )
+    }
+
+    // INSTALLATION / УСТАНОВКА
+
+    /**
+     * Проверяет загруженный файл и публикует его как установленную модель.
+     *
+     * Проверяет размер и SHA-256 кандидата, затем вызывает [commit]
+     * для контролируемого переноса файла в финальное расположение.
+     *
+     * Если кандидат отсутствует, но установленная модель уже валидна,
+     * возвращает успешный результат.
+     *
+     * @param downloadId идентификатор задачи загрузки.
+     * @param checkActive проверка актуальности операции.
+     * @param commit выполняет публикацию с учётом владения установкой.
+     * @return `true`, если модель установлена или уже валидна.
+     *
+     * @since 0.2
+     */
     final override fun installDownloadedFile(
         downloadId: Long,
         checkActive: () -> Unit,
         commit: (() -> Boolean) -> Boolean,
     ): Boolean {
         val candidate = getDownloadFile(downloadId)
-        if (!candidate.exists() && hasValidModel(checkActive)) return true
-        if (!FileIntegrityVerifier.matches(candidate, artifact.expectedSizeBytes, artifact.expectedSha256, checkActive)) {
+
+        if (!candidate.exists() && hasValidModel(checkActive)) {
+            return true
+        }
+
+        val identity = FileIntegrityVerifier.identityOf(candidate) ?: return false
+        if (
+            !FileIntegrityVerifier.matches(
+                candidate,
+                artifact.expectedSizeBytes,
+                artifact.expectedSha256,
+                checkActive,
+            )
+        ) {
             return false
         }
+
         checkActive()
+
         return commit {
+            if (FileIntegrityVerifier.identityOf(candidate) != identity) return@commit false
             val installed = getModelFile()
             val parent = installed.parentFile ?: return@commit false
+
             if (!parent.isDirectory && !parent.mkdirs()) {
-                throw java.io.IOException("Cannot create model installation directory")
+                throw java.io.IOException(
+                    "Cannot create model installation directory"
+                )
             }
-            if (candidate == installed) true // Compatibility with an existing legacy task.
-            else ArtifactFileInstaller.promote(candidate, installed)
+
+            if (candidate == installed) {
+                true // Совместимость с существующей legacy-задачей.
+            } else {
+                ArtifactFileInstaller.promote(candidate, installed)
+            }
         }
     }
 
-    final override fun modelFilePath(): String {
+    // FILE PATHS / ПУТИ К ФАЙЛАМ
+
+    /**
+     * Возвращает путь к финальному файлу модели.
+     *
+     * @since 0.2
+     */
+    final override fun getModelFilePath(): String {
         return backend.modelFilePath(
             modelNameAsDirectory = artifact.storageDirectoryName,
-            fileName             = artifact.localFileName,
+            fileName = artifact.localFileName,
         )
     }
 
-    final override fun modelDirectoryPath(): String {
-        return backend.modelDirectoryPath(artifact.storageDirectoryName)
+    /**
+     * Возвращает путь к директории хранения модели.
+     *
+     * @since 0.2
+     */
+    final override fun getModelDirectoryPath(): String {
+        return backend.modelDirectoryPath(
+            artifact.storageDirectoryName,
+        )
     }
 
+    /**
+     * Возвращает финальный файл модели.
+     *
+     * @since 0.2
+     */
     final override fun getModelFile(): File {
         return backend.getModelFile(
             modelNameAsDirectory = artifact.storageDirectoryName,
-            fileName             = artifact.localFileName,
+            fileName = artifact.localFileName,
         )
     }
 
+    /**
+     * Возвращает директорию хранения модели.
+     *
+     * @since 0.2
+     */
     final override fun getModelDirectory(): File {
-        return backend.getModelDirectory(artifact.storageDirectoryName)
+        return backend.getModelDirectory(
+            artifact.storageDirectoryName,
+        )
     }
 
-    final override fun getModelSubdirectory(directoryName: String): File {
+    /**
+     * Возвращает поддиректорию внутри хранилища модели.
+     *
+     * @since 0.2
+     */
+    final override fun getModelSubdirectory(
+        directoryName: String,
+    ): File {
         return backend.getModelSubdirectory(
             modelNameAsDirectory = artifact.storageDirectoryName,
             directoryName        = directoryName,
         )
     }
 
-    final override fun deleteModelFile(): Boolean {
-        return backend.deleteModelFile(
-            modelNameAsDirectory = artifact.storageDirectoryName,
-            fileName             = artifact.localFileName,
-        )
-    }
+    // VALIDATION / ПРОВЕРКА АРТЕФАКТОВ
 
-    final override fun deleteModelSubdirectory(directoryName: String): Boolean {
-        return backend.deleteModelSubdirectory(
-            modelNameAsDirectory = artifact.storageDirectoryName,
-            directoryName        = directoryName,
-        )
-    }
-
-    final override fun cancelBy(downloadId: Long) {
-        backend.cancelBy(downloadId)
-    }
-
-    final override fun querySnapshotBy(downloadId: Long): KsenaxDownloadTaskSnapshot? {
-        return backend.querySnapshotBy(downloadId, artifact.url)
-    }
-
+    /**
+     * Проверяет наличие кандидата установки.
+     *
+     * @since 0.2
+     */
     final override fun hasModelCandidate(): Boolean {
         return backend.hasModelCandidate(
             modelNameAsDirectory = artifact.storageDirectoryName,
@@ -164,17 +246,69 @@ internal abstract class SingleFileModelDownloadGateway(
         )
     }
 
+    /**
+     * Проверяет целостность установленного файла модели.
+     *
+     * @since 0.2
+     */
     final override fun hasValidModel(): Boolean {
         return hasValidModel {}
     }
 
-    final override fun hasValidModel(checkActive: () -> Unit): Boolean {
+    /**
+     * Проверяет целостность модели с контролем актуальности операции.
+     *
+     * @param checkActive проверка актуальности или отмены операции.
+     * @since 0.2
+     */
+    final override fun hasValidModel(
+        checkActive: () -> Unit,
+    ): Boolean {
         return backend.hasValidModelFile(
             modelNameAsDirectory = artifact.storageDirectoryName,
             fileName             = artifact.localFileName,
             expectedSizeBytes    = artifact.expectedSizeBytes,
             expectedSha256       = artifact.expectedSha256,
-            checkActive = checkActive,
+            checkActive          = checkActive,
+        )
+    }
+
+    // CLEANUP / ОЧИСТКА
+
+    /**
+     * Удаляет артефакты указанной задачи загрузки.
+     *
+     * @since 0.2
+     */
+    final override fun deleteDownloadArtifacts(
+        downloadId: Long,
+    ): Boolean {
+        return backend.deleteDownloadArtifacts(downloadId, artifact)
+    }
+
+    /**
+     * Удаляет финальный файл модели.
+     *
+     * @since 0.2
+     */
+    final override fun deleteModelFile(): Boolean {
+        return backend.deleteModelFile(
+            modelNameAsDirectory = artifact.storageDirectoryName,
+            fileName             = artifact.localFileName,
+        )
+    }
+
+    /**
+     * Удаляет указанную поддиректорию модели.
+     *
+     * @since 0.2
+     */
+    final override fun deleteModelSubdirectory(
+        directoryName: String,
+    ): Boolean {
+        return backend.deleteModelSubdirectory(
+            modelNameAsDirectory = artifact.storageDirectoryName,
+            directoryName        = directoryName,
         )
     }
 }

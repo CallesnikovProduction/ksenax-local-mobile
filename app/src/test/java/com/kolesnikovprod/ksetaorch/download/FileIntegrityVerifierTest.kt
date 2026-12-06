@@ -1,6 +1,6 @@
 package com.kolesnikovprod.ksetaorch.download
 
-import com.kolesnikovprod.ksetaorch.download.domain.FileIntegrityVerifier
+import com.kolesnikovprod.ksetaorch.download.infrastructure.filesystem.FileIntegrityVerifier
 import java.io.RandomAccessFile
 import java.security.MessageDigest
 import java.util.concurrent.CancellationException
@@ -11,6 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 
 class FileIntegrityVerifierTest {
     @get:Rule val temporary = TemporaryFolder()
@@ -83,7 +84,7 @@ class FileIntegrityVerifierTest {
     @Test
     fun absentFileIsRejected() {
         assertFalse(FileIntegrityVerifier.matches(
-            java.io.File(temporary.root, "missing"), 1, "0".repeat(64),
+            File(temporary.root, "missing"), 1, "0".repeat(64),
         ))
     }
 

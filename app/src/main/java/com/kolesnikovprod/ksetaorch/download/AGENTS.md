@@ -38,10 +38,15 @@ instances for a target. getOrCreate/recoverIfMissing discover/adopt orphans
 inside that same lock. Gemma legacy id is visible without a special constructor.
 Checked commit persists identity/terminal outcome; no byte-progress writes.
 The source URI and destination live in the system row; pinned artifact metadata
-lives in gateways. Revalidate both on recovery, never trust a display label.
+lives in gateways. New staging names carry the pinned SHA-256. Old UUID names
+remain recoverable by pinned source and destination, with SHA-256 required
+before publication.
 
-finishIfMatches records installed/failed/cancelled and clears only the matching
-id. NO_DOWNLOAD_ID is valid only for local recovery when no task owns the target.
+finishIfMatches records installed/failed/cancelled, clears the matching active
+ID, and records pending cleanup in the same commit before deletion. Reconcile
+pending cleanup before adopting or creating a task. Cleanup must be repeatable
+if its acknowledgment fails. NO_DOWNLOAD_ID is valid only for local recovery
+when no task owns the target.
 runIfMatches guards the short atomic filesystem publication. Do not hold this
 lock while hashing, streaming or extracting: each of those checks coroutine and
 task ownership per buffer. Stale callbacks never delete a replacement task.
@@ -53,7 +58,7 @@ not hide an existing verified model when observation reconciles local state.
 
 ## Artifact boundary
 
-- New downloads: models/.downloads-<target>/<artifact>.<uuid>.partial.
+- New downloads: models/.downloads-<storage>/<artifact>.<sha256>.<uuid>.partial.
 - Runtime paths remain compatible with existing consumers.
 - Single-file candidates: exact size + SHA-256, then atomic move under ownership
   guard. Create the runtime parent first. Preserve the old file on failure.

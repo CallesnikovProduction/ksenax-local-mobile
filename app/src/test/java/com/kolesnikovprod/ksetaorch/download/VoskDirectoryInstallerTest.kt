@@ -1,7 +1,7 @@
 package com.kolesnikovprod.ksetaorch.download
 
-import com.kolesnikovprod.ksetaorch.download.domain.FileTreeDeleter
-import com.kolesnikovprod.ksetaorch.download.domain.VoskDirectoryInstaller
+import com.kolesnikovprod.ksetaorch.download.infrastructure.filesystem.FileTreeDeleter
+import com.kolesnikovprod.ksetaorch.download.infrastructure.filesystem.VoskDirectoryInstaller
 import java.io.File
 import java.nio.file.Files
 import org.junit.Assert.assertEquals

@@ -1,17 +1,17 @@
 package com.kolesnikovprod.ksetaorch.ui.controllers
 
-import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxVoiceMessage
 import com.kolesnikovprod.ksetaorch.communication.voice.KsenaxRecordedVoiceInput
 import com.kolesnikovprod.ksetaorch.communication.voice.vosk.KsenaxVoskSpeechTranscriber
-import com.kolesnikovprod.ksetaorch.download.domain.usecases.KsenaxGemma4E2BInstallUseCase
-import com.kolesnikovprod.ksetaorch.download.domain.usecases.KsenaxVoskRuSmallInstallUseCase
+import com.kolesnikovprod.ksetaorch.download.usecase.OKxGemma4E2BInstallUseCase
+import com.kolesnikovprod.ksetaorch.download.usecase.OKxVoskRuSmallInstallUseCase
 import com.kolesnikovprod.ksetaorch.ui.main.settings.KsenaxTranscribingModel
 
 class KsenaxVoiceInputController(
-    private val voskInstallUseCase : KsenaxVoskRuSmallInstallUseCase,
-    private val gemmaInstallUseCase: KsenaxGemma4E2BInstallUseCase,
-    private val gemmaModelSession  : KsenaxModelSession,
+    private val voskInstallUseCase : OKxVoskRuSmallInstallUseCase,
+    private val gemmaInstallUseCase: OKxGemma4E2BInstallUseCase,
+    private val gemmaModelSession  : OKxModelSession,
 ) {
     suspend fun resolveInputText(
         recordedVoice: KsenaxRecordedVoiceInput

@@ -1,6 +1,6 @@
 package com.kolesnikovprod.ksetaorch.download
 
-import com.kolesnikovprod.ksetaorch.download.domain.ArtifactFileInstaller
+import com.kolesnikovprod.ksetaorch.download.infrastructure.filesystem.ArtifactFileInstaller
 import java.io.File
 import java.nio.file.Files
 import org.junit.Assert.assertEquals

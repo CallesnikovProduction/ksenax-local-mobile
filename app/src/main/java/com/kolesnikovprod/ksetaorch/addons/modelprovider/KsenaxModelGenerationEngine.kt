@@ -3,12 +3,12 @@ package com.kolesnikovprod.ksetaorch.addons.modelprovider
 import dev.openksenax.addons.contract.HostCapabilities
 import dev.openksenax.addons.contract.HostCapabilityId
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRequest
-import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelTaskProfile
 import kotlinx.coroutines.CancellationException
 
 /**
- * Адаптер addon Model Provider к общей [KsenaxModelSession] OKx.
+ * Адаптер addon Model Provider к общей [OKxModelSession] OKx.
  *
  * Класс не создаёт второй model engine. Он преобразует IPC-запрос
  * в одноразовый [KsenaxModelTaskProfile.TEXT_GENERATION] в shared сессии.
@@ -18,7 +18,7 @@ import kotlinx.coroutines.CancellationException
  * @since 0.3
  */
 internal class KsenaxModelGenerationEngine(
-    private val modelSession: KsenaxModelSession,
+    private val modelSession: OKxModelSession,
     private val modelId: String? = null,
     private val isTextGenerationReady: () -> Boolean,
 ) : ModelGenerationEngine {

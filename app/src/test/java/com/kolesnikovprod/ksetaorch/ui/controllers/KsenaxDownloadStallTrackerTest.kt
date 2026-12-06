@@ -1,7 +1,7 @@
 package com.kolesnikovprod.ksetaorch.ui.controllers
 
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadTransferMetrics
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallSnapshot
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadTransferMetrics
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallSnapshot
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -53,17 +53,17 @@ class KsenaxDownloadStallTrackerTest {
         assertFalse(
             tracker.update(
                 targetKey = "gemma",
-                snapshot = KsenaxInstallSnapshot(isDownloading = false),
+                snapshot = OKxInstallSnapshot(isDownloading = false),
             ),
         )
         assertFalse(tracker.update("gemma", snapshot(bytes = 10L)))
     }
 
-    private fun snapshot(bytes: Long): KsenaxInstallSnapshot {
-        return KsenaxInstallSnapshot(
+    private fun snapshot(bytes: Long): OKxInstallSnapshot {
+        return OKxInstallSnapshot(
             currentDownloadId = 42L,
             isDownloading = true,
-            transferMetrics = KsenaxDownloadTransferMetrics(
+            transferMetrics = OKxDownloadTransferMetrics(
                 downloadedBytes = bytes,
             ),
         )

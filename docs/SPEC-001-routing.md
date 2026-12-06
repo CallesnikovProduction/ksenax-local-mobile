@@ -124,7 +124,7 @@ READY FOR USER COMMIT
 - `docs/SPEC-001-routing.md`
 - `app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/AGENTS.md`
 - `app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelFunctionRequest.kt`
-- `app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/KsenaxModelSession.kt`
+- `../app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/OKxModelSession.kt`
 - `app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/internal/litert/FunctionCallAdapter.kt`
 - `app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/internal/litert/LiteRtModelSessionEngine.kt`
 - `app/src/main/java/com/kolesnikovprod/ksetaorch/communication/tools/builtin/alarm/AlarmOneShotToolModule.kt`

@@ -77,7 +77,7 @@ Completed
 ```
 
 `Progress` остаётся единым режимом для передачи, подготовки и install-проверки:
-конкретный этап строится из `KsenaxInstallSnapshot`. `Completed` удерживает
+конкретный этап строится из `OKxInstallSnapshot`. `Completed` удерживает
 финальные 100% на 450 мс с заблокированными действиями, после чего ViewModel
 передаёт управление самостоятельной post-install validation. Сворачивание
 overlay хранится в `isModelDownloadOverlayMinimized`, не останавливает

@@ -1,6 +1,6 @@
 package com.kolesnikovprod.ksetaorch.ui.controllers
 
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallSnapshot
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallSnapshot
 import com.kolesnikovprod.ksetaorch.download.domain.data.NO_DOWNLOAD_ID
 
 internal const val KSENAX_DOWNLOAD_STALL_THRESHOLD_MILLIS = 120_000L
@@ -34,7 +34,7 @@ internal class KsenaxDownloadStallTracker(
 
     fun update(
         targetKey: String,
-        snapshot: KsenaxInstallSnapshot,
+        snapshot: OKxInstallSnapshot,
     ): Boolean {
         require(targetKey.isNotBlank()) {
             "Download stall target key must not be blank."

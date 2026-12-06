@@ -52,3 +52,6 @@ secrets.properties
 
 # Private research notes not prepared for the public repo yet
 metadocs/
+
+# Other repositories
+.gpt-sites/

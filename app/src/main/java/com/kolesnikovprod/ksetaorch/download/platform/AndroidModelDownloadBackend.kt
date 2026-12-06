@@ -2,46 +2,31 @@ package com.kolesnikovprod.ksetaorch.download.platform
 
 import android.app.DownloadManager
 import android.content.Context
+import android.database.Cursor
 import androidx.core.net.toUri
-import com.kolesnikovprod.ksetaorch.download.domain.DownloadTransferMetricsEstimator
-import com.kolesnikovprod.ksetaorch.download.domain.FileIntegrityVerifier
-import com.kolesnikovprod.ksetaorch.download.domain.FileTreeDeleter
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadTaskSnapshot
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadState
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadWaitReason
+import com.kolesnikovprod.ksetaorch.download.domain.data.ModelArtifactSpec
+import com.kolesnikovprod.ksetaorch.download.domain.data.isModelArtifactUrl
+import com.kolesnikovprod.ksetaorch.download.domain.data.isModelPathSegment
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadState
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadTaskSnapshot
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadWaitReason
+import com.kolesnikovprod.ksetaorch.download.domain.transfer.DownloadTransferMetricsEstimator
+import com.kolesnikovprod.ksetaorch.download.infrastructure.filesystem.FileIntegrityVerifier
+import com.kolesnikovprod.ksetaorch.download.infrastructure.filesystem.FileTreeDeleter
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.net.URI
 import java.nio.file.Files
 
 /**
- * Низкоуровневый Android-backend для загрузки и хранения модельных файлов.
+ * Android-backend для системных загрузок и хранения моделей.
  *
- * Класс инкапсулирует платформенный бойлерплейт вокруг [DownloadManager],
- * app-specific external storage и базовых файловых операций. Он намеренно
- * не знает, какую именно модель обслуживает: имя директории модели, имя файла,
- * URL и ожидаемые параметры артефакта передаются в методы явно.
+ * Инкапсулирует [DownloadManager], app-specific external storage,
+ * работу с путями, состояниями загрузок и локальными артефактами.
+ * Не зависит от конкретной модели: её параметры передаются в методы.
  *
- * Этот backend находится ниже model-specific gateway-слоя. Публичный download API
- * приложения должен оставаться в реализациях
- * [com.kolesnikovprod.ksetaorch.download.contracts.KsenaxDownloadGateway], а данный
- * класс должен использоваться как общий Android-исполнитель для:
- *
- * - постановки новой загрузки в [DownloadManager];
- * - построения путей к файлу модели и связанным директориям;
- * - удаления файла модели и поддиректорий runtime-артефактов;
- * - отмены загрузки по downloadId;
- * - чтения состояния загрузки из [DownloadManager];
- * - проверки наличия скачанного кандидата;
- * - проверки валидности файла по размеру и SHA-256.
- *
- * Файлы сохраняются в app-specific external storage через
- * [Context.getExternalFilesDir]. Такие файлы принадлежат приложению и не требуют
- * отдельного runtime permission на запись во внешнее хранилище.
- *
- * В класс следует передавать application context. Backend держит ссылку на
- * [Context] и получает из него системный [DownloadManager], поэтому передача
- * Activity context может привести к лишнему удержанию Activity.
+ * Вызывающий код должен передавать application context.
  *
  * @since 0.2
  * @author Stephan Kolesnikov
@@ -50,78 +35,72 @@ internal class AndroidModelDownloadBackend(
     private val appContext: Context,
 ) {
 
-    /**
-     * Системный Android-сервис загрузок.
-     *
-     * Используется для постановки model artifact download-задач, отмены загрузок
-     * и чтения текущего состояния задачи по downloadId.
-     */
+    /** Системный сервис управления загрузками. */
     private val downloadManager =
         appContext.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
 
-    /**
-     * Окно фактических byte-снапшотов для сглаживания скорости и ETA.
-     */
+    /** Оценивает скорость загрузки и оставшееся время по byte-снапшотам. */
     private val transferMetricsEstimator = DownloadTransferMetricsEstimator()
 
+    // DOWNLOAD / ЗАГРУЗКА
+
     /**
-     * Создаёт новую задачу загрузки модельного файла через [DownloadManager].
+     * Создаёт задачу загрузки через [DownloadManager].
      *
-     * Метод не выполняет post-processing и не проверяет файл после загрузки.
-     * Он только создаёт [DownloadManager.Request], настраивает сетевую политику,
-     * задаёт destination внутри app-specific external storage и возвращает
-     * системный downloadId.
+     * Проверяет HTTPS-адрес, доступность директории и свободное место.
+     * Не проверяет целостность скачанного артефакта.
      *
-     * @param url должен использовать HTTPS. Небезопасные HTTP-ссылки запрещены,
-     * потому что модельный файл является доверенным runtime-артефактом приложения.
-     *
-     * @param fileName используется как отображаемый заголовок загрузки и как имя
-     * локального файла.
-     *
-     * @param modelNameAsDirectory определяет модельную директорию внутри `models/`.
-     * Например, для `gemma_4_e2b` итоговый относительный путь будет выглядеть
-     * как `models/gemma_4_e2b/<fileName>`.
-     *
-     * @param allowOverMeteredNetwork разрешает загрузку через metered network
-     * при включённой пользовательской политике.
-     *
-     * @param allowOverRoaming разрешает загрузку в роуминге при включённой
-     * пользовательской политике.
-     *
-     * @return системный идентификатор задачи [DownloadManager], который нужно
-     * сохранить для последующего polling-а, отмены или восстановления состояния.
-     *
-     * @throws IllegalArgumentException если [url] не использует HTTPS.
+     * @param url HTTPS-адрес артефакта без учётных данных.
+     * @param fileName локальное имя файла.
+     * @param modelNameAsDirectory директория модели внутри `models/`.
+     * @param allowOverMeteredNetwork разрешение на тарифицируемую сеть.
+     * @param allowOverRoaming разрешение на роуминг.
+     * @param expectedSizeBytes ожидаемый размер для проверки свободного места.
+     * @param displayName заголовок системной загрузки.
+     * @param staging размещение во временной директории.
+     * @param extraRequiredBytes дополнительный резерв свободного места.
+     * @return системный идентификатор загрузки.
      * @since 0.2
      */
     fun enqueueNew(
-        url:                     String,
-        fileName:                String,
-        modelNameAsDirectory:    String,
+        url: String,
+        fileName: String,
+        modelNameAsDirectory: String,
         allowOverMeteredNetwork: Boolean,
-        allowOverRoaming:        Boolean,
+        allowOverRoaming: Boolean,
         expectedSizeBytes: Long = 0L,
         displayName: String = fileName,
         staging: Boolean = false,
         extraRequiredBytes: Long = 0L,
     ): Long {
-        require(URI(url).let { it.scheme == "https" && !it.host.isNullOrBlank() && it.userInfo == null }) {
+        require(isModelArtifactUrl(url)) {
             "Model-URL must be HTTPS without credentials"
         }
+        require(expectedSizeBytes >= 0L && extraRequiredBytes >= 0L) {
+            "Model storage requirements must be non-negative"
+        }
+        if (extraRequiredBytes > Long.MAX_VALUE - expectedSizeBytes) {
+            throw InsufficientModelStorageException()
+        }
+        val requiredBytes = expectedSizeBytes + extraRequiredBytes
+
         val directory = if (staging) {
             stagingDirectory(modelNameAsDirectory)
         } else {
             getModelDirectory(modelNameAsDirectory)
         }
+
         if ((!directory.isDirectory && !directory.mkdirs()) || !directory.canWrite()) {
             throw IOException("Model destination is not writable")
         }
-        if (expectedSizeBytes > 0L && directory.usableSpace < expectedSizeBytes + extraRequiredBytes) {
+
+        if (directory.usableSpace < requiredBytes) {
             throw InsufficientModelStorageException()
         }
+
         val relativePath = if (staging) {
             "${modelDirectoryPath("$STAGING_DIRECTORY_NAME-$modelNameAsDirectory")}/" +
-                requireSafePathSegment(fileName, "fileName")
+                    requireSafePathSegment(fileName, "fileName")
         } else {
             modelFilePath(modelNameAsDirectory, fileName)
         }
@@ -143,93 +122,246 @@ internal class AndroidModelDownloadBackend(
         return downloadManager.enqueue(request)
     }
 
-    fun downloadFile(downloadId: Long, sourceUrl: String, directoryName: String, legacyName: String): File {
-        downloadManager.query(DownloadManager.Query().setFilterById(downloadId)).use { cursor ->
-            check(cursor != null && cursor.moveToFirst()) { "Download task missing" }
-            check(cursor.getString(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_URI)) == sourceUrl) {
-                "Download source changed"
-            }
-            val uri = URI(cursor.getString(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI)))
-            check(uri.scheme == "file") { "Download destination must be a file" }
-            val file = File(uri).canonicalFile
-            val stagingDirectory = stagingDirectory(directoryName)
-            val legacyFile = getModelFile(directoryName, legacyName)
-            check(file.parentFile == stagingDirectory || file == legacyFile) {
-                "Download destination outside model storage"
-            }
-            return file
+    /**
+     * Возвращает файл, принадлежащий указанной задаче загрузки.
+     *
+     * Проверяет URL источника и расположение файла. Допускает
+     * staging-директорию или legacy-путь установленной модели.
+     *
+     * @since 0.2
+     */
+    fun downloadFile(downloadId: Long, artifact: ModelArtifactSpec): File {
+        queryById(downloadId).use { cursor ->
+            if (!cursor.moveToFirst()) throw FileNotFoundException("Download task missing")
+            return cursor.ownedDestination(artifact)
+                ?: throw SecurityException("Download identity or destination changed")
         }
     }
-
-    fun findExistingDownload(sourceUrl: String, directoryName: String, legacyName: String): Long? {
-        downloadManager.query(DownloadManager.Query()).use { cursor ->
-            if (cursor == null) throw IOException("Download provider unavailable")
-            while (cursor.moveToNext()) {
-                if (cursor.getString(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_URI)) != sourceUrl) continue
-                val state = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-                if (state == DownloadManager.STATUS_FAILED) continue
-                val id = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_ID))
-                val candidate = runCatching { downloadFile(id, sourceUrl, directoryName, legacyName) }.getOrNull()
-                    ?: continue
-                // Legacy runtime rows are not resumable staging after a successful install.
-                if (candidate.parentFile != stagingDirectory(directoryName)) {
-                    if (state != DownloadManager.STATUS_SUCCESSFUL) return id
-                    continue
-                }
-                if (state == DownloadManager.STATUS_SUCCESSFUL && !candidate.isFile) continue
-                return id
-            }
-        }
-        return null
-    }
-
-    fun deleteDownloadArtifacts(downloadId: Long, sourceUrl: String, directoryName: String, legacyName: String): Boolean {
-        val file = runCatching { downloadFile(downloadId, sourceUrl, directoryName, legacyName) }.getOrNull()
-            ?: return true
-        if (file.parentFile != stagingDirectory(directoryName)) return true
-        // remove(id) also removes the destination; only staging rows may be removed here.
-        downloadManager.remove(downloadId)
-        return FileTreeDeleter.deleteIfExists(file)
-    }
-
-    private fun stagingDirectory(directoryName: String): File =
-        getModelDirectory("$STAGING_DIRECTORY_NAME-" + requireSafePathSegment(directoryName, "directoryName"))
 
     /**
-     * Возвращает относительный путь к файлу модели внутри app-specific external storage.
+     * Ищет существующую загрузку указанного артефакта.
      *
-     * Этот путь используется как destination для [DownloadManager.Request].
-     * Он не является absolute path. Для получения [File] или абсолютного пути
-     * следует использовать [getModelFile].
+     * Пропускает неуспешные задачи и завершённые legacy-загрузки,
+     * которые больше не должны использоваться как staging.
      *
-     * Пример результата:
+     * @return ID подходящей задачи либо `null`.
+     * @since 0.2
+     */
+    fun findExistingDownload(artifact: ModelArtifactSpec): Long? {
+        val staging = stagingDirectory(artifact.storageDirectoryName)
+        val rows = downloadManager.query(DownloadManager.Query())
+            ?: throw IOException("Download provider unavailable")
+        var newestId: Long? = null
+        rows.use { cursor ->
+            while (cursor.moveToNext()) {
+                val state = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+                if (state == DownloadManager.STATUS_FAILED) continue
+
+                val candidate = cursor.ownedDestination(artifact) ?: continue
+                if (state == DownloadManager.STATUS_SUCCESSFUL &&
+                    (candidate.parentFile != staging || !candidate.isFile)
+                ) {
+                    continue
+                }
+
+                val id = cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_ID))
+                if (id > (newestId ?: 0L)) newestId = id
+            }
+        }
+        return newestId
+    }
+
+    /**
+     * Удаляет временный файл указанной загрузки.
      *
-     * ```text
-     * models/gemma_4_e2b/gemma-4-E2B-it.litertlm
-     * ```
+     * Не удаляет артефакты за пределами staging-директории,
+     * включая установленный файл legacy-задачи.
+     *
+     * @since 0.2
+     */
+    fun deleteDownloadArtifacts(downloadId: Long, artifact: ModelArtifactSpec): Boolean {
+        queryById(downloadId).use { cursor ->
+            if (!cursor.moveToFirst()) return true
+            val file = cursor.ownedDestination(artifact) ?: return true
+            if (file.parentFile != stagingDirectory(artifact.storageDirectoryName)) return true
+            if (!FileTreeDeleter.deleteIfExists(file)) return false
+        }
+        removeDownload(downloadId)
+        return true
+    }
+
+    // DOWNLOAD STATE / СОСТОЯНИЕ ЗАГРУЗКИ
+
+    /**
+     * Отменяет системную загрузку.
+     *
+     * Не удаляет завершённую legacy-задачу, если её destination
+     * указывает на установленный runtime-файл.
+     *
+     * @since 0.2
+     */
+    fun cancelBy(downloadId: Long, artifact: ModelArtifactSpec) {
+        queryById(downloadId).use { cursor ->
+            if (!cursor.moveToFirst()) return
+            val file = cursor.ownedDestination(artifact) ?: return
+            val status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+            if (file.parentFile != stagingDirectory(artifact.storageDirectoryName) &&
+                (status == DownloadManager.STATUS_SUCCESSFUL || file.length() == artifact.expectedSizeBytes)
+            ) return
+        }
+        removeDownload(downloadId)
+    }
+
+    private fun removeDownload(downloadId: Long) {
+        if (downloadManager.remove(downloadId) == 0) {
+            queryById(downloadId).use { cursor ->
+                if (cursor.moveToFirst()) throw IOException("Download provider did not remove the task")
+            }
+        }
+    }
+
+    private fun queryById(downloadId: Long): Cursor =
+        downloadManager.query(DownloadManager.Query().setFilterById(downloadId))
+            ?: throw IOException("Download provider unavailable")
+
+    private fun Cursor.ownedDestination(artifact: ModelArtifactSpec): File? {
+        if (getString(getColumnIndexOrThrow(DownloadManager.COLUMN_URI)) != artifact.url) return null
+        val localUri = localDestinationUri() ?: return null
+        val rawFile = try {
+            File(URI(localUri))
+        } catch (_: IllegalArgumentException) {
+            return null
+        } catch (_: java.net.URISyntaxException) {
+            return null
+        }
+        if (Files.isSymbolicLink(rawFile.toPath())) return null
+
+        val file = rawFile.canonicalFile
+        val staging = stagingDirectory(artifact.storageDirectoryName)
+        val legacy = getModelFile(artifact.storageDirectoryName, artifact.localFileName)
+        return file.takeIf {
+            it == legacy || (it.parentFile == staging && artifact.ownsStagingFileName(it.name))
+        }
+    }
+
+    private fun Cursor.localDestinationUri(): String? =
+        getString(getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI))
+            // AOSP stores the request destination in the hint until a file is opened.
+            ?: getColumnIndex("hint").takeIf { it >= 0 }?.let(::getString)
+
+    /**
+     * Получает состояние системной задачи и преобразует его
+     * в доменный [OKxDownloadTaskSnapshot].
+     *
+     * Возвращает `null`, если задача отсутствует. Недоступность
+     * провайдера и отсутствие обязательной status-колонки
+     * приводят к [IOException].
+     *
+     * @since 0.2
+     */
+    fun querySnapshotBy(
+        downloadId: Long,
+        artifact: ModelArtifactSpec? = null,
+    ): OKxDownloadTaskSnapshot? {
+        queryById(downloadId).use {
+            if (!it.moveToFirst()) return null
+
+            val statusColumnIndex =
+                it.getColumnIndex(DownloadManager.COLUMN_STATUS)
+
+            if (statusColumnIndex < 0) {
+                throw IOException("Download provider status unavailable")
+            }
+
+            val status = it.getInt(statusColumnIndex)
+
+            if (artifact != null &&
+                (it.getString(it.getColumnIndexOrThrow(DownloadManager.COLUMN_URI)) != artifact.url ||
+                    ((status == DownloadManager.STATUS_SUCCESSFUL || it.localDestinationUri() != null) &&
+                        it.ownedDestination(artifact) == null))
+            ) {
+                return OKxDownloadTaskSnapshot(0f, OKxDownloadState.FAILED, reasonCode = -2)
+            }
+
+            val rawDownloadedBytes = it.getLongOrDefault(
+                columnName = DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR,
+                defaultValue = 0L,
+            )
+
+            val rawTotalBytes = it.getLongOrDefault(
+                columnName = DownloadManager.COLUMN_TOTAL_SIZE_BYTES,
+                defaultValue = -1L,
+            )
+
+            val reasonCode = it.getIntOrNull(DownloadManager.COLUMN_REASON)
+            val currentState = status.toKsenaxDownloadState()
+
+            val waitReason = if (currentState == OKxDownloadState.PAUSED) {
+                reasonCode.toKsenaxDownloadWaitReason()
+            } else {
+                null
+            }
+
+            val totalBytes = when {
+                rawTotalBytes > 0L -> rawTotalBytes
+
+                currentState == OKxDownloadState.SUCCESSFUL &&
+                        rawDownloadedBytes > 0L -> rawDownloadedBytes
+
+                else -> null
+            }
+
+            val downloadedBytes = when {
+                currentState == OKxDownloadState.SUCCESSFUL &&
+                        totalBytes != null -> totalBytes
+
+                else -> rawDownloadedBytes.coerceAtLeast(0L)
+            }
+
+            val progress = when {
+                currentState == OKxDownloadState.SUCCESSFUL -> 1f
+
+                totalBytes != null -> {
+                    (downloadedBytes.toFloat() / totalBytes.toFloat())
+                        .coerceIn(0f, 1f)
+                }
+
+                else -> 0f
+            }
+
+            val transferMetrics = transferMetricsEstimator.estimate(
+                downloadId = downloadId,
+                downloadedBytes = downloadedBytes,
+                totalBytes = totalBytes,
+            )
+
+            return OKxDownloadTaskSnapshot(
+                progress = progress,
+                state = currentState,
+                reasonCode = reasonCode,
+                waitReason = waitReason,
+                transferMetrics = transferMetrics,
+            )
+        }
+    }
+
+    // FILE PATHS / ПУТИ К ФАЙЛАМ
+
+    /**
+     * Возвращает относительный путь к файлу внутри `models/`.
      *
      * @since 0.2
      */
     fun modelFilePath(
         modelNameAsDirectory: String,
-        fileName:             String,
+        fileName: String,
     ): String {
         val safeFileName = requireSafePathSegment(fileName, "fileName")
         return "${modelDirectoryPath(modelNameAsDirectory)}/$safeFileName"
     }
 
     /**
-     * Возвращает относительный путь к директории конкретной модели.
-     *
-     * Все модельные артефакты группируются под общей директорией `models/`,
-     * а [modelNameAsDirectory] используется как стабильное имя поддиректории
-     * конкретной модели.
-     *
-     * Пример результата:
-     *
-     * ```text
-     * models/gemma_4_e2b
-     * ```
+     * Возвращает относительный путь к директории модели.
      *
      * @since 0.2
      */
@@ -238,26 +370,21 @@ internal class AndroidModelDownloadBackend(
             value = modelNameAsDirectory,
             argumentName = "modelNameAsDirectory",
         )
+
         return "models/$safeDirectoryName"
     }
 
     /**
-     * Возвращает [File] главного runtime-файла модели.
-     *
-     * Метод строит путь внутри директории конкретной модели, но не проверяет,
-     * существует ли файл физически.
-     *
-     * Для проверки наличия скачанного файла
-     * используется [hasModelCandidate], а для строгой проверки целостности —
-     * [hasValidModelFile].
+     * Возвращает главный runtime-файл модели без проверки его наличия.
      *
      * @since 0.2
      */
     fun getModelFile(
         modelNameAsDirectory: String,
-        fileName:             String,
+        fileName: String,
     ): File {
         val safeFileName = requireSafePathSegment(fileName, "fileName")
+
         return resolveSafeChild(
             parent = getModelDirectory(modelNameAsDirectory),
             childName = safeFileName,
@@ -265,19 +392,18 @@ internal class AndroidModelDownloadBackend(
     }
 
     /**
-     * Возвращает [File] директории конкретной модели в app-specific external storage.
+     * Возвращает директорию модели в app-specific external storage.
      *
-     * Директория является контейнером для главного файла модели и связанных
-     * runtime-артефактов: cache, temporary files, saved voices и других
-     * поддиректорий, которые создаются gateway- или runtime-слоем.
+     * Не создаёт директорию.
      *
-     * Метод только строит объект [File] и не создаёт директорию принудительно.
      * @since 0.2
      */
     fun getModelDirectory(modelNameAsDirectory: String): File {
-        val externalFilesDirectory = checkNotNull(appContext.getExternalFilesDir(null)) {
+        val externalFilesDirectory =
+            checkNotNull(appContext.getExternalFilesDir(null)) {
                 "App-specific external storage is unavailable"
             }
+
         val modelsDirectory = resolveSafeChild(
             parent = externalFilesDirectory,
             childName = MODELS_DIRECTORY_NAME,
@@ -293,255 +419,63 @@ internal class AndroidModelDownloadBackend(
     }
 
     /**
-     * Возвращает [File] поддиректории внутри директории конкретной модели.
+     * Возвращает поддиректорию модели без её создания.
      *
-     * Используется для связанных с моделью артефактов, которые должны жить рядом
-     * с основным runtime-файлом, но не смешиваться с ним:
-     *
-     * - runtime cache;
-     * - saved voices;
-     * - temporary files;
-     * - debug/log subdirectories.
-     *
-     * Метод только строит объект [File] и не создаёт директорию принудительно.
      * @since 0.2
      */
     fun getModelSubdirectory(
         modelNameAsDirectory: String,
-        directoryName:        String,
+        directoryName: String,
     ): File {
         val safeDirectoryName = requireSafePathSegment(
             value = directoryName,
             argumentName = "directoryName",
         )
+
         return resolveSafeChild(
             parent = getModelDirectory(modelNameAsDirectory),
             childName = safeDirectoryName,
         )
     }
 
-    /**
-     * Удаляет главный файл модели, если он существует.
-     *
-     * Отсутствующий файл считается успешным результатом, потому что конечное
-     * состояние уже достигнуто: локального model artifact больше нет.
-     *
-     * @return `true`, если файл отсутствует или был успешно удалён;
-     * `false`, если файл существует, но удалить его не удалось.
-     * @since 0.2
-     */
-    fun deleteModelFile(
-        modelNameAsDirectory: String,
-        fileName:             String,
-    ): Boolean {
-        val modelFile = getModelFile(
-            modelNameAsDirectory = modelNameAsDirectory,
-            fileName             = fileName,
-        )
-
-        if (!modelFile.exists()) return true
-
-        return modelFile.delete()
-    }
+    // VALIDATION / ПРОВЕРКА АРТЕФАКТОВ
 
     /**
-     * Рекурсивно удаляет поддиректорию внутри директории модели.
+     * Проверяет наличие непустого файла по финальному пути модели.
      *
-     * Используется для очистки связанных runtime-артефактов, например cache
-     * или saved voices. Отсутствующая директория считается успешным результатом:
-     * нужное конечное состояние уже достигнуто.
+     * Не проверяет размер и SHA-256.
      *
-     * @return `true`, если поддиректория отсутствует или была успешно удалена;
-     * `false`, если удалить её полностью не удалось.
-     *
-     * @since 0.2
-     */
-    fun deleteModelSubdirectory(
-        modelNameAsDirectory: String,
-        directoryName:        String,
-    ): Boolean {
-        val subdirectory = getModelSubdirectory(
-            modelNameAsDirectory = modelNameAsDirectory,
-            directoryName        = directoryName,
-        )
-
-        if (!subdirectory.exists()) return true
-
-        return FileTreeDeleter.deleteIfExists(subdirectory)
-    }
-
-    /**
-     * Отменяет задачу загрузки по системному `downloadId`.
-     *
-     * Метод напрямую делегирует отмену в [DownloadManager.remove].
-     * Если задача уже завершена, отсутствует или была удалена ранее, поведение
-     * определяется системным [DownloadManager].
-     *
-     * @param downloadId идентификатор задачи, ранее полученный из [enqueueNew].
-     * @since 0.2
-     */
-    fun cancelBy(downloadId: Long) {
-        downloadManager.query(DownloadManager.Query().setFilterById(downloadId)).use { cursor ->
-            if (cursor == null) throw IOException("Download provider unavailable")
-            if (cursor.moveToFirst() &&
-                cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) == DownloadManager.STATUS_SUCCESSFUL
-            ) {
-                val uri = cursor.getString(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI))
-                val parent = runCatching { File(URI(uri)).parentFile?.name }.getOrNull()
-                // A pre-SPEC-002 completed task may point at an installed runtime file.
-                if (parent?.startsWith("$STAGING_DIRECTORY_NAME-") != true) return
-            }
-        }
-        downloadManager.remove(downloadId)
-    }
-
-    /**
-     * Читает текущее состояние задачи загрузки из [DownloadManager].
-     *
-     * Метод преобразует платформенный cursor/result в доменный
-     * [KsenaxDownloadTaskSnapshot], чтобы верхние слои приложения не зависели
-     * от Android column names, status constants и cursor API.
-     *
-     * Снапшот содержит:
-     *
-     * - [KsenaxDownloadTaskSnapshot.progress] — прогресс от `0f` до `1f`;
-     * - [KsenaxDownloadTaskSnapshot.state] — доменное состояние загрузки;
-     * - [KsenaxDownloadTaskSnapshot.reasonCode] — системный reason code,
-     *   если он доступен.
-     * - [KsenaxDownloadTaskSnapshot.transferMetrics] — реальные счётчики байтов,
-     *   средняя скорость по короткому окну и ETA.
-     *
-     * `null` означает, что доступный provider не нашёл строку задачи.
-     * Недоступный cursor/отсутствующая status-колонка вызывают IOException;
-     * такую ошибку нельзя трактовать как разрешение удалить живую загрузку.
-     *
-     * Для успешной загрузки прогресс принудительно считается равным `1f`.
-     * Если общий размер файла неизвестен, прогресс считается `0f`, пока задача
-     * не перейдёт в успешное состояние.
-     * @since 0.2
-     */
-    fun querySnapshotBy(downloadId: Long, expectedSourceUrl: String? = null): KsenaxDownloadTaskSnapshot? {
-        val query = DownloadManager.Query().setFilterById(downloadId)
-        val cursor = downloadManager.query(query) ?: throw IOException("Download provider unavailable")
-
-        cursor.use {
-            if (!it.moveToFirst()) return null
-            if (expectedSourceUrl != null &&
-                it.getString(it.getColumnIndexOrThrow(DownloadManager.COLUMN_URI)) != expectedSourceUrl
-            ) {
-                return KsenaxDownloadTaskSnapshot(0f, KsenaxDownloadState.FAILED, reasonCode = -2)
-            }
-
-            val statusColumnIndex =
-                it.getColumnIndex(DownloadManager.COLUMN_STATUS)
-
-            if (statusColumnIndex < 0) throw IOException("Download provider status unavailable")
-
-            val status = it.getInt(statusColumnIndex)
-            val rawDownloadedBytes = it.getLongOrDefault(
-                columnName = DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR,
-                defaultValue = 0L,
-            )
-            val rawTotalBytes = it.getLongOrDefault(
-                columnName = DownloadManager.COLUMN_TOTAL_SIZE_BYTES,
-                defaultValue = -1L,
-            )
-            val reasonCode = it.getIntOrNull(DownloadManager.COLUMN_REASON)
-            val currentState = status.toKsenaxDownloadState()
-            val waitReason = if (
-                currentState == KsenaxDownloadState.PAUSED
-            ) {
-                reasonCode.toKsenaxDownloadWaitReason()
-            } else {
-                null
-            }
-            val totalBytes = when {
-                rawTotalBytes > 0L -> rawTotalBytes
-                currentState == KsenaxDownloadState.SUCCESSFUL &&
-                    rawDownloadedBytes > 0L -> rawDownloadedBytes
-                else -> null
-            }
-            val downloadedBytes = when {
-                currentState == KsenaxDownloadState.SUCCESSFUL && totalBytes != null ->
-                    totalBytes
-                else -> rawDownloadedBytes.coerceAtLeast(0L)
-            }
-            val progress = when {
-                currentState == KsenaxDownloadState.SUCCESSFUL -> 1f
-                totalBytes != null -> {
-                    (downloadedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
-                }
-                else -> 0f
-            }
-            val transferMetrics = transferMetricsEstimator.estimate(
-                downloadId = downloadId,
-                downloadedBytes = downloadedBytes,
-                totalBytes = totalBytes,
-            )
-
-            return KsenaxDownloadTaskSnapshot(
-                progress        = progress,
-                state           = currentState,
-                reasonCode      = reasonCode,
-                waitReason      = waitReason,
-                transferMetrics = transferMetrics,
-            )
-        }
-    }
-
-    /**
-     * Проверяет наличие непустого локального файла модели.
-     *
-     * Это мягкая проверка download candidate-а. Она отвечает только на вопрос:
-     * "есть ли на диске файл, который потенциально может быть моделью?".
-     *
-     * Метод не проверяет точный размер и SHA-256. Для строгой проверки
-     * установленной модели используется [hasValidModelFile].
-     *
-     * @return `true`, если файл существует и его размер больше нуля.
      * @since 0.2
      */
     fun hasModelCandidate(
         modelNameAsDirectory: String,
-        fileName:             String,
+        fileName: String,
     ): Boolean {
         val modelFile = getModelFile(
             modelNameAsDirectory = modelNameAsDirectory,
-            fileName             = fileName,
+            fileName = fileName,
         )
 
         return modelFile.exists() && modelFile.length() > 0L
     }
 
     /**
-     * Выполняет строгую проверку локального файла модели.
+     * Проверяет размер и SHA-256 установленного файла.
      *
-     * Файл считается валидным только если:
-     *
-     * 1. существует;
-     * 2. является обычным файлом;
-     * 3. имеет размер, равный [expectedSizeBytes];
-     * 4. имеет SHA-256, совпадающий с [expectedSha256].
-     *
-     * Такая проверка защищает runtime от запуска неполных, битых,
-     * случайно подменённых или устаревших model артефактов.
-     *
-     * @return `true`, если файл прошёл проверку размера и SHA-256.
-     *
-     * @throws IllegalArgumentException если [expectedSizeBytes] не положительный
-     * или [expectedSha256] не является 64-символьной hexadecimal SHA-256 строкой.
+     * @param checkActive callback проверки актуальности операции.
+     * @return `true`, если файл соответствует ожидаемому артефакту.
      * @since 0.2
      */
     fun hasValidModelFile(
         modelNameAsDirectory: String,
-        fileName:             String,
-        expectedSizeBytes:    Long,
-        expectedSha256:       String,
+        fileName: String,
+        expectedSizeBytes: Long,
+        expectedSha256: String,
         checkActive: () -> Unit = {},
     ): Boolean {
         val modelFile = getModelFile(
             modelNameAsDirectory = modelNameAsDirectory,
-            fileName             = fileName,
+            fileName = fileName,
         )
 
         return FileIntegrityVerifier.matches(
@@ -552,50 +486,101 @@ internal class AndroidModelDownloadBackend(
         )
     }
 
+    // CLEANUP / ОЧИСТКА
+
     /**
-     * Преобразует системный статус [DownloadManager] в доменное состояние загрузки.
+     * Удаляет главный файл модели.
      *
-     * Такое преобразование удерживает Android-specific constants внутри backend-а.
-     * ViewModel и domain/use-case слой работают только с [KsenaxDownloadState].
+     * Отсутствующий файл считается успешно удалённым.
+     *
+     * @since 0.2
      */
-    private fun Int.toKsenaxDownloadState(): KsenaxDownloadState {
+    fun deleteModelFile(
+        modelNameAsDirectory: String,
+        fileName: String,
+    ): Boolean {
+        val modelFile = getModelFile(
+            modelNameAsDirectory = modelNameAsDirectory,
+            fileName = fileName,
+        )
+
+        return !modelFile.exists() || modelFile.delete()
+    }
+
+    /**
+     * Рекурсивно удаляет поддиректорию модели.
+     *
+     * Отсутствующая директория считается успешно удалённой.
+     *
+     * @since 0.2
+     */
+    fun deleteModelSubdirectory(
+        modelNameAsDirectory: String,
+        directoryName: String,
+    ): Boolean {
+        val subdirectory = getModelSubdirectory(
+            modelNameAsDirectory = modelNameAsDirectory,
+            directoryName = directoryName,
+        )
+
+        return !subdirectory.exists() || FileTreeDeleter.deleteIfExists(subdirectory)
+    }
+
+    // INTERNAL OPERATIONS / ВНУТРЕННИЕ ОПЕРАЦИИ
+
+    /**
+     * Возвращает staging-директорию указанной модели.
+     */
+    private fun stagingDirectory(directoryName: String): File {
+        return getModelDirectory(
+            "$STAGING_DIRECTORY_NAME-" +
+                    requireSafePathSegment(directoryName, "directoryName")
+        )
+    }
+
+    /**
+     * Преобразует статус DownloadManager в доменное состояние.
+     */
+    private fun Int.toKsenaxDownloadState(): OKxDownloadState {
         return when (this) {
-            DownloadManager.STATUS_PENDING    -> KsenaxDownloadState.PENDING
-            DownloadManager.STATUS_RUNNING    -> KsenaxDownloadState.RUNNING
-            DownloadManager.STATUS_PAUSED     -> KsenaxDownloadState.PAUSED
-            DownloadManager.STATUS_SUCCESSFUL -> KsenaxDownloadState.SUCCESSFUL
-            DownloadManager.STATUS_FAILED     -> KsenaxDownloadState.FAILED
-            else                              -> KsenaxDownloadState.UNKNOWN
+            DownloadManager.STATUS_PENDING -> OKxDownloadState.PENDING
+            DownloadManager.STATUS_RUNNING -> OKxDownloadState.RUNNING
+            DownloadManager.STATUS_PAUSED -> OKxDownloadState.PAUSED
+            DownloadManager.STATUS_SUCCESSFUL -> OKxDownloadState.SUCCESSFUL
+            DownloadManager.STATUS_FAILED -> OKxDownloadState.FAILED
+            else -> OKxDownloadState.UNKNOWN
         }
     }
 
-    private fun Int?.toKsenaxDownloadWaitReason():
-        KsenaxDownloadWaitReason {
+    /**
+     * Преобразует системную причину паузы в доменную.
+     */
+    private fun Int?.toKsenaxDownloadWaitReason(): OKxDownloadWaitReason {
         return when (this) {
             DownloadManager.PAUSED_WAITING_TO_RETRY ->
-                KsenaxDownloadWaitReason.WAITING_TO_RETRY
+                OKxDownloadWaitReason.WAITING_TO_RETRY
+
             DownloadManager.PAUSED_WAITING_FOR_NETWORK ->
-                KsenaxDownloadWaitReason.WAITING_FOR_NETWORK
+                OKxDownloadWaitReason.WAITING_FOR_NETWORK
+
             DownloadManager.PAUSED_QUEUED_FOR_WIFI ->
-                KsenaxDownloadWaitReason.WAITING_FOR_UNMETERED_NETWORK
+                OKxDownloadWaitReason.WAITING_FOR_UNMETERED_NETWORK
+
             else ->
-                KsenaxDownloadWaitReason.PAUSED_BY_SYSTEM
+                OKxDownloadWaitReason.PAUSED_BY_SYSTEM
         }
     }
 
     /**
-     * Безопасно читает Long-значение из cursor-а.
-     *
-     * Если колонка отсутствует или значение в ней равно `NULL`, возвращает
-     * [defaultValue]. Это защищает snapshot-сборку от различий в доступности
-     * колонок [DownloadManager] на разных версиях Android или в нестандартных
-     * состояниях загрузки.
+     * Читает Long из Cursor, подставляя значение по умолчанию
+     * при отсутствии колонки или NULL.
      */
-    private fun android.database.Cursor.getLongOrDefault(
+    private fun Cursor.getLongOrDefault(
         columnName: String,
         defaultValue: Long,
     ): Long {
         val columnIndex = getColumnIndex(columnName)
+
         return if (columnIndex >= 0 && !isNull(columnIndex)) {
             getLong(columnIndex)
         } else {
@@ -604,13 +589,11 @@ internal class AndroidModelDownloadBackend(
     }
 
     /**
-     * Безопасно читает Int-значение из cursor-а.
-     *
-     * Если колонка отсутствует или значение в ней равно `NULL`, возвращает `null`.
-     * Используется для необязательных системных reason code-ов.
+     * Читает необязательное Int-значение из Cursor.
      */
-    private fun android.database.Cursor.getIntOrNull(columnName: String): Int? {
+    private fun Cursor.getIntOrNull(columnName: String): Int? {
         val columnIndex = getColumnIndex(columnName)
+
         return if (columnIndex >= 0 && !isNull(columnIndex)) {
             getInt(columnIndex)
         } else {
@@ -618,31 +601,35 @@ internal class AndroidModelDownloadBackend(
         }
     }
 
+    /**
+     * Проверяет, что имя является одним безопасным сегментом пути.
+     */
     private fun requireSafePathSegment(
         value: String,
         argumentName: String,
     ): String {
-        require(
-            value.isNotBlank() &&
-                value != "." &&
-                value != ".." &&
-                '/' !in value &&
-                '\\' !in value &&
-                '\u0000' !in value
-        ) {
+        require(isModelPathSegment(value)) {
             "$argumentName must be a single safe path segment"
         }
 
         return value
     }
 
+    /**
+     * Разрешает дочерний путь с проверкой символической ссылки
+     * и выхода за пределы родительской директории.
+     */
     private fun resolveSafeChild(
         parent: File,
         childName: String,
     ): File {
         val canonicalParent = parent.canonicalFile
         val child = File(canonicalParent, childName)
-        require(!Files.isSymbolicLink(child.toPath())) { "Model path must not be a symbolic link" }
+
+        require(!Files.isSymbolicLink(child.toPath())) {
+            "Model path must not be a symbolic link"
+        }
+
         val canonicalChild = child.canonicalFile
         val childPrefix = canonicalParent.path + File.separator
 
@@ -654,10 +641,20 @@ internal class AndroidModelDownloadBackend(
     }
 
     private companion object {
+
+        /** Общая директория хранения моделей. */
         const val MODELS_DIRECTORY_NAME = "models"
+
+        /** Префикс временных директорий загрузки. */
         const val STAGING_DIRECTORY_NAME = ".downloads"
     }
 }
 
-/** Storage preflight failure, separate from network failure. @since 0.4 */
-internal class InsufficientModelStorageException : IOException("Insufficient model storage")
+/**
+ * Ошибка предварительной проверки доступного места для модели.
+ *
+ * @since 0.4
+ * @author Stephan Kolesnikov
+ */
+internal class InsufficientModelStorageException :
+    IOException("Insufficient model storage")

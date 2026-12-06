@@ -3,7 +3,7 @@ package com.kolesnikovprod.ksetaorch.ui.controllers
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRequest
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelResponse
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRuntimeConfig
-import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelStreamEvent
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxVoiceMessage
 import com.kolesnikovprod.ksetaorch.communication.model.transcription.KsenaxVoiceTranscriptionPrompt
@@ -32,7 +32,7 @@ class KsenaxModelRuntimeSettingsControllerTest {
     }
 }
 
-private class RecordingRuntimeSession : KsenaxModelSession {
+private class RecordingRuntimeSession : OKxModelSession {
     val configurations = mutableListOf<KsenaxModelRuntimeConfig>()
 
     override suspend fun configureRuntime(config: KsenaxModelRuntimeConfig) {

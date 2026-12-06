@@ -1,6 +1,6 @@
 package com.kolesnikovprod.ksetaorch.download
 
-import com.kolesnikovprod.ksetaorch.download.domain.SafeZipExtractor
+import com.kolesnikovprod.ksetaorch.download.infrastructure.filesystem.SafeZipExtractor
 import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.CancellationException

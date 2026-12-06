@@ -1,7 +1,7 @@
 package com.kolesnikovprod.ksetaorch.ui.helpers
 
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadTransferMetrics
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallSnapshot
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadTransferMetrics
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallSnapshot
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxInstallOverlayTarget
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxMainUiState
 import org.junit.Assert.assertEquals
@@ -79,11 +79,11 @@ class KsenaxInstallUiStateReducerTest {
         downloadId: Long,
         speedBytesPerSecond: Long,
         etaSeconds: Long?,
-    ): KsenaxInstallSnapshot {
-        return KsenaxInstallSnapshot(
+    ): OKxInstallSnapshot {
+        return OKxInstallSnapshot(
             currentDownloadId = downloadId,
             isDownloading = true,
-            transferMetrics = KsenaxDownloadTransferMetrics(
+            transferMetrics = OKxDownloadTransferMetrics(
                 averageSpeedBytesPerSecond = speedBytesPerSecond,
                 estimatedRemainingTimeSeconds = etaSeconds,
             ),

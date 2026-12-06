@@ -784,7 +784,7 @@ private class RecordingExecutor(private val result: (KsenaxToolCall) -> KsenaxTo
     override suspend fun execute(call: KsenaxToolCall): KsenaxToolResult { calls += call; return result(call) }
 }
 
-private class RecordingModelSession(functionResponses: List<KsenaxModelFunctionResponse> = emptyList(), statelessResponses: List<String> = emptyList()) : KsenaxModelSession {
+private class RecordingModelSession(functionResponses: List<KsenaxModelFunctionResponse> = emptyList(), statelessResponses: List<String> = emptyList()) : OKxModelSession {
     // Параметризованный fixture означает два отдельных ответа: выбор кода и извлечение аргументов.
     private val functionQueue = ArrayDeque(if (functionResponses.firstOrNull()?.calls?.singleOrNull()?.name == "route_planned_work") functionResponses else functionResponses.flatMap { response ->
         val call = response.calls.singleOrNull()

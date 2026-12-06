@@ -24,8 +24,8 @@ import kotlinx.serialization.json.*
  * @since 0.4
  */
 class KsenaxAgenticWorkRuntime(
-    private val plannerSession: KsenaxModelSession,
-    private val actionSession: KsenaxModelSession,
+    private val plannerSession: OKxModelSession,
+    private val actionSession: OKxModelSession,
     private val actionKits: List<KsenaxOneShotActionKit>,
     private val now: () -> ZonedDateTime = { ZonedDateTime.now() },
     private val onDiagnostic: (KsenaxWorkDiagnostic) -> Unit = {},

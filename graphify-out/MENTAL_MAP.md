@@ -64,7 +64,7 @@ flowchart TD
 | Входящий Binder | `addons/modelprovider/OpenKsenaxModelProviderService.kt` | Авторизация caller, запросы, отмена и lifecycle сервиса |
 | Авторизация caller | `addons/modelprovider/ModelProviderCallerAuthorizer.kt` | Binder UID/packages + verdict registry |
 | Модель для аддона | `addons/modelprovider/KsenaxModelGenerationEngine.kt` | Адаптация к общей session через `askStateless` |
-| Владение model engine | `communication/model/LiteRtKsenaxModelSession.kt` | Общий model runtime; контракт `KsenaxModelSession` |
+| Владение model engine | `communication/model/LiteRtKsenaxModelSession.kt` | Общий model runtime; контракт `OKxModelSession` |
 | Agentic host-чат | `ui/controllers/KsenaxAgenticWorkController.kt` | Сборка planner/action sessions, workspace и action kits |
 | Маршрутизация действий | `communication/work/runtime/KsenaxAgenticWorkRuntime.kt` | FunctionGemma routing, fast path, G4 planning, action kits |
 | Basic / temporaric | `communication/orchestration/basechat/` | Разные режимы общения с model session |
@@ -107,7 +107,7 @@ flowchart TD
 graphify query "KsenaxModelGenerationEngine KsenaxModelSession" --depth 1 --budget 1500
 graphify explain "OKxChatDatabase"
 graphify path "ModelProviderCallerAuthorizer" "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/registry/AddonRegistry.kt::AddonRegistry"
-graphify path "app/src/main/java/com/kolesnikovprod/ksetaorch/KsenaxAndroidApplication.kt::KsenaxAndroidApplication" "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/LiteRtKsenaxModelSession.kt::LiteRtKsenaxModelSession"
+graphify path "app/src/main/java/com/kolesnikovprod/ksetaorch/KsenaxAndroidApplication.kt::KsenaxAndroidApplication" "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/model/LiteRtModelSession.kt::LiteRtKsenaxModelSession"
 ```
 
 При неоднозначном имени используй `путь::символ` или ID из результата.

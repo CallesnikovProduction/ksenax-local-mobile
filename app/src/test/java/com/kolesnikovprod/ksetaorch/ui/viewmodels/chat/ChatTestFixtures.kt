@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.*
  * @author Stephan Kolesnikov
  * @since 0.4
  */
-internal class ChatTestSession : KsenaxModelSession {
+internal class ChatTestSession : OKxModelSession {
     val persistent = mutableListOf<KsenaxModelRequest>()
     val ephemeral = mutableListOf<String>()
     var resets = 0

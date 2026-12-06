@@ -19,7 +19,7 @@ import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRequest
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelContextBudget
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelResponse
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelAudioInputCapability
-import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSessionCapabilities
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRuntimeConfig
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelStreamEvent
@@ -28,7 +28,6 @@ import com.kolesnikovprod.ksetaorch.communication.model.KsenaxVoiceMessage
 import com.kolesnikovprod.ksetaorch.communication.model.transcription.KsenaxVoiceTranscriptionPrompt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.sync.Mutex
@@ -38,24 +37,25 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.io.File
 
+/**
+ * **Задаёт коэффициент перевода наносекунд в миллисекунды.**
+ *
+ * @since 0.4
+ * @author Stephan Kolesnikov
+ */
 private const val NANOSECONDS_PER_MILLISECOND = 1_000_000L
 
 /**
- * Внутренний LiteRT-LM engine для публичного фасада
- * [com.kolesnikovprod.ksetaorch.communication.model.LiteRtKsenaxModelSession].
+ * **Реализует модельную сессию на базе LiteRT-LM.**
  *
- * Класс держит один долгоживущий [Engine] и одну активную [Conversation] для
- * persistent-чата. Агентный маршрутизатор и расшифровка голоса используют одноразовые
- * чаты, чтобы прошлые ответы модели не попадали в следующий запрос (и не засирали контекст).
+ * Управляет Engine, persistent conversation и изолированными запросами.
+ * Сериализует inference и не исполняет инструменты или UI-действия.
  *
- * [engineMutex] защищает загрузку и закрытие engine. [convMutex] защищает
- * persistent conversation, потому что один объект conversation нельзя считать
- * безопасным для параллельных `sendMessage`.
+ * @param modelPath путь к файлу модели `.litertlm`.
+ * @param cacheDirPath директория кэша runtime.
+ * @param audioBackend необязательный бэкенд аудиовхода.
+ * @param initialRuntimeConfig исходная конфигурация runtime.
  *
- * Реализация не парсит ответы, не применяет политик и не исполняет tools. Она
- * возвращает сырой текст модели в [KsenaxModelResponse].
- *
- * @param modelPath путь к `.litertlm` модели.
  * @since 0.2
  * @author Stephan Kolesnikov
  */
@@ -64,14 +64,34 @@ internal class LiteRtModelSessionEngine(
     private val cacheDirPath: String,
     private val audioBackend: KsenaxLiteRtAudioBackend?,
     initialRuntimeConfig: KsenaxModelRuntimeConfig,
-) : KsenaxModelSession {
+) : OKxModelSession {
 
+    /**
+     * **Хранит принятую конфигурацию runtime.**
+     *
+     * Обновляется при [configureRuntime] после освобождения прежнего Engine.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     @Volatile
     private var configuredRuntime: KsenaxModelRuntimeConfig = initialRuntimeConfig
 
+    /**
+     * **Возвращает текущую конфигурацию runtime.**
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override val runtimeConfig: KsenaxModelRuntimeConfig
         get() = configuredRuntime
 
+    /**
+     * **Объявляет поддержку аудиовхода в зависимости от бэкенда.**
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override val capabilities: KsenaxModelSessionCapabilities =
         KsenaxModelSessionCapabilities(
             audioInput = if (audioBackend == null) {
@@ -91,60 +111,88 @@ internal class LiteRtModelSessionEngine(
     }
 
     /**
-     * Загруженный LiteRT-LM runtime.
+     * **Хранит загруженный экземпляр LiteRT-LM Engine.**
      *
-     * Пока [engine] не равен `null`, модель уже поднята и может создавать
-     * conversation без повторной загрузки `.litertlm` файла.
+     * Создаётся лениво и переиспользуется между запросами.
+     *
+     * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private var engine: Engine? = null
 
     /**
-     * Conversation для обычного chat-режима.
+     * **Хранит conversation обычного чата с историей.**
      *
-     * Router и voice transcription не используют это поле: они создают
-     * одноразовую conversation на каждый запрос.
+     * Технические one-shot запросы используют отдельные conversation.
+     *
+     * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private var activeConversation: Conversation? = null
 
     /**
-     * System instruction, с которой создана [activeConversation].
+     * **Запоминает системную инструкцию активного диалога.**
      *
-     * При смене instruction session создаёт новую persistent conversation,
-     * чтобы история чата не продолжалась под другим системным контрактом.
+     * Изменение инструкции требует новой persistent conversation.
+     *
+     * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private var activeConversationSystemInstruction: String? = null
 
     /**
-     * Защищает [activeConversation] и [activeConversationSystemInstruction].
+     * **Сериализует доступ к persistent conversation.**
      *
-     * Persistent conversation хранит историю, поэтому параллельные `sendMessage`
-     * могут перемешать порядок сообщений.
+     * Предотвращает одновременное изменение истории диалога.
      *
      * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private val convMutex = Mutex()
 
     /**
-     * Не даёт одному LiteRT engine одновременно выполнять chat-generation и
-     * Gemma speech-to-text. Vosk работает вне этого mutex.
+     * **Сериализует inference на одном Engine.**
+     *
+     * Исключает одновременную генерацию и модельную транскрипцию.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
      */
     private val inferenceMutex = Mutex()
 
     /**
-     * Защищает создание и закрытие [engine].
+     * **Защищает создание и закрытие Engine.**
      *
-     * Без этого два параллельных запроса могут одновременно увидеть
-     * `engine == null` и начать двойную загрузку модели.
+     * Предотвращает параллельную инициализацию модели.
      *
      * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private val engineMutex = Mutex()
 
+    /**
+     * **Подготавливает Engine к выполнению запросов.**
+     *
+     * Повторный вызов переиспользует уже загруженную модель.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override suspend fun initializeEngine() {
         // Публичный lifecycle-метод оставляет всю защиту от гонок в одном месте.
         initEngineIfNeeded()
     }
 
+    /**
+     * **Применяет конфигурацию после завершения текущих операций.**
+     *
+     * Сбрасывает conversation и Engine; повторная загрузка выполняется лениво.
+     *
+     * @param config новая конфигурация runtime.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override suspend fun configureRuntime(config: KsenaxModelRuntimeConfig) {
         if (configuredRuntime == config) return
 
@@ -163,15 +211,9 @@ internal class LiteRtModelSessionEngine(
     }
 
     /**
-     * Загружает LiteRT-LM engine один раз на lifetime этой session.
+     * **Лениво создаёт и инициализирует LiteRT-LM Engine.**
      *
-     * Метод можно вызывать перед каждым запросом. Первый вызов создаёт cache
-     * directory, собирает [EngineConfig], инициализирует [Engine] и сохраняет
-     * ссылку. Следующие вызовы сразу выходят.
-     *
-     * [engineMutex] не даёт двум корутинам одновременно создать два engine.
-     * Тяжёлая работа уходит в [Dispatchers.Default], чтобы не блокировать
-     * caller thread.
+     * Проверяет пути и защищает загрузку [engineMutex].
      *
      * @since 0.2
      * @author Stephan Kolesnikov
@@ -207,6 +249,17 @@ internal class LiteRtModelSessionEngine(
         }
     }
 
+    /**
+     * **Выполняет изолированный запрос без истории.**
+     *
+     * Проверяет профиль и бюджет, затем создаёт одноразовую conversation.
+     *
+     * @param request запрос маршрутизатора, генерации текста или транскрипции.
+     * @return полный ответ модели с задержкой.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override suspend fun askStateless(
         request: KsenaxModelRequest,
     ): KsenaxModelResponse {
@@ -267,7 +320,7 @@ internal class LiteRtModelSessionEngine(
                     }
                 }
                 val latencyMs = (System.nanoTime() - startedAtNanos) /
-                    NANOSECONDS_PER_MILLISECOND
+                        NANOSECONDS_PER_MILLISECOND
 
                 KsenaxModelResponse(
                     text      = text.trim(),
@@ -278,6 +331,17 @@ internal class LiteRtModelSessionEngine(
         }
     }
 
+    /**
+     * **Возвращает полный ответ из потокового persistent-запроса.**
+     *
+     * Собирает [streamPersistent] до завершающего события.
+     *
+     * @param request запрос обычного чата.
+     * @return итоговый ответ модели.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override suspend fun askPersistent(
         request: KsenaxModelRequest,
     ): KsenaxModelResponse {
@@ -294,6 +358,17 @@ internal class LiteRtModelSessionEngine(
         }
     }
 
+    /**
+     * **Потоково генерирует ответ с сохранением истории.**
+     *
+     * Изолирует доступ к conversation; при ошибке сбрасывает её состояние.
+     *
+     * @param request запрос обычного чата.
+     * @return холодный поток текстовых фрагментов и итогового ответа.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override fun streamPersistent(
         request: KsenaxModelRequest,
     ): Flow<KsenaxModelStreamEvent> = flow {
@@ -309,7 +384,7 @@ internal class LiteRtModelSessionEngine(
                 if (request.replacePersistentContext) {
                     contextBudget().requireConservativeInput(
                         request.systemInstruction.toByteArray(Charsets.UTF_8).size.toLong() +
-                            request.prompt.toByteArray(Charsets.UTF_8).size,
+                                request.prompt.toByteArray(Charsets.UTF_8).size,
                     )
                 }
                 initEngineIfNeeded()
@@ -342,7 +417,7 @@ internal class LiteRtModelSessionEngine(
                         response = KsenaxModelResponse(
                             text = responseText.toString().trim(),
                             latencyMs = (System.nanoTime() - startedAtNanos) /
-                                NANOSECONDS_PER_MILLISECOND,
+                                    NANOSECONDS_PER_MILLISECOND,
                             profile = request.profile,
                         ),
                     )
@@ -351,16 +426,27 @@ internal class LiteRtModelSessionEngine(
         }
     }.flowOn(Dispatchers.Default)
 
+    /**
+     * **Выполняет нативный function calling без исполнения инструментов.**
+     *
+     * Создаёт отдельную conversation с ограниченной декодировкой и собирает tool calls.
+     *
+     * @param request инструкции и объявления функций.
+     * @return обнаруженные вызовы и задержка обработки.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override suspend fun askFunctions(
         request: KsenaxModelFunctionRequest,
     ): KsenaxModelFunctionResponse = withContext(Dispatchers.Default) {
         val rawBytes = request.systemInstruction.toByteArray(Charsets.UTF_8).size.toLong() +
-            request.userMessage.toByteArray(Charsets.UTF_8).size +
-            request.functions.sumOf { declaration ->
-                declaration.name.toByteArray(Charsets.UTF_8).size.toLong() +
-                    declaration.description.toByteArray(Charsets.UTF_8).size +
-                    (declaration.parametersJson?.toByteArray(Charsets.UTF_8)?.size ?: 0)
-            }
+                request.userMessage.toByteArray(Charsets.UTF_8).size +
+                request.functions.sumOf { declaration ->
+                    declaration.name.toByteArray(Charsets.UTF_8).size.toLong() +
+                            declaration.description.toByteArray(Charsets.UTF_8).size +
+                            (declaration.parametersJson?.toByteArray(Charsets.UTF_8)?.size ?: 0)
+                }
         contextBudget().requireInputPayload(rawBytes)
         inferenceMutex.withLock {
             contextBudget().requireInputPayload(rawBytes)
@@ -369,7 +455,9 @@ internal class LiteRtModelSessionEngine(
             NativeConversationFactory.create(requireNotNullEngine(),
                 ConversationConfig(
                     systemInstruction = Contents.of(request.systemInstruction),
-                    tools = request.functions.map { tool(FunctionCallAdapter(it)) },
+                    tools = request.functions.map {
+                        tool(FunctionCallAdapter(it))
+                    },
                     automaticToolCalling = false,
                     samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
                 ),
@@ -399,6 +487,17 @@ internal class LiteRtModelSessionEngine(
         }
     }
 
+    /**
+     * **Потоково обрабатывает текст без системной инструкции и истории.**
+     *
+     * Каждый сбор Flow создаёт и закрывает отдельную conversation.
+     *
+     * @param userText исходный пользовательский запрос.
+     * @return поток событий генерации.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override fun streamEphemeral(
         userText: String,
     ): Flow<KsenaxModelStreamEvent> = flow {
@@ -441,7 +540,7 @@ internal class LiteRtModelSessionEngine(
                     response = KsenaxModelResponse(
                         text = responseText.toString().trim(),
                         latencyMs = (System.nanoTime() - startedAtNanos) /
-                            NANOSECONDS_PER_MILLISECOND,
+                                NANOSECONDS_PER_MILLISECOND,
                         profile = KsenaxModelTaskProfile.CHAT,
                     ),
                 ),
@@ -449,6 +548,18 @@ internal class LiteRtModelSessionEngine(
         }
     }.flowOn(Dispatchers.Default)
 
+    /**
+     * **Транскрибирует аудио через stateless inference.**
+     *
+     * Проверяет поддержку аудиовхода и формирует запрос транскрипции.
+     *
+     * @param voiceMessage аудиосообщение для распознавания.
+     * @param prompt инструкции транскрипции.
+     * @return текстовый результат модели.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override suspend fun transcribe(
         voiceMessage: KsenaxVoiceMessage,
         prompt      : KsenaxVoiceTranscriptionPrompt,
@@ -467,6 +578,12 @@ internal class LiteRtModelSessionEngine(
         )
     }
 
+    /**
+     * **Сбрасывает историю чата, сохраняя загруженный Engine.**
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override suspend fun resetPersistentConversation() {
         // Engine остаётся прогретым, очищается только chat history.
         convMutex.withLock {
@@ -474,6 +591,14 @@ internal class LiteRtModelSessionEngine(
         }
     }
 
+    /**
+     * **Закрывает conversation и освобождает Engine.**
+     *
+     * Синхронизирует завершение с текущими запросами.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     override suspend fun close() {
         convMutex.withLock {
             inferenceMutex.withLock {
@@ -487,32 +612,49 @@ internal class LiteRtModelSessionEngine(
     }
 
     /**
-     * Возвращает активный [Engine] или падает с понятной ошибкой.
+     * **Возвращает инициализированный Engine.**
      *
-     * Ошибка означает нарушение lifecycle: caller вызвал helper до
-     * [initEngineIfNeeded] или после [close].
+     * Отклоняет обращение, если модель ещё не загружена.
      *
      * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private fun requireNotNullEngine(): Engine = requireNotNull(engine) {
         "LiteRT-LM Engine is not initialized"
     }
 
+    /**
+     * **Создаёт бюджет контекста из текущей конфигурации.**
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     private fun contextBudget(): KsenaxModelContextBudget =
         KsenaxModelContextBudget.fromRuntime(configuredRuntime)
 
+    /**
+     * **Проверяет суммарный размер текстового ввода.**
+     *
+     * Использует консервативную оценку по UTF-8.
+     *
+     * @param parts текстовые части запроса.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     private fun requireInputMemoryBudget(vararg parts: String) {
-        contextBudget().requireInputPayload(parts.sumOf { it.toByteArray(Charsets.UTF_8).size.toLong() })
+        contextBudget().requireInputPayload(parts.sumOf {
+            it.toByteArray(Charsets.UTF_8).size.toLong()
+        })
     }
 
     /**
-     * Проверяет пути перед созданием LiteRT-LM engine.
+     * **Проверяет файл модели и доступность каталога кэша.**
      *
-     * Constructor проверяет только пустые строки. Этот helper проверяет файловую
-     * систему ближе к моменту запуска, когда модель уже должна быть скачана и
-     * провалидирована download-слоем.
+     * При необходимости создаёт каталог перед инициализацией Engine.
      *
      * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private fun validateEnginePaths() {
         val modelFile = File(modelPath)
@@ -539,13 +681,15 @@ internal class LiteRtModelSessionEngine(
     }
 
     /**
-     * Создаёт LiteRT-LM conversation с указанной system instruction.
+     * **Создаёт conversation с заданной системной инструкцией.**
      *
-     * Stateless-запросы получают новую conversation на каждый вызов.
-     * Persistent chat использует этот helper только при первом сообщении или
-     * после смены system instruction.
+     * Использует общую фабрику для безопасной настройки SDK.
+     *
+     * @param systemInstruction инструкция модели.
+     * @return новая conversation.
      *
      * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private fun createConversation(systemInstruction: String): Conversation =
         NativeConversationFactory.create(requireNotNullEngine(),
@@ -555,15 +699,15 @@ internal class LiteRtModelSessionEngine(
         )
 
     /**
-     * Возвращает active persistent conversation для chat-режима.
+     * **Возвращает подходящую persistent conversation.**
      *
-     * Если system instruction не менялась, метод переиспользует conversation и
-     * сохраняет её историю. Если instruction поменялась, метод создаёт новую
-     * conversation, потому что старая история собрана под другой системный
-     * контракт.
-     * Полный снимок request.replacePersistentContext всегда заменяет старый KV.
+     * Переиспользует историю только при совместимом запросе; иначе пересоздаёт её.
+     *
+     * @param request текущий запрос чата.
+     * @return активная conversation.
      *
      * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private fun getOrCreateActiveConversation(request: KsenaxModelRequest): Conversation {
         val existingConversation = activeConversation
@@ -583,11 +727,12 @@ internal class LiteRtModelSessionEngine(
     }
 
     /**
-     * Закрывает persistent conversation и забывает связанную system instruction.
+     * **Закрывает conversation и сбрасывает её системную инструкцию.**
      *
-     * Вызывающий код должен уже удерживать [convMutex].
+     * Вызывается при удержании [convMutex].
      *
      * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private fun clearActiveConversation() {
         val conversation = activeConversation
@@ -597,11 +742,11 @@ internal class LiteRtModelSessionEngine(
     }
 
     /**
-     * Проверяет request для one-shot model call.
+     * **Проверяет допустимость запроса для one-shot режима.**
      *
-     * Stateless путь принимает router-запросы, addon text generation и
-     * voice transcription. Chat отклоняется здесь, чтобы обычная переписка не
-     * потеряла историю из-за случайного вызова [askStateless].
+     * Отклоняет CHAT и несовместимые поля запроса.
+     *
+     * @param request проверяемый запрос.
      *
      * @since 0.2
      * @author Stephan Kolesnikov
@@ -633,11 +778,11 @@ internal class LiteRtModelSessionEngine(
     }
 
     /**
-     * Проверяет request для persistent conversation.
+     * **Проверяет запрос постоянного диалога.**
      *
-     * Persistent путь принимает только [KsenaxModelTaskProfile.CHAT].
-     * Audio payload и router-запросы должны идти через stateless API, иначе
-     * chat history начнёт смешиваться с техническими prompt-контрактами.
+     * Допускает только CHAT с текстом и системной инструкцией.
+     *
+     * @param request проверяемый запрос.
      *
      * @since 0.2
      * @author Stephan Kolesnikov
@@ -652,13 +797,12 @@ internal class LiteRtModelSessionEngine(
     }
 
     /**
-     * Проверяет system instruction в model request.
+     * **Требует непустую системную инструкцию.**
      *
-     * Пустая instruction ломает разделение режимов: router теряет контракт
-     * ответа, chat теряет роль ассистента, voice transcription теряет язык и
-     * формат результата.
+     * @param request проверяемый запрос.
      *
      * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private fun requireSystemInstruction(request: KsenaxModelRequest) {
         require(request.systemInstruction.isNotBlank()) {
@@ -667,12 +811,12 @@ internal class LiteRtModelSessionEngine(
     }
 
     /**
-     * Проверяет user/model prompt в request.
+     * **Требует непустой текст запроса.**
      *
-     * Для router-а это полный prompt-контракт. Для chat-а это сообщение
-     * пользователя. Для voice transcription это инструкция к аудио.
+     * @param request проверяемый запрос.
      *
      * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private fun requirePrompt(request: KsenaxModelRequest) {
         require(request.prompt.isNotBlank()) {
@@ -681,12 +825,12 @@ internal class LiteRtModelSessionEngine(
     }
 
     /**
-     * Запрещает audio payload там, где session ждёт только текст.
+     * **Запрещает аудиоданные в текстовых запросах.**
      *
-     * Router и chat не должны принимать [KsenaxVoiceMessage]. Голос сначала
-     * проходит через [transcribe], а дальше в систему уходит обычный текст.
+     * @param request проверяемый запрос.
      *
      * @since 0.2
+     * @author Stephan Kolesnikov
      */
     private fun requireNoVoiceMessage(request: KsenaxModelRequest) {
         require(request.voiceMessage == null) {
@@ -695,14 +839,18 @@ internal class LiteRtModelSessionEngine(
     }
 
     /**
-     * Проверяет audio payload для voice transcription.
+     * **Проверяет аудиовход и метаданные транскрипции.**
      *
-     * Модель получает файл через LiteRT-LM [Content.AudioFile], поэтому файл
-     * должен существовать, читаться и содержать байты.
+     * Проверяет поддержку аудио, файл и положительные значения метаданных.
+     *
+     * @param request запрос с аудиосообщением.
      *
      * @since 0.2
+     * @author Stephan Kolesnikov
      */
-    private fun requireVoiceMessage(request: KsenaxModelRequest) {
+    private fun requireVoiceMessage(
+        request: KsenaxModelRequest
+    ) {
         check(capabilities.supportsAudioInput) {
             "VOICE_TRANSCRIPTION requires an enabled audio backend."
         }
@@ -735,23 +883,55 @@ internal class LiteRtModelSessionEngine(
         }
     }
 
+    /**
+     * **Преобразует конфигурацию аудиобэкенда в тип LiteRT.**
+     *
+     * @return соответствующий бэкенд SDK.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     private fun KsenaxLiteRtAudioBackend.toLiteRtBackend(): Backend =
         when (this) {
             KsenaxLiteRtAudioBackend.CPU -> Backend.CPU()
         }
 }
 
-/** SDK 0.13.1 захватывает общий флаг grammar при создании Conversation.
- * Сериализуем только создание: FG получает grammar, обычный текст — нет.
- * Inference разных engines не удерживает этот lock.
- * @author Stephan Kolesnikov
+/**
+ * **Сериализует создание conversation с экспериментальным флагом SDK.**
+ *
+ * Временно устанавливает режим constrained decoding и восстанавливает прежнее значение.
+ * Не блокирует inference после создания conversation.
+ *
  * @since 0.4
+ * @author Stephan Kolesnikov
  */
 @OptIn(ExperimentalApi::class)
 private object NativeConversationFactory {
+    /**
+     * **Защищает глобальный флаг SDK при создании conversation.**
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
     private val creationLock = Any()
 
-    fun create(engine: Engine, config: ConversationConfig, constrainedFunctions: Boolean = false): Conversation =
+    /**
+     * **Создаёт conversation с нужным режимом constrained decoding.**
+     *
+     * @param engine загруженный Engine.
+     * @param config конфигурация conversation.
+     * @param constrainedFunctions включает ограниченное декодирование функций.
+     * @return новая conversation.
+     *
+     * @since 0.4
+     * @author Stephan Kolesnikov
+     */
+    fun create(
+        engine: Engine,
+        config: ConversationConfig,
+        constrainedFunctions: Boolean = false
+    ): Conversation =
         synchronized(creationLock) {
             val previous = ExperimentalFlags.enableConversationConstrainedDecoding
             ExperimentalFlags.enableConversationConstrainedDecoding = constrainedFunctions

@@ -2,7 +2,7 @@ package com.kolesnikovprod.ksetaorch.communication.orchestration.basechat
 
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRequest
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelResponse
-import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelStreamEvent
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelTaskProfile
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxVoiceMessage
@@ -49,7 +49,7 @@ class KsenaxTemporaricChatCoordinatorTest {
     }
 }
 
-private class RecordingModelSession : KsenaxModelSession {
+private class RecordingModelSession : OKxModelSession {
     var wasInitialized = false
     var persistentCalls = 0
     var statelessCalls = 0

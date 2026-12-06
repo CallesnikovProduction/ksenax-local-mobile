@@ -2,7 +2,7 @@ package com.kolesnikovprod.ksetaorch.communication.orchestration.basechat
 
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRequest
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelContextBudget
-import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelTaskProfile
 import kotlinx.coroutines.flow.Flow
 
@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.Flow
  * @author Stephan Kolesnikov
  */
 class KsenaxBasicChatCoordinator(
-    private val modelSession: KsenaxModelSession,
+    private val modelSession: OKxModelSession,
     private val systemInstruction: String = DEFAULT_CHAT_SYSTEM_INSTRUCTION,
 ) {
 
@@ -54,7 +54,7 @@ class KsenaxBasicChatCoordinator(
      * синхронизации состояния.
      *
      * Для остановки генерации ViewModel отменяет корутину, которая собирает
-     * этот Flow. Отмена доходит до LiteRT-LM через [KsenaxModelSession].
+     * этот Flow. Отмена доходит до LiteRT-LM через [OKxModelSession].
      * Текущая версия runtime не гарантирует откат частичного turn-а, поэтому
      * после отмены следующий запрос начинает новую persistent conversation.
      *

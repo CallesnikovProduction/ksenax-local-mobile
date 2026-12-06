@@ -6,7 +6,7 @@ package com.kolesnikovprod.ksetaorch.communication.model
  * [TextDelta] приносит очередной фрагмент текста. [Completed] завершает один
  * model turn и содержит полный ответ вместе с итоговой задержкой.
  *
- * События относятся к одному вызову [KsenaxModelSession.streamPersistent] и
+ * События относятся к одному вызову [OKxModelSession.streamPersistent] и
  * приходят в порядке генерации.
  *
  * @since 0.2

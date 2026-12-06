@@ -3,9 +3,9 @@ package com.kolesnikovprod.ksetaorch.clean
 import android.content.Context
 import android.os.Process
 import androidx.core.content.edit
-import com.kolesnikovprod.ksetaorch.download.contracts.KsenaxDownloadGateway
-import com.kolesnikovprod.ksetaorch.download.domain.FileTreeDeleter
-import com.kolesnikovprod.ksetaorch.download.domain.usecases.KsenaxGemma4E2BInstallUseCase
+import com.kolesnikovprod.ksetaorch.download.contracts.OKxDownloadGateway
+import com.kolesnikovprod.ksetaorch.download.infrastructure.filesystem.FileTreeDeleter
+import com.kolesnikovprod.ksetaorch.download.usecase.OKxGemma4E2BInstallUseCase
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -25,8 +25,8 @@ import kotlin.system.exitProcess
  */
 class KsenaxRuntimeCacheCleanupManager(
     context: Context,
-    private val installUsecase: KsenaxGemma4E2BInstallUseCase =
-        KsenaxGemma4E2BInstallUseCase(context.applicationContext),
+    private val installUsecase: OKxGemma4E2BInstallUseCase =
+        OKxGemma4E2BInstallUseCase(context.applicationContext),
 ) {
     private val appContext = context.applicationContext
 
@@ -148,7 +148,7 @@ class KsenaxRuntimeCacheCleanupManager(
             appContext.getExternalFilesDir(null)?.canonicalFile
         }.getOrNull() ?: return false
 
-        return canonicalDirectory.name == KsenaxDownloadGateway.RUNTIME_CACHE_DIRECTORY_NAME &&
+        return canonicalDirectory.name == OKxDownloadGateway.RUNTIME_CACHE_DIRECTORY_NAME &&
             canonicalDirectory.startsWith(canonicalExternalFiles)
     }
 

@@ -17,7 +17,7 @@ UI-state и сам helper. Изменять только минимально н
 
 - `KsenaxInstallCoordinatorSelector` хранит соответствие между
   `KsenaxInstallOverlayTarget` и нужным
-  `KsenaxModelInstallCoordinator`, чтобы `ViewModel` не держала прямой
+  `OKxModelInstallCoordinator`, чтобы `ViewModel` не держала прямой
   `when`-маппинг Gemma/FunctionGemma/Vosk. Он не запускает скачивание сам.
 - `KsenaxInstallUiStateReducer` читает и заменяет install snapshot для
   выбранной цели и выполняет чистые переходы overlay-состояния. Он не
@@ -86,11 +86,11 @@ download скрывает Android download mechanics.
 `ViewModel` и относящиеся к ней helpers могут знать верхний install-слой:
 
 ```kotlin
-import com.kolesnikovprod.ksetaorch.download.KsenaxModelInstallCoordinator
-import com.kolesnikovprod.ksetaorch.download.contracts.KsenaxModelInstallUseCase
+import com.kolesnikovprod.ksetaorch.download.OKxModelInstallCoordinator
+import com.kolesnikovprod.ksetaorch.download.contracts.OKxModelInstallUseCase
 import com.kolesnikovprod.ksetaorch.download.domain.CoordinatorFileCheckState
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallSnapshot
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallTarget
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallSnapshot
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallTarget
 import com.kolesnikovprod.ksetaorch.download.domain.KsenaxInstallTargetPurpose
 import com.kolesnikovprod.ksetaorch.download.domain.usecases.Gemma4E2BInstallUseCase
 import com.kolesnikovprod.ksetaorch.download.domain.usecases.VoskRuSmallInstallUseCase
@@ -99,10 +99,10 @@ import com.kolesnikovprod.ksetaorch.download.domain.usecases.VoskRuSmallInstallU
 Ожидаемая публичная поверхность находится в следующих частях download-контура:
 
 ```text
-download/KsenaxModelInstallCoordinator.kt
-download/contracts/KsenaxModelInstallUseCase.kt
-download/domain/KsenaxInstallSnapshot.kt
-download/domain/KsenaxInstallTarget.kt
+download/OKxModelInstallCoordinator.kt
+download/contracts/OKxModelInstallUseCase.kt
+download/domain/OKxInstallSnapshot.kt
+download/domain/OKxInstallTarget.kt
 download/domain/usecases/Gemma4E2BInstallUseCase.kt
 download/domain/usecases/VoskRuSmallInstallUseCase.kt
 ```
@@ -175,7 +175,7 @@ downloadId persistence and interpretation
 
 ## Контракт coordinator-а
 
-`KsenaxModelInstallCoordinator` превращает жизненный цикл установки в
+`OKxModelInstallCoordinator` превращает жизненный цикл установки в
 безопасное состояние экрана. Его поверхность для `ViewModel`:
 
 ```kotlin
@@ -261,7 +261,7 @@ fun onVoskInstallClick() {
 gemmaInstallSnapshot = nextSnapshot
 ```
 
-## `KsenaxInstallSnapshot` — UI-язык install-контура
+## `OKxInstallSnapshot` — UI-язык install-контура
 
 Главный DTO между `download` и `ViewModel`:
 
@@ -381,7 +381,7 @@ models/vosk
 
 ## Target-aware UI
 
-Несколько установок нужно различать через `KsenaxInstallTarget`, а не через
+Несколько установок нужно различать через `OKxInstallTarget`, а не через
 имена файлов:
 
 ```kotlin

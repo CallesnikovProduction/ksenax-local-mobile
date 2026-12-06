@@ -257,7 +257,7 @@
 
 ## Surprising Connections
 
-- Addon Model Provider и host-чаты зависят от общего `KsenaxModelSession`.
+- Addon Model Provider и host-чаты зависят от общего `OKxModelSession`.
 - `ModelProviderCallerAuthorizer` ссылается на `AddonRegistry`; это мост IPC и verdict.
 - `KsenaxAgenticWorkController` соединяет model sessions и builtin action kits.
 

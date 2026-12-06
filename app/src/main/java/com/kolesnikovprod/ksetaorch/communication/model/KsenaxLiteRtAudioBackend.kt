@@ -1,7 +1,7 @@
 package com.kolesnikovprod.ksetaorch.communication.model
 
 /**
- * Поддерживаемый backend аудиовхода для [LiteRtKsenaxModelSession].
+ * Поддерживаемый backend аудиовхода для [LiteRtModelSession].
  *
  * Сам факт наличия значения означает, что сессия создаётся с поддержкой audio
  * input. `null` в параметре `audioBackend` означает text-only runtime.

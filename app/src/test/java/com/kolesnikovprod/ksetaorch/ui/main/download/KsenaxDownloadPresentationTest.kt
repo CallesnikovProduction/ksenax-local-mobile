@@ -1,9 +1,9 @@
 package com.kolesnikovprod.ksetaorch.ui.main.download
 
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadTransferMetrics
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadState
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadWaitReason
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallSnapshot
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadTransferMetrics
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadState
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadWaitReason
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallSnapshot
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxInstallOverlayTarget
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxMainUiState
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxModelDownloadOverlayState
@@ -19,7 +19,7 @@ class KsenaxDownloadPresentationTest {
     @Test
     fun rawBytesAreFormattedWithRequestedLocale() {
         val text = formatTransferredBytes(
-            metrics = KsenaxDownloadTransferMetrics(
+            metrics = OKxDownloadTransferMetrics(
                 downloadedBytes = 6_100_000_000L,
                 totalBytes = 10_000_000_000L,
             ),
@@ -34,7 +34,7 @@ class KsenaxDownloadPresentationTest {
         assertEquals(
             "ETA 4:20",
             formatDownloadEta(
-                KsenaxDownloadTransferMetrics(
+                OKxDownloadTransferMetrics(
                     estimatedRemainingTimeSeconds = 260L,
                 ),
             ),
@@ -48,11 +48,11 @@ class KsenaxDownloadPresentationTest {
                 KsenaxInstallOverlayTarget.Gemma4E2B,
             modelDownloadOverlayState =
                 KsenaxModelDownloadOverlayState.Progress,
-            gemmaInstallSnapshot = KsenaxInstallSnapshot(
+            gemmaInstallSnapshot = OKxInstallSnapshot(
                 isDownloading = false,
                 isValidating = true,
                 downloadProgress = 1f,
-                transferMetrics = KsenaxDownloadTransferMetrics(
+                transferMetrics = OKxDownloadTransferMetrics(
                     downloadedBytes = 10_000_000_000L,
                     totalBytes = 10_000_000_000L,
                     averageSpeedBytesPerSecond = 12_400_000L,
@@ -79,13 +79,13 @@ class KsenaxDownloadPresentationTest {
                 KsenaxInstallOverlayTarget.Gemma4E2B,
             modelDownloadOverlayState =
                 KsenaxModelDownloadOverlayState.Progress,
-            gemmaInstallSnapshot = KsenaxInstallSnapshot(
+            gemmaInstallSnapshot = OKxInstallSnapshot(
                 currentDownloadId = 42L,
                 isDownloading = true,
-                downloadState = KsenaxDownloadState.PAUSED,
+                downloadState = OKxDownloadState.PAUSED,
                 downloadWaitReason =
-                    KsenaxDownloadWaitReason.WAITING_FOR_UNMETERED_NETWORK,
-                transferMetrics = KsenaxDownloadTransferMetrics(
+                    OKxDownloadWaitReason.WAITING_FOR_UNMETERED_NETWORK,
+                transferMetrics = OKxDownloadTransferMetrics(
                     downloadedBytes = 100L,
                     totalBytes = 200L,
                     averageSpeedBytesPerSecond = 12_400_000L,
@@ -108,7 +108,7 @@ class KsenaxDownloadPresentationTest {
         assertEquals(
             "скачивание файлов модели",
             downloadStageDescription(
-                state = KsenaxDownloadState.RUNNING,
+                state = OKxDownloadState.RUNNING,
                 waitReason = null,
             ),
         )
@@ -121,7 +121,7 @@ class KsenaxDownloadPresentationTest {
                 KsenaxInstallOverlayTarget.Gemma4E2B,
             modelDownloadOverlayState =
                 KsenaxModelDownloadOverlayState.Completed,
-            gemmaInstallSnapshot = KsenaxInstallSnapshot(
+            gemmaInstallSnapshot = OKxInstallSnapshot(
                 isInstalled = true,
                 downloadProgress = 1f,
             ),
@@ -141,10 +141,10 @@ class KsenaxDownloadPresentationTest {
             modelDownloadOverlayState =
                 KsenaxModelDownloadOverlayState.Progress,
             isActiveDownloadStalled = true,
-            gemmaInstallSnapshot = KsenaxInstallSnapshot(
+            gemmaInstallSnapshot = OKxInstallSnapshot(
                 currentDownloadId = 42L,
                 isDownloading = true,
-                downloadState = KsenaxDownloadState.RUNNING,
+                downloadState = OKxDownloadState.RUNNING,
             ),
         ).activeDownloadPresentation()
 

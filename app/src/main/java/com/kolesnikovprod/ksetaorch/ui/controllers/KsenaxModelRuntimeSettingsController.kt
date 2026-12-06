@@ -1,7 +1,7 @@
 package com.kolesnikovprod.ksetaorch.ui.controllers
 
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRuntimeConfig
-import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -18,7 +18,7 @@ import kotlinx.coroutines.sync.withLock
  * @author Stephan Kolesnikov
  */
 class KsenaxModelRuntimeSettingsController(
-    private val responseModelSessions: List<KsenaxModelSession>,
+    private val responseModelSessions: List<OKxModelSession>,
 ) {
 
     private val configurationMutex = Mutex()

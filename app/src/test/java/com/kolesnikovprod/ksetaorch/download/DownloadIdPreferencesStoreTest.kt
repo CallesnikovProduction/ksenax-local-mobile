@@ -1,13 +1,13 @@
 package com.kolesnikovprod.ksetaorch.download
 
 import android.content.SharedPreferences
-import com.kolesnikovprod.ksetaorch.download.domain.DownloadIdPreferencesStore
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadState
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadTransferMetrics
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallCheckState
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallFailure
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallSnapshot
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallTarget
+import com.kolesnikovprod.ksetaorch.download.infrastructure.persistence.DownloadIdPreferencesStore
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadState
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadTransferMetrics
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallCheckState
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallFailure
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallSnapshot
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallTarget
 import com.kolesnikovprod.ksetaorch.download.domain.data.NO_DOWNLOAD_ID
 import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
@@ -25,11 +25,11 @@ import org.junit.Test
 /** Target ownership and durable terminal records, including failed disk writes. @since 0.4 */
 class DownloadIdPreferencesStoreTest {
     private val preferences = FakePreferences()
-    private val target = KsenaxInstallTarget.GEMMA_4_E2B
+    private val target = OKxInstallTarget.GEMMA_4_E2B
 
     private fun store(
         prefs: FakePreferences = preferences,
-        installTarget: KsenaxInstallTarget = target,
+        installTarget: OKxInstallTarget = target,
         legacyKey: String? = null,
     ) = DownloadIdPreferencesStore(prefs, installTarget, legacyKey)
 
@@ -105,7 +105,7 @@ class DownloadIdPreferencesStoreTest {
         assertFalse(old.clearIfMatches(41L))
         assertFalse(old.clearWithCleanupIfMatches(41L) { error("Stale cleanup") })
         assertFalse(old.runIfMatches(41L) { error("Stale action") })
-        assertFalse(old.finishIfMatches(41L, KsenaxInstallSnapshot(isCancelled = true)) {
+        assertFalse(old.finishIfMatches(41L, OKxInstallSnapshot(isCancelled = true)) {
             error("Stale finish")
         })
         assertEquals(commits, preferences.commits)
@@ -120,17 +120,17 @@ class DownloadIdPreferencesStoreTest {
         assertTrue(store.runIfMatches(NO_DOWNLOAD_ID) { actions++; true })
         assertEquals(1, actions)
         assertEquals(0, preferences.commits)
-        val terminal = KsenaxInstallSnapshot(
+        val terminal = OKxInstallSnapshot(
             isInstalled = true,
-            preparationState = KsenaxInstallCheckState.SUCCESS,
-            hasCandidate = KsenaxInstallCheckState.SUCCESS,
-            isValidInstallation = KsenaxInstallCheckState.SUCCESS,
-            downloadState = KsenaxDownloadState.SUCCESSFUL,
+            preparationState = OKxInstallCheckState.SUCCESS,
+            hasCandidate = OKxInstallCheckState.SUCCESS,
+            isValidInstallation = OKxInstallCheckState.SUCCESS,
+            downloadState = OKxDownloadState.SUCCESSFUL,
             downloadProgress = 1f,
         )
         assertTrue(store.finishIfMatches(NO_DOWNLOAD_ID, terminal) { actions++ })
         assertEquals(2, actions)
-        assertEquals(1, preferences.commits)
+        assertEquals(2, preferences.commits)
         val reconstructed = store(preferences.reopen())
         assertEquals(NO_DOWNLOAD_ID, reconstructed.get())
         assertEquals(terminal, reconstructed.terminalSnapshot())
@@ -146,7 +146,7 @@ class DownloadIdPreferencesStoreTest {
             assertFalse(store.runIfMatches(NO_DOWNLOAD_ID) { error("Active task exists") })
             assertFalse(store.clearIfMatches(NO_DOWNLOAD_ID))
             assertFalse(store.clearWithCleanupIfMatches(NO_DOWNLOAD_ID) { error("Active cleanup") })
-            assertFalse(store.finishIfMatches(NO_DOWNLOAD_ID, KsenaxInstallSnapshot(isInstalled = true)) {
+            assertFalse(store.finishIfMatches(NO_DOWNLOAD_ID, OKxInstallSnapshot(isInstalled = true)) {
                 error("Active finish")
             })
             assertEquals(commits, prefs.commits)
@@ -172,7 +172,7 @@ class DownloadIdPreferencesStoreTest {
             assertFalse(store.runIfMatches(id) { error("Invalid ID") })
             assertFalse(store.clearIfMatches(id))
             assertFalse(store.clearWithCleanupIfMatches(id) { error("Invalid cleanup") })
-            assertFalse(store.finishIfMatches(id, KsenaxInstallSnapshot(isInstalled = true)) {
+            assertFalse(store.finishIfMatches(id, OKxInstallSnapshot(isInstalled = true)) {
                 error("Invalid finish")
             })
         }
@@ -246,35 +246,37 @@ class DownloadIdPreferencesStoreTest {
         store.getOrCreate { 42L }
         val commits = preferences.commits
         var cleaned = false
-        assertTrue(store.finishIfMatches(42L, KsenaxInstallSnapshot(
+        assertTrue(store.finishIfMatches(42L, OKxInstallSnapshot(
             currentDownloadId = 42L,
             isCancelled = true,
             downloadProgress = 0.7f,
-            downloadState = KsenaxDownloadState.RUNNING,
-            transferMetrics = KsenaxDownloadTransferMetrics(downloadedBytes = 100L),
+            downloadState = OKxDownloadState.RUNNING,
+            transferMetrics = OKxDownloadTransferMetrics(downloadedBytes = 100L),
         )) {
-            assertEquals(42L, store.get())
+            val reopened = store(preferences.reopen())
+            assertEquals(NO_DOWNLOAD_ID, reopened.get())
+            assertEquals(true, reopened.terminalSnapshot()?.isCancelled)
             cleaned = true
         })
         assertTrue(cleaned)
-        assertEquals(commits + 1, preferences.commits)
+        assertEquals(commits + 2, preferences.commits)
         val reconstructed = store(preferences.reopen())
         assertEquals(NO_DOWNLOAD_ID, reconstructed.get())
-        assertEquals(KsenaxInstallSnapshot(isCancelled = true), reconstructed.terminalSnapshot())
+        assertEquals(OKxInstallSnapshot(isCancelled = true), reconstructed.terminalSnapshot())
     }
 
     @Test
     fun failedOutcomePreservesFailureAndCheckResults() {
-        KsenaxInstallFailure.entries.forEach { failure ->
+        OKxInstallFailure.entries.forEach { failure ->
             val prefs = FakePreferences()
             val store = store(prefs)
             store.getOrCreate { 42L }
-            val terminal = KsenaxInstallSnapshot(
+            val terminal = OKxInstallSnapshot(
                 isInterrupted = true,
-                preparationState = KsenaxInstallCheckState.SUCCESS,
-                hasCandidate = KsenaxInstallCheckState.SUCCESS,
-                isValidInstallation = KsenaxInstallCheckState.FAILURE,
-                downloadState = KsenaxDownloadState.FAILED,
+                preparationState = OKxInstallCheckState.SUCCESS,
+                hasCandidate = OKxInstallCheckState.SUCCESS,
+                isValidInstallation = OKxInstallCheckState.FAILURE,
+                downloadState = OKxDownloadState.FAILED,
                 failure = failure,
             )
             assertTrue(store.finishIfMatches(42L, terminal))
@@ -286,12 +288,12 @@ class DownloadIdPreferencesStoreTest {
     fun installedOutcomePreservesSuccessfulChecks() {
         val store = store()
         store.getOrCreate { 42L }
-        val terminal = KsenaxInstallSnapshot(
+        val terminal = OKxInstallSnapshot(
             isInstalled = true,
-            preparationState = KsenaxInstallCheckState.SUCCESS,
-            hasCandidate = KsenaxInstallCheckState.SUCCESS,
-            isValidInstallation = KsenaxInstallCheckState.SUCCESS,
-            downloadState = KsenaxDownloadState.SUCCESSFUL,
+            preparationState = OKxInstallCheckState.SUCCESS,
+            hasCandidate = OKxInstallCheckState.SUCCESS,
+            isValidInstallation = OKxInstallCheckState.SUCCESS,
+            downloadState = OKxDownloadState.SUCCESSFUL,
             downloadProgress = 1f,
         )
         assertTrue(store.finishIfMatches(42L, terminal))
@@ -304,23 +306,51 @@ class DownloadIdPreferencesStoreTest {
             val prefs = FakePreferences()
             val store = store(prefs)
             store.getOrCreate { 42L }
-            store.finishIfMatches(42L, KsenaxInstallSnapshot(isCancelled = true))
+            store.finishIfMatches(42L, OKxInstallSnapshot(isCancelled = true))
             assertEquals(recovered ?: 43L, store.getOrCreate({ 43L }, { recovered }))
             assertNull(store(prefs.reopen()).terminalSnapshot())
         }
     }
 
     @Test
-    fun cleanupExceptionLeavesOwnershipAndTerminalUntouched() {
+    fun cleanupExceptionLeavesDurableOutcomeAndResumesAfterReconstruction() {
         val store = store()
         store.getOrCreate { 42L }
         assertThrows(IllegalStateException::class.java) {
-            store.finishIfMatches(42L, KsenaxInstallSnapshot(isCancelled = true)) {
+            store.finishIfMatches(42L, OKxInstallSnapshot(isCancelled = true)) {
                 error("Cleanup failed")
             }
         }
-        assertEquals(42L, store(preferences.reopen()).get())
-        assertNull(store.terminalSnapshot())
+        val reopened = store(preferences.reopen())
+        assertEquals(NO_DOWNLOAD_ID, reopened.get())
+        assertEquals(true, reopened.terminalSnapshot()?.isCancelled)
+        assertThrows(IllegalStateException::class.java) {
+            reopened.recoverIfMissing { error("Pending task must not be readopted") }
+        }
+        reopened.recoverPendingCleanup { id, cancelled ->
+            assertEquals(42L, id)
+            assertTrue(cancelled)
+        }
+        reopened.recoverPendingCleanup { _, _ -> error("Completed cleanup must not be repeated") }
+        assertEquals(43L, reopened.getOrCreate { 43L })
+    }
+
+    @Test
+    fun failedCleanupAcknowledgmentAllowsIdempotentRetry() {
+        val store = store()
+        store.getOrCreate { 42L }
+        assertThrows(IllegalStateException::class.java) {
+            store.finishIfMatches(42L, OKxInstallSnapshot(isInstalled = true)) {
+                preferences.failCommits = 2
+            }
+        }
+        val reopened = store(preferences.reopen())
+        assertEquals(true, reopened.terminalSnapshot()?.isInstalled)
+        reopened.recoverPendingCleanup { id, cancelled ->
+            assertEquals(42L, id)
+            assertFalse(cancelled)
+        }
+        reopened.recoverPendingCleanup { _, _ -> error("Completed cleanup must not be repeated") }
     }
 
     @Test
@@ -328,10 +358,10 @@ class DownloadIdPreferencesStoreTest {
         val store = store()
         store.getOrCreate { 42L }
         listOf(
-            KsenaxInstallSnapshot(),
-            KsenaxInstallSnapshot(isInstalled = true, isCancelled = true),
-            KsenaxInstallSnapshot(isInstalled = true, isDownloading = true),
-            KsenaxInstallSnapshot(isInstalled = true, isValidating = true),
+            OKxInstallSnapshot(),
+            OKxInstallSnapshot(isInstalled = true, isCancelled = true),
+            OKxInstallSnapshot(isInstalled = true, isDownloading = true),
+            OKxInstallSnapshot(isInstalled = true, isValidating = true),
         ).forEach { snapshot ->
             assertThrows(IllegalArgumentException::class.java) {
                 store.finishIfMatches(42L, snapshot) { error("Invalid cleanup") }
@@ -356,7 +386,9 @@ class DownloadIdPreferencesStoreTest {
         store.getOrCreate { 42L }
         preferences.failCommits = 2
         assertThrows(IllegalStateException::class.java) {
-            store.finishIfMatches(42L, KsenaxInstallSnapshot(isCancelled = true))
+            store.finishIfMatches(42L, OKxInstallSnapshot(isCancelled = true)) {
+                error("Cleanup must follow the durable terminal commit")
+            }
         }
         listOf(store(), store(preferences.reopen())).forEach {
             assertEquals(42L, it.get())
@@ -378,15 +410,15 @@ class DownloadIdPreferencesStoreTest {
         listOf(1, 2).forEach { failedCommits ->
             val prefs = FakePreferences()
             val store = store(prefs)
-            val otherTarget = KsenaxInstallTarget.VOSK_RU_SMALL
+            val otherTarget = OKxInstallTarget.VOSK_RU_SMALL
             store(prefs, otherTarget).getOrCreate { 99L }
             store.getOrCreate { 42L }
-            store.finishIfMatches(42L, KsenaxInstallSnapshot(isCancelled = true))
+            store.finishIfMatches(42L, OKxInstallSnapshot(isCancelled = true))
             prefs.failCommits = failedCommits
             assertThrows(IllegalStateException::class.java) { store.getOrCreate { 43L } }
             listOf(prefs, prefs.reopen()).forEach { restored ->
                 assertEquals(NO_DOWNLOAD_ID, store(restored).get())
-                assertEquals(KsenaxInstallSnapshot(isCancelled = true), store(restored).terminalSnapshot())
+                assertEquals(OKxInstallSnapshot(isCancelled = true), store(restored).terminalSnapshot())
                 assertEquals(99L, store(restored, otherTarget).get())
             }
         }
@@ -398,7 +430,7 @@ class DownloadIdPreferencesStoreTest {
         assertEquals(42L, store().get())
         assertEquals(42L, store(legacyKey = "active_model_download_id").get())
         assertEquals(42L, store().getOrCreate { error("Legacy task duplicated") })
-        assertTrue(store().finishIfMatches(42L, KsenaxInstallSnapshot(isCancelled = true)))
+        assertTrue(store().finishIfMatches(42L, OKxInstallSnapshot(isCancelled = true)))
         assertFalse(preferences.contains("active_model_download_id"))
         assertEquals(NO_DOWNLOAD_ID, store(preferences.reopen()).get())
     }
@@ -419,7 +451,7 @@ class DownloadIdPreferencesStoreTest {
         preferences.edit().putLong("active_model_download_id", 42L)
             .putLong("${target.id}_active_download_id", 0L).commit()
         assertEquals(42L, store().get())
-        val other = store(installTarget = KsenaxInstallTarget.VOSK_RU_SMALL)
+        val other = store(installTarget = OKxInstallTarget.VOSK_RU_SMALL)
         assertEquals(NO_DOWNLOAD_ID, other.get())
         other.clear()
         assertEquals(42L, store().get())
@@ -428,7 +460,7 @@ class DownloadIdPreferencesStoreTest {
     @Test
     fun existingClearMethodsAndCustomLegacyKeyRemainSupported() {
         preferences.edit().putLong("legacy_vosk", 42L).commit()
-        val store = store(installTarget = KsenaxInstallTarget.VOSK_RU_SMALL, legacyKey = "legacy_vosk")
+        val store = store(installTarget = OKxInstallTarget.VOSK_RU_SMALL, legacyKey = "legacy_vosk")
         var cleanups = 0
         assertTrue(store.clearWithCleanupIfMatches(42L) { cleanups++ })
         assertEquals(NO_DOWNLOAD_ID, store.get())
@@ -441,7 +473,7 @@ class DownloadIdPreferencesStoreTest {
         assertEquals(2, cleanups)
         assertEquals(NO_DOWNLOAD_ID, store(
             preferences.reopen(),
-            installTarget = KsenaxInstallTarget.VOSK_RU_SMALL,
+            installTarget = OKxInstallTarget.VOSK_RU_SMALL,
             legacyKey = "legacy_vosk",
         ).get())
     }
@@ -457,12 +489,12 @@ class DownloadIdPreferencesStoreTest {
     @Test
     fun unknownFailureNameIsRecoveredAsUnknown() {
         store().getOrCreate { 42L }
-        store().finishIfMatches(42L, KsenaxInstallSnapshot(isInterrupted = true))
+        store().finishIfMatches(42L, OKxInstallSnapshot(isInterrupted = true))
         preferences.edit().putString("${target.id}_terminal_failure", "FUTURE_FAILURE").commit()
-        assertEquals(KsenaxInstallFailure.UNKNOWN, store(preferences.reopen()).terminalSnapshot()?.failure)
+        assertEquals(OKxInstallFailure.UNKNOWN, store(preferences.reopen()).terminalSnapshot()?.failure)
     }
 
-    private class FakePreferences(initial: Map<String, Any> = emptyMap()) : SharedPreferences {
+    internal class FakePreferences(initial: Map<String, Any> = emptyMap()) : SharedPreferences {
         private val memory = initial.toMutableMap()
         private var disk = initial.toMap()
         var failCommits = 0

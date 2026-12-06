@@ -1,6 +1,6 @@
 package com.kolesnikovprod.ksetaorch.ui.controllers.modelvalidation
 
-import com.kolesnikovprod.ksetaorch.download.contracts.KsenaxModelInstallUseCase
+import com.kolesnikovprod.ksetaorch.download.contracts.OKxModelInstallUseCase
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -43,7 +43,7 @@ interface KsenaxModelIntegrityVerifier {
 }
 
 class KsenaxGemmaIntegrityController(
-    private val installUseCase: KsenaxModelInstallUseCase,
+    private val installUseCase: OKxModelInstallUseCase,
     private val sessionRegistry: KsenaxModelVerificationSessionRegistry,
 ) : KsenaxModelIntegrityVerifier {
 

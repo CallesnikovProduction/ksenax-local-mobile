@@ -1,6 +1,6 @@
 package com.kolesnikovprod.ksetaorch.ui.helpers
 
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallSnapshot
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallSnapshot
 import com.kolesnikovprod.ksetaorch.download.domain.data.NO_DOWNLOAD_ID
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxInstallOverlayTarget
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxMainUiState
@@ -34,7 +34,7 @@ object KsenaxInstallUiStateReducer {
     fun snapshotFor(
         uiState: KsenaxMainUiState,
         target:  KsenaxInstallOverlayTarget,
-    ): KsenaxInstallSnapshot {
+    ): OKxInstallSnapshot {
         return when (target) {
             KsenaxInstallOverlayTarget.Gemma4E2B
                 -> uiState.gemmaInstallSnapshot
@@ -48,7 +48,7 @@ object KsenaxInstallUiStateReducer {
     fun withSnapshot(
         uiState:  KsenaxMainUiState,
         target:   KsenaxInstallOverlayTarget,
-        snapshot: KsenaxInstallSnapshot,
+        snapshot: OKxInstallSnapshot,
     ): KsenaxMainUiState {
         val previousSnapshot = snapshotFor(uiState, target)
         val presentationSnapshot = snapshot.withRetainedTransferEstimatesFrom(
@@ -70,9 +70,9 @@ object KsenaxInstallUiStateReducer {
         }
     }
 
-    private fun KsenaxInstallSnapshot.withRetainedTransferEstimatesFrom(
-        previousSnapshot: KsenaxInstallSnapshot,
-    ): KsenaxInstallSnapshot {
+    private fun OKxInstallSnapshot.withRetainedTransferEstimatesFrom(
+        previousSnapshot: OKxInstallSnapshot,
+    ): OKxInstallSnapshot {
         val belongsToSameActiveDownload =
             isDownloading &&
                 currentDownloadId != NO_DOWNLOAD_ID &&
@@ -98,7 +98,7 @@ object KsenaxInstallUiStateReducer {
      * Переводит overlay установки в единый progress-режим.
      *
      * Конкретный этап — скачивание или проверка — UI определяет по безопасному
-     * [com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallSnapshot].
+     * [com.kolesnikovprod.ksetaorch.download.domain.data.OKxInstallSnapshot].
      *
      * @param uiState текущее состояние главного экрана.
      * @return состояние с активным progress overlay.

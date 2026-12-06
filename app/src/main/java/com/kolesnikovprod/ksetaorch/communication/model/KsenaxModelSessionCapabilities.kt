@@ -28,7 +28,7 @@ data class KsenaxModelSessionCapabilities(
          * Необъявленные возможности существующей fake/custom реализации.
          *
          * Новые реализации должны переопределять
-         * [KsenaxModelSession.capabilities] явно.
+         * [OKxModelSession.capabilities] явно.
          *
          * @since 0.2
          */

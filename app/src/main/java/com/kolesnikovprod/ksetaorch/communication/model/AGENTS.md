@@ -34,8 +34,8 @@ policy, не исполняет tools и не управляет Android UI.
 
 ## Публичная граница
 
-Внешний код должен зависеть от `KsenaxModelSession`. Конкретный
-`LiteRtKsenaxModelSession` нужен composition root для сборки runtime.
+Внешний код должен зависеть от `OKxModelSession`. Конкретный
+`LiteRtModelSession` нужен composition root для сборки runtime.
 
 ```text
 KsenaxAndroidApplication
@@ -45,7 +45,7 @@ KsenaxAndroidApplication
   -> ViewModel
 ```
 
-`LiteRtKsenaxModelSession` является стабильным публичным фасадом. Вся работа с
+`LiteRtModelSession` является стабильным публичным фасадом. Вся работа с
 LiteRT-LM живёт в `internal/litert/LiteRtModelSessionEngine`.
 
 Публичные типы сохраняют префикс `Ksenax`, потому что их импортируют другие
@@ -56,8 +56,8 @@ LiteRT-LM живёт в `internal/litert/LiteRtModelSessionEngine`.
 | Файл | Ответственность |
 | --- | --- |
 | `AGENTS.md` | Сжатая карта, правила границы и инструкция для следующих изменений. |
-| `KsenaxModelSession.kt` | Главный runtime-контракт. |
-| `LiteRtKsenaxModelSession.kt` | Публичный фасад LiteRT-LM session. |
+| `OKxModelSession.kt` | Главный runtime-контракт. |
+| `LiteRtModelSession.kt` | Публичный фасад LiteRT-LM session. |
 | `KsenaxModelRuntimeConfig.kt` | Изменяемые параметры engine. |
 | `KsenaxModelContextBudget.kt` | Консервативный отбор chat-контекста и отдельные byte ceilings для model IO. |
 | `KsenaxModelSessionCapabilities.kt` | Возможности модели и runtime. |
@@ -251,7 +251,7 @@ LiteRtKsenaxModelSession(
 ```
 
 Composition root знает конкретную реализацию. Остальные контуры получают
-`KsenaxModelSession`.
+`OKxModelSession`.
 
 ### Orchestration
 

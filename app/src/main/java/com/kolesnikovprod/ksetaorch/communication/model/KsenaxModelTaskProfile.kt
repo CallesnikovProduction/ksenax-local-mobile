@@ -4,7 +4,7 @@ package com.kolesnikovprod.ksetaorch.communication.model
  * Тип задачи, с которой приложение обращается к локальной модели.
  *
  * Profile выбирает не только набор prompt-блоков. Он также задаёт допустимый
- * путь выполнения в [KsenaxModelSession]:
+ * путь выполнения в [OKxModelSession]:
  *
  * - [ROUTER] идёт через `askStateless`, потому что router каждый раз получает
  *   полный контракт tools, policy и формат ответа.

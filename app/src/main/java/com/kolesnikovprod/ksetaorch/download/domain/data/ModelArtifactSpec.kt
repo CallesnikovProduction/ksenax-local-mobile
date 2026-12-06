@@ -1,63 +1,95 @@
+
 package com.kolesnikovprod.ksetaorch.download.domain.data
+
+import java.net.URI
+import java.util.Locale
+import java.util.UUID
 
 internal val SHA256_REGEX_PATTERN = Regex("^[a-fA-F0-9]{64}$")
 
 /**
- * Спецификация одного скачиваемого runtime-артефакта модели.
+ * **Описывает скачиваемый runtime-артефакт модели.**
  *
- * Описывает модельный файл как неизменяемый install-конфиг:
- * откуда скачать файл, под каким именем сохранить его локально,
- * в какой модельной директории держать артефакты, а также какие
- * размер и SHA-256 ожидаются после загрузки.
+ * Содержит источник загрузки, параметры локального хранения
+ * и ожидаемые характеристики файла для проверки целостности.
  *
- * [url] должен использовать HTTPS, потому что модельный файл является
- * доверенным runtime-артефактом приложения и не должен загружаться по
- * небезопасному каналу.
+ * @property url HTTPS-адрес артефакта.
+ * @property localFileName имя локального файла.
+ * @property storageDirectoryName имя директории хранения модели.
+ * @property expectedSizeBytes ожидаемый размер файла в байтах.
+ * @property expectedSha256 ожидаемая SHA-256 в шестнадцатеричном формате.
  *
- * [localFileName] — имя файла внутри директории модели. Не должно быть
- * пустым.
- *
- * [storageDirectoryName] — имя app-private директории, в которой лежат
- * файл модели и связанные с ним runtime-артефакты: cache, temporary data,
- * saved voices и другие поддиректории.
- *
- * [expectedSizeBytes] используется как быстрая проверка полноты загрузки.
- *
- * [expectedSha256] используется как строгая проверка целостности файла.
- * Значение должно быть 64-символьной hexadecimal SHA-256 строкой.
- *
- * @throws IllegalArgumentException если спецификация содержит небезопасные
- * или некорректные значения.
+ * @throws IllegalArgumentException при некорректных параметрах.
  *
  * @since 0.2
+ * @author Stephan Kolesnikov
  */
 internal data class ModelArtifactSpec(
-    val url:                  String,
-    val localFileName:        String,
+    val url: String,
+    val localFileName: String,
     val storageDirectoryName: String,
-    val expectedSizeBytes:    Long,
-    val expectedSha256:       String,
+    val expectedSizeBytes: Long,
+    val expectedSha256: String,
 ) {
+
     init {
-        // Скачка происходит только по защищённому каналу
-        require(url.startsWith("https://")) {
-            "Model artifact URL must be HTTPS"
+        require(isModelArtifactUrl(url)) {
+            "Model artifact URL must be HTTPS without credentials"
         }
-        // Без нормального имени Backend не построит путь
-        require(localFileName.isNotBlank()) {
-            "Local model file name must not be blank"
+
+        require(isModelPathSegment(localFileName)) {
+            "Local model file name must be a single path segment"
         }
-        // Директории разные, чтобы не было каши
-        require(storageDirectoryName.isNotBlank()) {
-            "Model storage directory must not be blank"
+
+        require(isModelPathSegment(storageDirectoryName)) {
+            "Model storage directory must be a single path segment"
         }
-        // Против заглушек и модель должна быть непустой
+
         require(expectedSizeBytes > 0L) {
             "Expected model size must be positive"
         }
-        // Корректный SHA-256
+
         require(expectedSha256.matches(SHA256_REGEX_PATTERN)) {
             "Expected model SHA256 must contain 64 hex characters"
         }
     }
+
+    /** @since 0.4 */
+    fun stagingFileName(): String =
+        "$localFileName.${expectedSha256.lowercase(Locale.ROOT)}.${UUID.randomUUID()}.partial"
+
+    /**
+     * Принимает имя текущей версии или прежнее имя без контрольной суммы.
+     * Для прежних имён остаются обязательными pinned URL и проверка SHA-256.
+     *
+     * @since 0.4
+     */
+    fun ownsStagingFileName(name: String): Boolean {
+        val prefix = "$localFileName."
+        if (!name.startsWith(prefix) || !name.endsWith(".partial")) return false
+        val parts = name.removePrefix(prefix).removeSuffix(".partial").split('.')
+        return when (parts.size) {
+            1 -> STAGING_UUID.matches(parts.single())
+            2 -> expectedSha256.equals(parts[0], ignoreCase = true) && STAGING_UUID.matches(parts[1])
+            else -> false
+        }
+    }
+
+    private companion object {
+        val STAGING_UUID = Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+    }
+}
+
+internal fun isModelPathSegment(value: String): Boolean =
+    value.isNotBlank() && value != "." && value != ".." &&
+        value.none { it == '/' || it == '\\' || it == ':' || it.isISOControl() }
+
+internal fun isModelArtifactUrl(value: String): Boolean {
+    val uri = try {
+        URI(value)
+    } catch (_: java.net.URISyntaxException) {
+        return false
+    }
+    return uri.scheme == "https" && !uri.host.isNullOrBlank() &&
+        uri.userInfo == null && uri.fragment == null
 }

@@ -1,6 +1,6 @@
 package com.kolesnikovprod.ksetaorch.ui.controllers.modelvalidation
 
-import com.kolesnikovprod.ksetaorch.download.contracts.KsenaxModelInstallUseCase
+import com.kolesnikovprod.ksetaorch.download.contracts.OKxModelInstallUseCase
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -13,7 +13,7 @@ import kotlinx.coroutines.CancellationException
  * @since 0.3
  */
 class KsenaxPostInstallValidationController(
-    private val installUseCase: KsenaxModelInstallUseCase,
+    private val installUseCase: OKxModelInstallUseCase,
     private val sessionRegistry: KsenaxModelVerificationSessionRegistry,
     private val reachabilityProbe: suspend () -> Unit,
 ) {

@@ -10,7 +10,7 @@ import org.junit.Test
  * @since 0.4
  */
 class KsenaxModelPayloadLimitsTest {
-    private fun session() = LiteRtKsenaxModelSession(
+    private fun session() = LiteRtModelSession(
         modelPath = "not-opened-for-rejected-input.litertlm",
         cacheDirPath = "not-created-for-rejected-input",
         audioBackend = null,

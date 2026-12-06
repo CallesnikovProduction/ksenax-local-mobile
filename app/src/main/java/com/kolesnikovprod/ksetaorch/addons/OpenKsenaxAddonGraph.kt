@@ -39,7 +39,7 @@ import com.kolesnikovprod.ksetaorch.addons.remote.KtorAddonRemoteFileDownloader
 import com.kolesnikovprod.ksetaorch.addons.storage.AddonFileLayout
 import com.kolesnikovprod.ksetaorch.addons.storage.FileAddonLocalStore
 import com.kolesnikovprod.ksetaorch.addons.storage.contract.InstalledAddonRecord
-import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession
 import dev.openksenax.addons.contract.AddonId
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
@@ -66,7 +66,7 @@ import kotlinx.coroutines.launch
  */
 internal class OpenKsenaxAddonGraph(
     context: Context,
-    modelSession: KsenaxModelSession,
+    modelSession: OKxModelSession,
     isTextGenerationReady: () -> Boolean,
     configuration: AddonCatalogConfiguration =
         AddonCatalogConfiguration.offline(),

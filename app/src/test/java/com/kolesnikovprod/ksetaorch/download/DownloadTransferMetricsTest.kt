@@ -1,6 +1,6 @@
 package com.kolesnikovprod.ksetaorch.download
 
-import com.kolesnikovprod.ksetaorch.download.domain.DownloadTransferMetricsEstimator
+import com.kolesnikovprod.ksetaorch.download.domain.transfer.DownloadTransferMetricsEstimator
 import org.junit.Assert.*
 import org.junit.Test
 

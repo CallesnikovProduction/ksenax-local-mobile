@@ -1,9 +1,8 @@
 package com.kolesnikovprod.ksetaorch.ui.main.download
 
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadTransferMetrics
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadState
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxDownloadWaitReason
-import com.kolesnikovprod.ksetaorch.download.domain.data.KsenaxInstallSnapshot
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadTransferMetrics
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadState
+import com.kolesnikovprod.ksetaorch.download.domain.data.OKxDownloadWaitReason
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxMainUiState
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxModelDownloadOverlayState
 import java.text.NumberFormat
@@ -79,7 +78,7 @@ fun KsenaxMainUiState.activeDownloadPresentation():
     }
     val isActivelyTransferring =
         snapshot.isDownloading &&
-            snapshot.downloadState == KsenaxDownloadState.RUNNING
+            snapshot.downloadState == OKxDownloadState.RUNNING
 
     return KsenaxDownloadPresentation(
         modelName = target.overlayTitle,
@@ -115,30 +114,30 @@ fun KsenaxMainUiState.activeDownloadPresentation():
 }
 
 internal fun downloadStageDescription(
-    state: KsenaxDownloadState,
-    waitReason: KsenaxDownloadWaitReason?,
+    state: OKxDownloadState,
+    waitReason: OKxDownloadWaitReason?,
 ): String {
     return when (state) {
-        KsenaxDownloadState.PENDING ->
+        OKxDownloadState.PENDING ->
             "ожидание запуска загрузки"
-        KsenaxDownloadState.RUNNING ->
+        OKxDownloadState.RUNNING ->
             "скачивание файлов модели"
-        KsenaxDownloadState.PAUSED -> when (waitReason) {
-            KsenaxDownloadWaitReason.WAITING_TO_RETRY ->
+        OKxDownloadState.PAUSED -> when (waitReason) {
+            OKxDownloadWaitReason.WAITING_TO_RETRY ->
                 "система повторит загрузку"
-            KsenaxDownloadWaitReason.WAITING_FOR_NETWORK ->
+            OKxDownloadWaitReason.WAITING_FOR_NETWORK ->
                 "ожидание подключения к сети"
-            KsenaxDownloadWaitReason.WAITING_FOR_UNMETERED_NETWORK ->
+            OKxDownloadWaitReason.WAITING_FOR_UNMETERED_NETWORK ->
                 "ожидание Wi-Fi или нелимитной сети"
-            KsenaxDownloadWaitReason.PAUSED_BY_SYSTEM,
+            OKxDownloadWaitReason.PAUSED_BY_SYSTEM,
             null,
             -> "загрузка приостановлена системой"
         }
-        KsenaxDownloadState.UNKNOWN ->
+        OKxDownloadState.UNKNOWN ->
             "получение состояния загрузки"
-        KsenaxDownloadState.SUCCESSFUL ->
+        OKxDownloadState.SUCCESSFUL ->
             "загрузка файлов завершена"
-        KsenaxDownloadState.FAILED ->
+        OKxDownloadState.FAILED ->
             "загрузка завершилась ошибкой"
     }
 }
@@ -156,7 +155,7 @@ fun KsenaxMainUiState.minimizedDownloadPresentation():
 }
 
 internal fun formatTransferredBytes(
-    metrics: KsenaxDownloadTransferMetrics,
+    metrics: OKxDownloadTransferMetrics,
     locale: Locale = Locale.getDefault(),
 ): String {
     val downloaded = formatBytes(metrics.downloadedBytes, locale)
@@ -167,7 +166,7 @@ internal fun formatTransferredBytes(
 }
 
 internal fun formatDownloadSpeed(
-    metrics: KsenaxDownloadTransferMetrics,
+    metrics: OKxDownloadTransferMetrics,
     locale: Locale = Locale.getDefault(),
 ): String {
     val speed = metrics.averageSpeedBytesPerSecond
@@ -179,7 +178,7 @@ internal fun formatDownloadSpeed(
 }
 
 internal fun formatDownloadEta(
-    metrics: KsenaxDownloadTransferMetrics,
+    metrics: OKxDownloadTransferMetrics,
 ): String {
     val seconds = metrics.estimatedRemainingTimeSeconds ?: return "ETA —"
     val hours = seconds / 3_600L

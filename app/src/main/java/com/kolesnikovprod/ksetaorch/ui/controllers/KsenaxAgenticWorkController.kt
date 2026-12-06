@@ -3,7 +3,7 @@ package com.kolesnikovprod.ksetaorch.ui.controllers
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession
 import com.kolesnikovprod.ksetaorch.communication.tools.builtin.alarm.AlarmOneShotExecutor
 import com.kolesnikovprod.ksetaorch.communication.tools.builtin.alarm.AlarmOneShotToolModule
 import com.kolesnikovprod.ksetaorch.communication.tools.builtin.calendar.CalendarEventOneShotExecutor
@@ -39,8 +39,8 @@ import kotlinx.coroutines.withContext
  */
 class KsenaxAgenticWorkController(
     context: Context,
-    private val plannerSession: KsenaxModelSession,
-    private val actionSession: KsenaxModelSession,
+    private val plannerSession: OKxModelSession,
+    private val actionSession: OKxModelSession,
 ) : KsenaxAgentRuntimeController {
 
     private val appContext = context.applicationContext

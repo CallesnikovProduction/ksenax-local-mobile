@@ -4,7 +4,7 @@ package com.kolesnikovprod.ksetaorch.communication.model.transcription
  * Prompt-контракт для расшифровки голосового сообщения.
  *
  * Контракт описывает язык результата и две строки, которые
- * [com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession]
+ * [com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession]
  * передаёт в LiteRT-LM: system instruction и user prompt. Он не записывает
  * звук, не читает WAV и не запускает model runtime.
  *

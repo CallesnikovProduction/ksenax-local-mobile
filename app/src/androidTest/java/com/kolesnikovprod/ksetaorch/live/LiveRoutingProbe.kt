@@ -24,7 +24,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * @author Stephan Kolesnikov
  * @since 0.4
  */
-class LiveModelObserver(private val delegate: KsenaxModelSession) : KsenaxModelSession by delegate {
+class LiveModelObserver(private val delegate: OKxModelSession) : OKxModelSession by delegate {
     val functions = CopyOnWriteArrayList<JSONObject>()
     val plans = CopyOnWriteArrayList<JSONObject>()
     override suspend fun askFunctions(request: KsenaxModelFunctionRequest): KsenaxModelFunctionResponse {

@@ -12,12 +12,12 @@ import com.kolesnikovprod.ksetaorch.addons.registry.AddonRegistry
 import com.kolesnikovprod.ksetaorch.clean.KsenaxRuntimeCacheCleanupManager
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxLiteRtAudioBackend
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRuntimeConfig
-import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
-import com.kolesnikovprod.ksetaorch.communication.model.LiteRtKsenaxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.LiteRtModelSession
 import com.kolesnikovprod.ksetaorch.communication.orchestration.basechat.KsenaxBasicChatCoordinator
 import com.kolesnikovprod.ksetaorch.communication.orchestration.basechat.KsenaxTemporaricChatCoordinator
-import com.kolesnikovprod.ksetaorch.download.domain.usecases.KsenaxGemma4E2BInstallUseCase
-import com.kolesnikovprod.ksetaorch.download.domain.usecases.KsenaxFunctionGemmaInstallUseCase
+import com.kolesnikovprod.ksetaorch.download.usecase.OKxGemma4E2BInstallUseCase
+import com.kolesnikovprod.ksetaorch.download.usecase.OKxFunctionGemmaInstallUseCase
 import com.kolesnikovprod.ksetaorch.storage.chat.data.RoomOKxChatRepository
 import com.kolesnikovprod.ksetaorch.storage.chat.data.local.OKxChatDatabase
 import com.kolesnikovprod.ksetaorch.storage.chat.domain.OKxChatRepository
@@ -126,8 +126,8 @@ class KsenaxAndroidApplication : Application(), ModelProviderDependencies {
     /*
     * MODEL-INSTALL/-FIND USE-CASES
     * */
-    val gemmaInstallUseCase: KsenaxGemma4E2BInstallUseCase by lazy {
-        KsenaxGemma4E2BInstallUseCase(this)
+    val gemmaInstallUseCase: OKxGemma4E2BInstallUseCase by lazy {
+        OKxGemma4E2BInstallUseCase(this)
     }
 
     val gemmaIntegrityController: KsenaxGemmaIntegrityController by lazy {
@@ -137,8 +137,8 @@ class KsenaxAndroidApplication : Application(), ModelProviderDependencies {
         )
     }
 
-    val functionGemmaInstallUseCase: KsenaxFunctionGemmaInstallUseCase by lazy {
-        KsenaxFunctionGemmaInstallUseCase(this)
+    val functionGemmaInstallUseCase: OKxFunctionGemmaInstallUseCase by lazy {
+        OKxFunctionGemmaInstallUseCase(this)
     }
 
     val functionGemmaIntegrityController: KsenaxGemmaIntegrityController by lazy {
@@ -161,8 +161,8 @@ class KsenaxAndroidApplication : Application(), ModelProviderDependencies {
     * SESSION-OVER-LITERT-LM API
     * */
 
-    val gemmaModelSession: KsenaxModelSession by lazy {
-        LiteRtKsenaxModelSession(
+    val gemmaModelSession: OKxModelSession by lazy {
+        LiteRtModelSession(
             modelPath    = gemmaInstallUseCase.getGemma4E2BModelPath(),
             cacheDirPath = gemmaInstallUseCase.getGemma4E2BCacheDirPath(),
             audioBackend = KsenaxLiteRtAudioBackend.CPU,
@@ -172,8 +172,8 @@ class KsenaxAndroidApplication : Application(), ModelProviderDependencies {
         )
     }
 
-    val functionGemmaModelSession: KsenaxModelSession by lazy {
-        LiteRtKsenaxModelSession(
+    val functionGemmaModelSession: OKxModelSession by lazy {
+        LiteRtModelSession(
             modelPath    = functionGemmaInstallUseCase.getInstalledPath(),
             cacheDirPath = functionGemmaInstallUseCase.getRuntimeCachePath(),
             audioBackend = null,

@@ -13,7 +13,7 @@ import dev.openksenax.addons.contract.HostCapabilities
 import dev.openksenax.addons.contract.AddonId
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelRequest
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelResponse
-import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelSession
+import com.kolesnikovprod.ksetaorch.communication.model.OKxModelSession
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelStreamEvent
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxModelTaskProfile
 import com.kolesnikovprod.ksetaorch.communication.model.KsenaxVoiceMessage
@@ -206,7 +206,7 @@ class KsenaxModelGenerationEngineTest {
         )
     }
 
-    private class RecordingModelSession : KsenaxModelSession {
+    private class RecordingModelSession : OKxModelSession {
 
         var lastRequest: KsenaxModelRequest? = null
 
