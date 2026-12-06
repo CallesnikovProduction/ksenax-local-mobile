@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Isolated Download UI, OpenKsenax 0.4. -->
+<resources>
+    <string name="download_title">Загрузка модели</string>
+    <string name="download_sync">локальная модель · sync</string>
+    <string name="download_local">локально</string>
+    <string name="download_metered">Разрешить лимитную сеть</string>
+    <string name="download_roaming">Разрешить роуминг</string>
+    <string name="download_confirmation_hint">Загрузка начнётся только после подтверждения.</string>
+    <string name="download_interrupted">Установка не завершена. Можно повторить загрузку.</string>
+    <string name="download_later">Позже</string>
+    <string name="download_install">Установить</string>
+    <string name="download_retry">Повторить</string>
+    <string name="download_minimize">Свернуть</string>
+    <string name="download_cancel">Отменить</string>
+    <string name="download_cancel_title">Отменить загрузку модели?</string>
+    <string name="download_cancel_description">Незавершённые файлы будут удалены. Загрузку придётся начать заново.</string>
+    <string name="download_keep">Нет</string>
+    <string name="download_confirm_cancel">Да, отменить</string>
+    <string name="download_stage_transfer">Скачивание</string>
+    <string name="download_stage_verify">Проверка</string>
+    <string name="download_slow">Данные пока не поступают. Проверьте подключение к сети.</string>
+    <string name="download_unknown">—</string>
+    <string name="download_metric_bytes">Загружено: %1$s</string>
+    <string name="download_metric_speed">Скорость: %1$s</string>
+    <string name="download_metric_eta">Осталось: %1$s</string>
+    <string name="download_stage_active">Выполняется</string>
+    <string name="download_stage_done">Завершено</string>
+    <string name="download_stage_pending">Ожидание</string>
+</resources>

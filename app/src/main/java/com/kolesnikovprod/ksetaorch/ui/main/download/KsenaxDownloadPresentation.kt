@@ -72,7 +72,7 @@ fun KsenaxMainUiState.activeDownloadPresentation():
     val visibleProgress = if (
         stage == KsenaxDownloadPresentationStage.Download
     ) {
-        snapshot.downloadProgress.coerceIn(0f, 1f)
+        snapshot.downloadProgress.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0f
     } else {
         1f
     }
@@ -192,7 +192,7 @@ internal fun formatDownloadEta(
     }
 }
 
-private fun formatBytes(
+internal fun formatBytes(
     bytes: Long,
     locale: Locale,
 ): String {
