@@ -78,6 +78,7 @@ import com.kolesnikovprod.ksetaorch.ui.main.sidepanel.KsenaxRightPanelHandle
 import com.kolesnikovprod.ksetaorch.ui.main.sidepanel.rememberKsenaxSidePanelRevealState
 import com.kolesnikovprod.ksetaorch.ui.main.topbar.PixelTopBar
 import com.kolesnikovprod.ksetaorch.ui.theme.visuals
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxMainViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -495,7 +496,9 @@ fun KsenaxMainScreen(
                 if (targetChat == null) {
                     KsenaxCenterContent(
                         theme                  = theme,
-                        isTypingStarted       = true,
+                        isTypingStarted       = theme.id != KsenaxThemeId.SurrealFantasy ||
+                            (sidePanelState.revealProgress <= 0f && addonsPanelRevealProgress <= 0f &&
+                                !isProductInfoOverlayVisible),
                         isAgenticModeSelected = uiState.isAgenticModeSelected,
                         workingFolderPath     = uiState.workingFolderPath,
                         workingFolderError    = uiState.workingFolderFailureMessage,
@@ -505,6 +508,8 @@ fun KsenaxMainScreen(
                         onLogoClick = {
                             isProductInfoOverlayVisible = true
                         },
+                        modifier = if (theme.id == KsenaxThemeId.SurrealFantasy)
+                            Modifier.padding(bottom = innerPadding.calculateBottomPadding()) else Modifier,
                     )
                 } else {
                     KsenaxChatScreen(

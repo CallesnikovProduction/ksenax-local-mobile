@@ -31,6 +31,7 @@ import com.kolesnikovprod.ksetaorch.ui.components.KsenaxPressableBox
 import com.kolesnikovprod.ksetaorch.ui.components.whileKsenaxPressed
 import com.kolesnikovprod.ksetaorch.ui.theme.design.KsenaxFontFamily
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
 
 /**
  * Главный контент в главном меню.
@@ -59,6 +60,11 @@ fun KsenaxCenterContent(
     onLogoClick:           () -> Unit,
     modifier:              Modifier = Modifier,
 ) {
+    if (theme.id == KsenaxThemeId.SurrealFantasy) {
+        SurrealCenterContent(theme, isTypingStarted, isAgenticModeSelected, workingFolderPath,
+            workingFolderError, onWorkingFolderClick, onLogoClick, modifier)
+        return
+    }
     // для кликабельности логотипчика "KSENAX"
     Box(
         modifier = modifier.fillMaxSize()
