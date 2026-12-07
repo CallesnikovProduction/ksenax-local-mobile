@@ -29,6 +29,7 @@ private const val SidePanelOpenThreshold = 0.32f
 @Stable
 internal class KsenaxSidePanelRevealState(
     private val animationScope: CoroutineScope,
+    private val fullScreen: Boolean = false,
 ) {
     var isOpen by mutableStateOf(false)
         private set
@@ -48,14 +49,15 @@ internal class KsenaxSidePanelRevealState(
         dragDeltaX: Float,
         panelWidthPx: Float,
     ) {
-        if (panelWidthPx <= 0f) return
+        if (!panelWidthPx.isFinite() || panelWidthPx <= 0f || !dragDeltaX.isFinite()) return
         revealProgress = (
             revealProgress + dragDeltaX / panelWidthPx
         ).coerceIn(0f, 1f)
     }
 
-    fun onDragFinished() {
-        settle(open = revealProgress >= SidePanelOpenThreshold)
+    fun onDragFinished(velocityInWidths: Float = 0f) {
+        settle(open = if (fullScreen) shouldOpenFullScreenPanel(revealProgress, velocityInWidths)
+            else revealProgress >= SidePanelOpenThreshold)
     }
 
     fun onDragCancelled() {
@@ -89,7 +91,7 @@ internal class KsenaxSidePanelRevealState(
             animate(
                 initialValue = revealProgress,
                 targetValue = if (open) 1f else 0f,
-                animationSpec = tween(SidePanelSettleMillis),
+                animationSpec = tween(if (fullScreen) 280 else SidePanelSettleMillis),
             ) { value, _ ->
                 revealProgress = value.coerceIn(0f, 1f)
             }
@@ -106,9 +108,9 @@ internal class KsenaxSidePanelRevealState(
  * @since 0.3
  */
 @Composable
-internal fun rememberKsenaxSidePanelRevealState(): KsenaxSidePanelRevealState {
+internal fun rememberKsenaxSidePanelRevealState(fullScreen: Boolean = false): KsenaxSidePanelRevealState {
     val scope = rememberCoroutineScope()
-    return remember(scope) {
-        KsenaxSidePanelRevealState(animationScope = scope)
+    return remember(scope, fullScreen) {
+        KsenaxSidePanelRevealState(animationScope = scope, fullScreen = fullScreen)
     }
 }

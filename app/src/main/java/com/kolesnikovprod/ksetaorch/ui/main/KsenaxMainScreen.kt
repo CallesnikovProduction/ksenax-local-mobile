@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
@@ -33,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -40,6 +42,9 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -182,9 +187,10 @@ fun KsenaxMainScreen(
      *
      * Показывает, «с какого момента смещения пальца можно открывать боковую панель».
      */
-    val sidePanelWidthPx = with(LocalDensity.current) {
-        236.dp.toPx()
-    }
+    var mainWidthPx by remember { mutableFloatStateOf(1f) }
+    val fullScreenHistory = theme.id == KsenaxThemeId.SurrealFantasy
+    val sidePanelWidthPx = if (fullScreenHistory) mainWidthPx else with(LocalDensity.current) { 236.dp.toPx() }
+    val currentPanelWidth = rememberUpdatedState(sidePanelWidthPx)
 
     val addonsPanelEdgeWidthPx = with(LocalDensity.current) {
         72.dp.toPx()
@@ -200,7 +206,13 @@ fun KsenaxMainScreen(
         mutableStateOf(context.hasRecordAudioPermission())
     }
 
-    val sidePanelState = rememberKsenaxSidePanelRevealState()
+    val sidePanelState = rememberKsenaxSidePanelRevealState(fullScreen = fullScreenHistory)
+    LaunchedEffect(fullScreenHistory, sidePanelState.revealProgress > 0f) {
+        if (fullScreenHistory && sidePanelState.revealProgress > 0f) {
+            focusManager.clearFocus(force = true)
+            keyboardController?.hide()
+        }
+    }
 
     var isAddonsPanelOpen by remember {
         mutableStateOf(false)
@@ -386,6 +398,7 @@ fun KsenaxMainScreen(
             .fillMaxSize()
             .background(Color.Black)
             .onSizeChanged { size ->
+                mainWidthPx = size.width.toFloat().coerceAtLeast(1f)
                 addonsScreenWidthPx.floatValue =
                     size.width.toFloat().coerceAtLeast(1f)
             }
@@ -394,15 +407,17 @@ fun KsenaxMainScreen(
                     !sidePanelState.isOpen &&
                     addonsPanelRevealProgress <= 0f,
                 rightGestureExclusionWidthPx = addonsPanelEdgeWidthPx,
+                gestureKey = sidePanelState,
                 onSidePanelDragStarted = sidePanelState::onDragStarted,
                 onSidePanelDragDelta = { dragDeltaX ->
                     sidePanelState.onDragDelta(
                         dragDeltaX = dragDeltaX,
-                        panelWidthPx = sidePanelWidthPx,
+                        panelWidthPx = currentPanelWidth.value,
                     )
                 },
-                onSidePanelDragFinished =
-                    sidePanelState::onDragFinished,
+                onSidePanelDragFinished = { velocity ->
+                    sidePanelState.onDragFinished(velocity / currentPanelWidth.value)
+                },
                 onSidePanelDragCancelled =
                     sidePanelState::onDragCancelled,
             ),
@@ -428,7 +443,11 @@ fun KsenaxMainScreen(
          */
 
         Scaffold(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().then(
+                if (fullScreenHistory && sidePanelState.revealProgress > 0f)
+                    Modifier.clearAndSetSemantics {}
+                        .focusProperties { onEnter = { cancelFocusChange() } }.focusGroup()
+                else Modifier),
             containerColor = Color.Transparent,
             topBar = {
                 Spacer(
@@ -559,14 +578,17 @@ fun KsenaxMainScreen(
                 .dragSidePanelHorizontally(
                     enabled = sidePanelState.isOpen,
                     isOpen = true,
+                    gestureKey = sidePanelState,
                     onDragStarted = sidePanelState::onDragStarted,
                     onDragDelta = { dragDeltaX ->
                         sidePanelState.onDragDelta(
                             dragDeltaX = dragDeltaX,
-                            panelWidthPx = sidePanelWidthPx,
+                            panelWidthPx = currentPanelWidth.value,
                         )
                     },
-                    onDragFinished = sidePanelState::onDragFinished,
+                    onDragFinished = { velocity ->
+                        sidePanelState.onDragFinished(velocity / currentPanelWidth.value)
+                    },
                     onDragCancelled = sidePanelState::onDragCancelled,
                 ),
         )
@@ -577,7 +599,7 @@ fun KsenaxMainScreen(
          * ╩            ╚══════════════╝
          */
 
-        PixelTopBar(
+        if (!fullScreenHistory || sidePanelState.revealProgress <= 0f) PixelTopBar(
             theme           = theme,
             isSidePanelOpen = sidePanelState.isOpen ||
                 sidePanelState.revealProgress > 0f,
@@ -705,17 +727,19 @@ fun KsenaxMainScreen(
  */
 internal fun Modifier.dragMainSidePanelHorizontally(
     enabled: Boolean,
+    gestureKey: Any = Unit,
     rightGestureExclusionWidthPx: Float,
     onSidePanelDragStarted: () -> Unit,
     onSidePanelDragDelta: (Float) -> Unit,
-    onSidePanelDragFinished: () -> Unit,
+    onSidePanelDragFinished: (Float) -> Unit,
     onSidePanelDragCancelled: () -> Unit,
 ): Modifier {
     if (!enabled) return this
 
-    return pointerInput(enabled) {
+    return pointerInput(enabled, gestureKey) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
+            val velocityTracker = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
             if (
                 down.position.x >=
                 size.width - rightGestureExclusionWidthPx
@@ -739,7 +763,10 @@ internal fun Modifier.dragMainSidePanelHorizontally(
                 return@awaitEachGesture
             }
 
+            velocityTracker.addPosition(dragStart.uptimeMillis, dragStart.position)
+
             val completed = horizontalDrag(dragStart.id) { change ->
+                velocityTracker.addPosition(change.uptimeMillis, change.position)
                 val dragAmount = change.positionChange().x
                 if (dragAmount == 0f) return@horizontalDrag
 
@@ -748,7 +775,7 @@ internal fun Modifier.dragMainSidePanelHorizontally(
             }
 
             if (completed) {
-                onSidePanelDragFinished()
+                onSidePanelDragFinished(velocityTracker.calculateVelocity().x)
             } else {
                 onSidePanelDragCancelled()
             }
@@ -768,17 +795,19 @@ internal fun Modifier.dragMainSidePanelHorizontally(
  */
 internal fun Modifier.dragSidePanelHorizontally(
     enabled: Boolean,
+    gestureKey: Any = Unit,
     isOpen: Boolean,
     onDragStarted: () -> Unit,
     onDragDelta: (Float) -> Unit,
-    onDragFinished: () -> Unit,
+    onDragFinished: (Float) -> Unit,
     onDragCancelled: () -> Unit,
 ): Modifier {
     if (!enabled) return this
 
-    return pointerInput(enabled, isOpen) {
+    return pointerInput(enabled, isOpen, gestureKey) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
+            val velocityTracker = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
             var dragAccepted = false
             val dragStart = awaitHorizontalTouchSlopOrCancellation(
                 pointerId = down.id,
@@ -795,7 +824,10 @@ internal fun Modifier.dragSidePanelHorizontally(
                 return@awaitEachGesture
             }
 
+            velocityTracker.addPosition(dragStart.uptimeMillis, dragStart.position)
+
             val completed = horizontalDrag(dragStart.id) { change ->
+                velocityTracker.addPosition(change.uptimeMillis, change.position)
                 val dragAmount = change.positionChange().x
                 if (dragAmount != 0f) {
                     change.consume()
@@ -804,7 +836,7 @@ internal fun Modifier.dragSidePanelHorizontally(
             }
 
             if (completed) {
-                onDragFinished()
+                onDragFinished(velocityTracker.calculateVelocity().x)
             } else {
                 onDragCancelled()
             }

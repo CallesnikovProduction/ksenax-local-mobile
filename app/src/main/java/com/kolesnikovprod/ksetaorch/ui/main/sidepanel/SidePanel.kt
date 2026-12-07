@@ -1,5 +1,8 @@
 package com.kolesnikovprod.ksetaorch.ui.main.sidepanel
 
+import androidx.activity.compose.BackHandler
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -85,6 +88,8 @@ fun KsenaxSidePanel(
         label = "side_panel_fallback_progress",
     )
     val progress = (revealProgress ?: fallbackProgress).coerceIn(0f, 1f)
+    val surreal = theme.id == KsenaxThemeId.SurrealFantasy
+    BackHandler(enabled = surreal && progress > 0f && renameTarget == null, onBack = onDismiss)
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -103,7 +108,11 @@ fun KsenaxSidePanel(
                     ),
             )
 
-            SidePanelContent(
+            if (surreal) SurrealChatPanel(
+                theme, chats, activeChatId, activeChatMode, onDismiss, onChatSelected,
+                { renameTarget = it }, onDeleteChat, onNewChatClick, onSettingsClick,
+                Modifier.graphicsLayer { translationX = size.width * (progress - 1f) },
+            ) else SidePanelContent(
                 theme = theme,
                 chats = chats,
                 activeChatId = activeChatId,
@@ -121,7 +130,10 @@ fun KsenaxSidePanel(
         }
 
         renameTarget?.let { chat ->
-            RenameChatDialog(
+            if (surreal) SurrealRenameChatDialog(theme, chat, { renameTarget = null }, {
+                onRenameChat(chat, it)
+                renameTarget = null
+            }) else RenameChatDialog(
                 theme = theme,
                 chat = chat,
                 onDismiss = { renameTarget = null },

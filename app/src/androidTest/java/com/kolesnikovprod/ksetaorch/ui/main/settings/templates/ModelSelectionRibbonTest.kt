@@ -11,7 +11,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.graphics.ModelSelectionBackground
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.modelSelectionTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
 import com.kolesnikovprod.ksetaorch.ui.theme.visuals
 import org.junit.Assert.assertEquals
@@ -57,7 +57,7 @@ class ModelSelectionRibbonTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             SideEffect { compositions++ }
-            ModelSelectionBackground(modelSelectionTokens(KsenaxThemeId.SurrealFantasy.visuals), width > height,
+            ModelSelectionBackground(glassTokens(KsenaxThemeId.SurrealFantasy.visuals), width > height,
                 Modifier.requiredSize(width.dp, height.dp).testTag("ribbon"))
         }
         compose.mainClock.advanceTimeByFrame()

@@ -1,0 +1,10 @@
+<resources>
+    <string name="history_empty">У вас пока нет активных чатов</string>
+    <string name="history_settings">Настройки</string>
+    <string name="history_new_chat">Новый чат</string>
+    <string name="history_actions">Действия с чатом «%1$s»</string>
+    <string name="history_rename">Переименовать чат</string>
+    <string name="history_delete">Удалить</string>
+    <string name="history_title">Название чата</string>
+    <string name="history_save">Сохранить</string>
+</resources>
