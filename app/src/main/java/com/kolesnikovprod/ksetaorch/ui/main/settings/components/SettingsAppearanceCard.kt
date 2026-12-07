@@ -30,8 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kolesnikovprod.ksetaorch.R
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.components.GlassSurface
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.modelSelectionTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassSurface
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import com.kolesnikovprod.ksetaorch.ui.theme.design.KsenaxFontFamily
 import kotlin.math.PI
@@ -46,7 +46,7 @@ import kotlin.math.sin
  */
 @Composable
 internal fun SettingsAppearanceCard(theme: KsenaxThemeVisuals, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val tokens = modelSelectionTokens(theme)
+    val tokens = glassTokens(theme)
     val phase = rememberInfiniteTransition(label = "appearance light").animateFloat(0f, (2 * PI).toFloat(),
         infiniteRepeatable(tween(12000, easing = LinearEasing)), label = "corner phase")
     Box(modifier.fillMaxWidth().drawWithCache {

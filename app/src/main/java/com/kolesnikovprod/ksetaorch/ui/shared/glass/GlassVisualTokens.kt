@@ -1,4 +1,4 @@
-package com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme
+package com.kolesnikovprod.ksetaorch.ui.shared.glass
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
@@ -12,7 +12,7 @@ import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
  * @since 0.4
  */
 @Immutable
-internal data class ModelSelectionVisualTokens(
+internal data class GlassVisualTokens(
     /**
      * Base screen fill.
      *
@@ -62,11 +62,11 @@ internal data class ModelSelectionVisualTokens(
  *
  * @since 0.4
  */
-internal fun modelSelectionTokens(theme: KsenaxThemeVisuals): ModelSelectionVisualTokens =
-    if (theme.id == KsenaxThemeId.SurrealFantasy) ModelSelectionVisualTokens(
+internal fun glassTokens(theme: KsenaxThemeVisuals): GlassVisualTokens =
+    if (theme.id == KsenaxThemeId.SurrealFantasy) GlassVisualTokens(
         Color(0xFF0C0C15), Color(0xEE191925), Color(0xFF77748E), Color(0xFFF3F2F8),
         Color(0xFFAAA8BE), Color(0xFFB7ACF3), Color(0xFFF8F6FF),
-    ) else ModelSelectionVisualTokens(
+    ) else GlassVisualTokens(
         lerp(Color(0xFF090A10), theme.accentColor, 0.025f),
         lerp(Color(0xFF191925), theme.accentColor, 0.06f), theme.mutedColor,
         Color(0xFFF3F2F8), lerp(theme.mutedColor, Color.White, 0.35f),

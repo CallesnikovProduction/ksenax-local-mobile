@@ -18,7 +18,7 @@ templates/
   ModelSelectionItem.kt
   GlassModelCard.kt
   ModelSelectionPreviews.kt
-  theme/ModelSelectionVisualTokens.kt
+  # Общий материал: ui/shared/glass/GlassVisualTokens.kt
   graphics/ModelSelectionBackground.kt
   AGENTS.md
   README.md

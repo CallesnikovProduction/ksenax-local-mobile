@@ -1,4 +1,4 @@
-package com.kolesnikovprod.ksetaorch.ui.main.settings.templates.components
+package com.kolesnikovprod.ksetaorch.ui.shared.glass
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kolesnikovprod.ksetaorch.R
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.modelSelectionTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import com.kolesnikovprod.ksetaorch.ui.theme.design.KsenaxFontFamily
 
@@ -57,7 +57,7 @@ internal fun <T : Any> GlassDropdown(
     optionEnabled: (T) -> Boolean = { true },
     compact: Boolean = false,
 ) {
-    val tokens = modelSelectionTokens(theme)
+    val tokens = glassTokens(theme)
     var expanded by rememberSaveable { mutableStateOf(false) }
     val menuState = stringResource(if (expanded) R.string.settings_controls_expanded else R.string.settings_controls_collapsed)
     Box(modifier.widthIn(min = if (compact) 96.dp else 120.dp, max = if (compact) 104.dp else 160.dp)) {

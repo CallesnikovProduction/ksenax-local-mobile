@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.kolesnikovprod.ksetaorch.R
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import com.kolesnikovprod.ksetaorch.ui.theme.design.KsenaxFontFamily
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.modelSelectionTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.graphics.ModelSelectionBackground
 
 /**
@@ -40,7 +40,7 @@ fun <T : Any> ModelSelectionScreenTemplate(
     onDownload: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val tokens = modelSelectionTokens(theme)
+    val tokens = glassTokens(theme)
     CompositionLocalProvider(LocalTextStyle provides TextStyle(
         fontFamily = KsenaxFontFamily.MANROPE, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.sp,
     )) {

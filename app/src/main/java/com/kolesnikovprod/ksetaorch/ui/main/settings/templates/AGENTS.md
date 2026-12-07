@@ -2,7 +2,7 @@
 
 @since 0.4
 
-- `components/` also owns shared settings glass surfaces, dropdowns and actions;
+- `ui/shared/glass/` owns shared glass surfaces, dropdowns, tokens and actions;
   keep them independent of model catalogues, persistence and concrete screens.
 - ModelSelection-specific files own presentation of response/voice model pickers. Do not change Download
   UI, runtime, settings persistence or navigation as part of this template.

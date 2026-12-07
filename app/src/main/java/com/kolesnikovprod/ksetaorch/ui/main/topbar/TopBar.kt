@@ -13,6 +13,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.res.stringResource
+import com.kolesnikovprod.ksetaorch.R
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -45,7 +49,10 @@ fun PixelTopBar(
             .padding(horizontal = 28.dp)
             .padding(top = 16.dp, bottom = 10.dp),
     ) {
-        PixelMenuButton(
+        if (theme.id == KsenaxThemeId.SurrealFantasy) GlassMenuButton(
+            theme, stringResource(R.string.main_open_history), onMenuClick,
+            Modifier.align(Alignment.TopStart),
+        ) else PixelMenuButton(
             brush = theme.controlsBrush,
             rotation = menuRotation,
             onClick = onMenuClick,
@@ -66,7 +73,8 @@ fun PixelTopBar(
                     ),
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
-            PixelChatModeSelect(
+            if (theme.id == KsenaxThemeId.SurrealFantasy) SurrealModeSelect(theme, selectedMode, onModeSelected)
+            else PixelChatModeSelect(
                 theme = theme,
                 selectedMode = selectedMode,
                 onModeSelected = onModeSelected,
@@ -88,7 +96,9 @@ fun PixelTopBar(
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
             if (activeChatMode != null) {
-                PixelChatModeBadge(
+                if (theme.id == KsenaxThemeId.SurrealFantasy) SurrealModeBadge(theme, activeChatMode,
+                    activeChatTitle, Modifier.widthIn(max = 190.dp))
+                else PixelChatModeBadge(
                     theme = theme,
                     mode = activeChatMode,
                     chatTitle = activeChatTitle,

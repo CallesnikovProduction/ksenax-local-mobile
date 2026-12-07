@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.modelSelectionTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import kotlin.math.PI
 import kotlin.math.sin
@@ -53,7 +53,7 @@ internal fun SettingsAtmosphericBackground(
     landscape: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val tokens = remember(theme) { modelSelectionTokens(theme) }
+    val tokens = remember(theme) { glassTokens(theme) }
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
     val phase = if (lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
         rememberInfiniteTransition(label = "settings hills").animateFloat(

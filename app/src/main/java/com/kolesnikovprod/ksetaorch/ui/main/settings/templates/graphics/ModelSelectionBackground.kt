@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.ModelSelectionVisualTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassVisualTokens
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -30,7 +30,7 @@ import kotlin.math.sin
  * @since 0.4
  */
 @Composable
-internal fun ModelSelectionBackground(tokens: ModelSelectionVisualTokens, landscape: Boolean, modifier: Modifier = Modifier) {
+internal fun ModelSelectionBackground(tokens: GlassVisualTokens, landscape: Boolean, modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "selection ribbon")
     val phase = transition.animateFloat(0f, (2 * PI).toFloat(),
         infiniteRepeatable(tween(14000, easing = LinearEasing)), label = "silk phase")

@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kolesnikovprod.ksetaorch.R
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.components.GlassIconButton
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassIconButton
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 
 /**

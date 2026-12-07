@@ -1,4 +1,4 @@
-package com.kolesnikovprod.ksetaorch.ui.main.settings.templates.components
+package com.kolesnikovprod.ksetaorch.ui.shared.glass
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,8 +18,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.modelSelectionTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
 
 /**
  * Shared glass material; all colors come from the existing theme tokens.
@@ -34,12 +35,17 @@ internal fun GlassSurface(
     control: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val tokens = modelSelectionTokens(theme)
+    val tokens = glassTokens(theme)
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val focused by interactions.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(if (control) 24.dp else 20.dp)
-    val surface = modifier.clip(shape).background(tokens.surface)
+    val radius = if (control) 24.dp else 20.dp
+    val shape = RoundedCornerShape(radius)
+    val surface = if (theme.id == KsenaxThemeId.SurrealFantasy) {
+        modifier.glassHalo(tokens, radius).clip(shape).background(tokens.surface)
+            .glassLighting(tokens, radius, emphasized = pressed && enabled || focused)
+            .then(if (focused) Modifier.border(2.dp, tokens.light, shape) else Modifier)
+    } else modifier.clip(shape).background(tokens.surface)
         .background(Brush.verticalGradient(listOf(
             tokens.light.copy(alpha = if (pressed && enabled) 0.14f else 0.065f),
             Color.Transparent, tokens.accent.copy(alpha = 0.035f))))

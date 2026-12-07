@@ -9,7 +9,7 @@
   share the same section functions; resize must never trigger a save/download.
 - Keep model picker menus and their existing navigation command distinct from
   typed context selection. Permissions delegate to the existing overlay.
-- Glass primitives live in `templates/components`; atmospheric hills and the
+- Glass primitives live in `ui/shared/glass`; atmospheric hills and the
   appearance graphic are presentation only. Reuse the existing token mapper
   and Manrope resources. No dependency on Download rendering or model runtime.
 - Animation state is read during drawing, not by the settings list. Clip inner

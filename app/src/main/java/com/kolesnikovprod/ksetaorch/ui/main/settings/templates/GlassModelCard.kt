@@ -31,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kolesnikovprod.ksetaorch.R
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.ModelSelectionVisualTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassVisualTokens
 
 /**
  * Controlled selection row with an independent download hit target.
@@ -40,7 +40,7 @@ import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.ModelSelect
  */
 @Composable
 internal fun <T : Any> GlassModelCard(
-    item: ModelSelectionItem<T>, tokens: ModelSelectionVisualTokens, wide: Boolean,
+    item: ModelSelectionItem<T>, tokens: GlassVisualTokens, wide: Boolean,
     onSelect: () -> Unit, onDownload: () -> Unit, modifier: Modifier = Modifier,
 ) {
     val selected = item.selected && item.installed
@@ -96,7 +96,7 @@ internal fun <T : Any> GlassModelCard(
  */
 @Composable
 internal fun GlassSelectionIconButton(
-    icon: ImageVector, label: String, tokens: ModelSelectionVisualTokens,
+    icon: ImageVector, label: String, tokens: GlassVisualTokens,
     onClick: () -> Unit, modifier: Modifier = Modifier, round: Boolean = false, enabled: Boolean = true,
 ) {
     val shape = if (round) CircleShape else RoundedCornerShape(13.dp)

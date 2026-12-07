@@ -11,6 +11,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import com.kolesnikovprod.ksetaorch.ui.main.background.common.TwinklingStarsLayer
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
+import com.kolesnikovprod.ksetaorch.ui.main.graphics.SurrealFantasyScene
 
 /**
  * Главная функция по ЗАДНЕМУ ФОНУ со звёздочками + горы, дорога, закат.
@@ -30,6 +32,10 @@ fun KsenaxMainBackground(
     themeBackgroundSaturation: Float = 1f,
     modifier: Modifier = Modifier,
 ) {
+    if (theme.id == KsenaxThemeId.SurrealFantasy) {
+        SurrealFantasyScene(theme, showScenicOverlay, modifier)
+        return
+    }
     val normalizedSaturation = themeBackgroundSaturation.coerceIn(0f, 1f)
     val themeImageColorFilter = remember(normalizedSaturation) {
         if (normalizedSaturation >= 1f) {

@@ -1,4 +1,4 @@
-package com.kolesnikovprod.ksetaorch.ui.main.settings.templates.components
+package com.kolesnikovprod.ksetaorch.ui.shared.glass
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.modelSelectionTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import com.kolesnikovprod.ksetaorch.ui.theme.design.KsenaxFontFamily
 
@@ -31,7 +31,7 @@ internal fun GlassActionPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    contentColor: Color = modelSelectionTokens(theme).text,
+    contentColor: Color = glassTokens(theme).text,
 ) {
     GlassSurface(theme, modifier.widthIn(min = 120.dp).heightIn(min = 48.dp),
         onClick = onClick, enabled = enabled, control = true) {
@@ -55,7 +55,7 @@ internal fun GlassIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val tokens = modelSelectionTokens(theme)
+    val tokens = glassTokens(theme)
     GlassSurface(theme, modifier.size(48.dp), onClick = onClick, enabled = enabled, control = true) {
         Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
             Icon(icon, label, tint = tokens.text.copy(alpha = if (enabled) 1f else 0.4f),

@@ -1,3 +1,5 @@
 <resources>
+    <string name="main_open_history">Открыть историю чатов</string>
+    <string name="main_close_history">Закрыть историю чатов</string>
     <string name="app_name">OpenKsenax</string>
 </resources>

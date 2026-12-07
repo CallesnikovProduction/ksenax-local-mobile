@@ -28,9 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kolesnikovprod.ksetaorch.R
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.components.GlassDropdown
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.components.GlassSurface
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.modelSelectionTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassDropdown
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassSurface
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import com.kolesnikovprod.ksetaorch.ui.theme.design.KsenaxFontFamily
 
@@ -46,7 +46,7 @@ internal fun SettingsSectionFrame(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val tokens = modelSelectionTokens(theme)
+    val tokens = glassTokens(theme)
     GlassSurface(theme, modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -72,7 +72,7 @@ internal fun SettingsValueRow(
     modifier: Modifier = Modifier,
     control: @Composable () -> Unit,
 ) {
-    val tokens = modelSelectionTokens(theme)
+    val tokens = glassTokens(theme)
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         val stacked = settingsRowIsStacked(maxWidth.value, fontScale)

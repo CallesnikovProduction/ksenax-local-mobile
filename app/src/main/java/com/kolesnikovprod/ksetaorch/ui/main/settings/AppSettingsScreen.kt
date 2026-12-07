@@ -36,8 +36,8 @@ import androidx.compose.ui.unit.sp
 import com.kolesnikovprod.ksetaorch.R
 import com.kolesnikovprod.ksetaorch.ui.main.settings.components.SettingsAtmosphericBackground
 import com.kolesnikovprod.ksetaorch.ui.main.settings.components.SettingsAppearanceCard
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.components.GlassActionPill
-import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.modelSelectionTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassActionPill
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import com.kolesnikovprod.ksetaorch.ui.theme.design.KsenaxFontFamily
 
@@ -63,7 +63,7 @@ fun AppSettingsScreen(
     onSaveAndExit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val tokens = modelSelectionTokens(theme)
+    val tokens = glassTokens(theme)
     CompositionLocalProvider(LocalTextStyle provides TextStyle(
         fontFamily = KsenaxFontFamily.MANROPE, fontSize = 15.sp, lineHeight = 21.sp, letterSpacing = 0.sp,
     )) {
@@ -121,7 +121,7 @@ internal fun settingsUseTwoColumns(widthDp: Float, heightDp: Float, fontScale: F
  */
 @Composable
 private fun SettingsSaveStatus(theme: KsenaxThemeVisuals, changed: Boolean) {
-    val tokens = modelSelectionTokens(theme)
+    val tokens = glassTokens(theme)
     val shape = RoundedCornerShape(50)
     Row(Modifier.border(0.8.dp, tokens.light.copy(alpha = 0.55f), shape)
         .background(Brush.verticalGradient(listOf(tokens.edge.copy(alpha = 0.28f), tokens.surface, tokens.edge.copy(alpha = 0.18f))), shape)
@@ -144,7 +144,7 @@ private fun ModelSettingsSection(theme: KsenaxThemeVisuals, state: KsenaxSetting
         SettingsValueRow(theme, Icons.Outlined.Mic, stringResource(R.string.settings_voice)) {
             SettingsPickerButton(theme, state.draftSnapshot.transcribingModel?.settingsLabel ?: stringResource(R.string.settings_unselected), voice)
         }
-        SettingsSectionDivider(modelSelectionTokens(theme).edge)
+        SettingsSectionDivider(glassTokens(theme).edge)
         SettingsValueRow(theme, Icons.Outlined.ChatBubbleOutline, stringResource(R.string.settings_response)) {
             SettingsPickerButton(theme, state.draftSnapshot.responseModel?.title ?: stringResource(R.string.settings_unselected), response)
         }
@@ -163,7 +163,7 @@ private fun BehaviorSettingsSection(theme: KsenaxThemeVisuals, state: KsenaxSett
         SettingsValueRow(theme, Icons.Outlined.Description, stringResource(R.string.settings_context)) {
             ContextWindowPicker(theme, state.draftSnapshot.contextWindow, context)
         }
-        SettingsSectionDivider(modelSelectionTokens(theme).edge)
+        SettingsSectionDivider(glassTokens(theme).edge)
         SettingsValueRow(theme, Icons.Outlined.Android, stringResource(R.string.settings_permissions)) {
             GlassActionPill(theme, stringResource(R.string.settings_expand), permissions)
         }
