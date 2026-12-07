@@ -42,6 +42,14 @@ private val SettingsRouteExitEasing = CubicBezierEasing(
     d = 1f,
 )
 
+/**
+ * Hosts settings without reopening the editing session after configuration changes.
+ *
+ * The saved visibility and exit flags also prevent a restored exit animation
+ * from resetting the retained ViewModel draft or reopening the route.
+ *
+ * @since 0.4
+ */
 @Composable
 fun KsenaxAppSettingsRoute(
     viewModel: KsenaxMainViewModel,
@@ -68,8 +76,10 @@ fun KsenaxAppSettingsRoute(
     }
 
     LaunchedEffect(viewModel) {
-        viewModel.onSettingsOpened()
-        isRouteVisible = true
+        if (!isRouteVisible && !exitAfterAnimation) {
+            viewModel.onSettingsOpened()
+            isRouteVisible = true
+        }
     }
 
     LaunchedEffect(isRouteVisible, exitAfterAnimation) {
@@ -174,8 +184,6 @@ fun KsenaxAppSettingsRoute(
                 onPermissionsClick = {
                     isPermissionsOverlayVisible = true
                 },
-                onLaunchAnimationChanged =
-                    viewModel::onSettingsLaunchAnimationChanged,
                 onDismissExitConfirmation =
                     viewModel::onDismissSettingsExitConfirmation,
                 onDiscardAndExit = {

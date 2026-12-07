@@ -1,8 +1,10 @@
-# Model Selection UI
+# Settings Templates And Model Selection UI
 
 @since 0.4
 
-- Own only presentation of response/voice model pickers. Do not change Download
+- `components/` also owns shared settings glass surfaces, dropdowns and actions;
+  keep them independent of model catalogues, persistence and concrete screens.
+- ModelSelection-specific files own presentation of response/voice model pickers. Do not change Download
   UI, runtime, settings persistence or navigation as part of this template.
 - Both typed adapters preserve catalogue metadata, experimental labels and
   caller-owned selection/availability. Their existing model callback handles

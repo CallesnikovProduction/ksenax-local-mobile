@@ -53,13 +53,6 @@ val sunsetBottomBarGradientBrush = Brush.linearGradient(
     )
 )
 
-val sunsetLightBrush = Brush.linearGradient(
-    colors = listOf(
-        Color(0xFFB7C0F8),
-        Color(0xFF8a8ae3),
-    )
-)
-
 val aquaSunsetVoiceBottomBarGradientBrush = Brush.linearGradient(
     colors = listOf(
         Color(0xFFB7C0F8),
@@ -67,29 +60,6 @@ val aquaSunsetVoiceBottomBarGradientBrush = Brush.linearGradient(
         Color(0xFF33B3BF),
         Color(0xFF46C7BA)
     )
-)
-
-val aquaSunsetLightBrush = Brush.linearGradient(
-    colors = listOf(
-        Color(0xFF8EF7C9),
-        Color(0xFF3FDCA8),
-    )
-)
-
-/**
- * Палитра входа в переключатель тем.
- *
- * Цвета повторяют ключевые акценты `settings_theme_chooser`: холодный циан,
- * насыщенный фиолетовый и неоновый розовый.
- *
- * @since 0.3
- */
-val themeSwitcherGradientBrush = Brush.linearGradient(
-    colors = listOf(
-        Color(0xFF56E3FF),
-        Color(0xFF8E70FF),
-        Color(0xFFFB177C),
-    ),
 )
 
 /**

@@ -68,7 +68,6 @@ import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarDefaultMea
 import com.kolesnikovprod.ksetaorch.ui.main.download.minimizedDownloadPresentation
 import com.kolesnikovprod.ksetaorch.ui.main.center.KsenaxCenterContent
 import com.kolesnikovprod.ksetaorch.ui.main.chat.KsenaxChatScreen
-import com.kolesnikovprod.ksetaorch.ui.main.launch.KsenaxLaunchAnimation
 import com.kolesnikovprod.ksetaorch.ui.main.model.ChatMode
 import com.kolesnikovprod.ksetaorch.ui.main.model.toChatPanelTitle
 import com.kolesnikovprod.ksetaorch.ui.main.overlays.KsenaxDownloadOverlayHost
@@ -102,7 +101,6 @@ import kotlinx.coroutines.launch
  *
  * Локально в composable остаётся краткоживущее UI-состояние:
  * - открытие side panel и экрана настроек транскрибации;
- * - показ стартовой анимации;
  * - актуальное состояние Android-разрешения на микрофон;
  * - Activity Result launchers для разрешения и выбора рабочей папки;
  * - реакция на запрос ViewModel скрыть клавиатуру.
@@ -117,6 +115,7 @@ import kotlinx.coroutines.launch
  * @param modifier внешний модификатор корневого контейнера.
  *
  * @since 0.2
+ * @since 0.4 Основной интерфейс открывается без декоративного boot-overlay.
  * @author Stephan Kolesnikov
  */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -248,12 +247,6 @@ fun KsenaxMainScreen(
 
     var bottomBarHeight by remember {
         mutableStateOf(BottomBarDefaultMeasuredHeight)
-    }
-
-    var isLaunchAnimationVisible by rememberSaveable {
-        mutableStateOf(
-            uiState.settingsUiState.savedSnapshot.launchAnimationEnabled,
-        )
     }
 
     var isProductInfoOverlayVisible by rememberSaveable {
@@ -502,7 +495,7 @@ fun KsenaxMainScreen(
                 if (targetChat == null) {
                     KsenaxCenterContent(
                         theme                  = theme,
-                        isTypingStarted       = !isLaunchAnimationVisible,
+                        isTypingStarted       = true,
                         isAgenticModeSelected = uiState.isAgenticModeSelected,
                         workingFolderPath     = uiState.workingFolderPath,
                         workingFolderError    = uiState.workingFolderFailureMessage,
@@ -694,21 +687,6 @@ fun KsenaxMainScreen(
             currentVersionOfApplication = appVersion,
             modifier = Modifier.fillMaxSize(),
         )
-
-        /*
-         * ╦            ╔═══════════════════════╗
-         * ╠════════════╬▢  LAUNCH ANIMATION  ▢╣
-         * ╩            ╚═══════════════════════╝
-         */
-
-        if (isLaunchAnimationVisible) {
-            KsenaxLaunchAnimation(
-                onFinished = {
-                    isLaunchAnimationVisible = false
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
     }
 }
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_controls_expanded">Список раскрыт</string>
+    <string name="settings_controls_collapsed">Список свёрнут</string>
+</resources>

@@ -87,8 +87,8 @@ top bars и option-компоненты больше не нужны.
 
 Сохраняются в `SettingsPixelPrimitives.kt` ровно два общих компонента:
 - `PixelBackButton`: потребитель `ThemeSwitcherScreen`.
-- `GradientText`: потребители `ThemeSwitcherScreen`, `AppSettingsScreen`,
-  `AppSettingsDialog`, `AppSettingsControls`.
+- `GradientText`: потребитель `ThemeSwitcherScreen`. Основное меню настроек
+  после следующего refinement использует Manrope и больше не зависит от него.
 
 Их удаление затронуло бы другие экраны, запрещённые scope. Поведение сохранено,
 зависимость этих экранов от файла транскрипции устранена. `tb_basic_mode` также

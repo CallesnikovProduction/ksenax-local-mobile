@@ -82,10 +82,6 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
         SETTINGS_PREFERENCES_NAME,
         Context.MODE_PRIVATE,
     )
-    private val legacyUiPreferences = appContext.getSharedPreferences(
-        LEGACY_UI_PREFERENCES_NAME,
-        Context.MODE_PRIVATE,
-    )
 
     private val gemmaInstallUseCase = OKxGemma4E2BInstallUseCase(appContext)
     private val functionGemmaInstallUseCase =
@@ -454,12 +450,6 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
     fun onSettingsContextWindowSelected(contextWindow: KsenaxContextWindow) {
         updateSettingsDraft { snapshot ->
             snapshot.copy(contextWindow = contextWindow)
-        }
-    }
-
-    fun onSettingsLaunchAnimationChanged(isEnabled: Boolean) {
-        updateSettingsDraft { snapshot ->
-            snapshot.copy(launchAnimationEnabled = isEnabled)
         }
     }
 
@@ -1140,6 +1130,16 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
             .apply()
     }
 
+    /**
+     * Читает сохранённые настройки и предпочтения моделей при создании ViewModel.
+     *
+     * Отсутствующие или неизвестные enum-значения используют существующие defaults.
+     * Устаревшие ключи стартовой анимации не читаются; остальные настройки и
+     * совместимость с прежним Boolean-форматом цветности фона сохраняются.
+     * Чтение не изменяет preferences и не требует миграции их схемы.
+     *
+     * @since 0.4
+     */
     private fun readInitialSettingsSnapshot(): KsenaxAppSettingsSnapshot {
         val savedContextWindowName = settingsPreferences.getString(
             CONTEXT_WINDOW_KEY,
@@ -1148,13 +1148,6 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
         val contextWindow = KsenaxContextWindow.entries.firstOrNull { option ->
             option.name == savedContextWindowName
         } ?: KsenaxContextWindow.Tokens16K
-        val launchAnimationEnabled = if (
-            settingsPreferences.contains(LAUNCH_ANIMATION_ENABLED_KEY)
-        ) {
-            settingsPreferences.getBoolean(LAUNCH_ANIMATION_ENABLED_KEY, true)
-        } else {
-            legacyUiPreferences.getBoolean(LEGACY_LAUNCH_ANIMATION_ENABLED_KEY, true)
-        }
         val themeId = settingsPreferences
             .getString(THEME_ID_KEY, null)
             ?.let { savedName ->
@@ -1189,19 +1182,24 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
             transcribingModel = readSavedTranscribingModel(),
             responseModel = readSavedSupportedModel(),
             contextWindow = contextWindow,
-            launchAnimationEnabled = launchAnimationEnabled,
             themeId = themeId,
             themeBackgroundSaturation = themeBackgroundSaturation,
         )
     }
 
+    /**
+     * Сохраняет снимок настроек и выбранные модели в существующих preferences.
+     *
+     * Не очищает хранилища и не записывает удалённую настройку стартовой анимации.
+     * Отсутствующий выбор модели удаляет только её preference; старый Boolean-ключ
+     * цветности заменяется насыщенностью. Два файла обновляются отдельными apply,
+     * без общей дисковой транзакции. Настройку runtime применяет вызывающий код.
+     *
+     * @since 0.4
+     */
     private fun saveSettingsSnapshot(snapshot: KsenaxAppSettingsSnapshot) {
         settingsPreferences.edit()
             .putString(CONTEXT_WINDOW_KEY, snapshot.contextWindow.name)
-            .putBoolean(
-                LAUNCH_ANIMATION_ENABLED_KEY,
-                snapshot.launchAnimationEnabled,
-            )
             .putString(THEME_ID_KEY, snapshot.themeId.name)
             .putFloat(
                 THEME_BACKGROUND_SATURATION_KEY,
@@ -1218,13 +1216,6 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
                 putString(PREFERRED_SUPPORTED_MODEL_KEY, model.name)
             } ?: remove(PREFERRED_SUPPORTED_MODEL_KEY)
         }.apply()
-
-        legacyUiPreferences.edit()
-            .putBoolean(
-                LEGACY_LAUNCH_ANIMATION_ENABLED_KEY,
-                snapshot.launchAnimationEnabled,
-            )
-            .apply()
     }
 
     /**
@@ -1306,17 +1297,14 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
         const val POST_INSTALL_VERIFICATION_SUCCESS_HOLD_MILLIS = 400L
         const val MODEL_PREFERENCES_NAME = "ksenax_model_preferences"
         const val SETTINGS_PREFERENCES_NAME = "ksenax_app_settings"
-        const val LEGACY_UI_PREFERENCES_NAME = "ksenax_preferences"
         const val PREFERRED_TRANSCRIBING_MODEL_KEY = "preferred_transcribing_model"
         const val PREFERRED_SUPPORTED_MODEL_KEY = "preferred_supported_model"
         const val CONTEXT_WINDOW_KEY = "context_window"
-        const val LAUNCH_ANIMATION_ENABLED_KEY = "launch_animation_enabled"
         const val THEME_ID_KEY = "theme_id"
         const val THEME_BACKGROUND_SATURATION_KEY =
             "theme_background_saturation"
         const val THEME_BACKGROUND_COLOR_ENABLED_KEY =
             "theme_background_color_enabled"
-        const val LEGACY_LAUNCH_ANIMATION_ENABLED_KEY = "launch_animation_enabled"
         const val CHAT_TITLE_MAX_LENGTH = 80
     }
 }

@@ -1,29 +1,37 @@
 package com.kolesnikovprod.ksetaorch.ui.main.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.kolesnikovprod.ksetaorch.ui.components.PixelWideFrame
-import com.kolesnikovprod.ksetaorch.ui.components.KsenaxPressableBox
-import com.kolesnikovprod.ksetaorch.ui.components.whileKsenaxPressed
+import androidx.compose.ui.window.DialogProperties
+import com.kolesnikovprod.ksetaorch.R
+import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.components.GlassActionPill
+import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.components.GlassSurface
+import com.kolesnikovprod.ksetaorch.ui.main.settings.templates.theme.modelSelectionTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import com.kolesnikovprod.ksetaorch.ui.theme.design.KsenaxFontFamily
 
+/**
+ * Scrollable exit decision. Back and outside dismiss preserve the draft.
+ * Saving and discarding remain caller-owned actions.
+ * @since 0.4
+ */
 @Composable
 internal fun SettingsExitConfirmationDialog(
     theme: KsenaxThemeVisuals,
@@ -31,85 +39,24 @@ internal fun SettingsExitConfirmationDialog(
     onDiscard: () -> Unit,
     onSave: () -> Unit,
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        Box(
-            modifier = Modifier
-                .width(310.dp)
-                .height(190.dp),
-        ) {
-            PixelWideFrame(
-                brush = theme.settingsBrush,
-                backgroundColor = Color(0xFF070B13),
-                modifier = Modifier.matchParentSize(),
-            )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                    GradientText(
-                    text = "DO YOU WANNA CHANGE SETTINGS?",
-                    fontSize = 22.sp,
-                    lineHeight = 22.sp,
-                    brush = theme.settingsBrush,
-                    fontFamily = KsenaxFontFamily.LOGOS_AND_HEADLINES_JERSEY_10_REGULAR,
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                Text(
-                    text = "Сохранить изменения перед возвращением?",
-                    color = Color(0xFFB3BAC8),
-                    fontFamily = KsenaxFontFamily.SETTINGS_MINECRAFT,
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp,
-                    textAlign = TextAlign.Center,
-                )
-
-                Spacer(modifier = Modifier.weight(1f))
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(18.dp),
-                ) {
-                    DialogTextAction(
-                        text = "Остаться",
-                        color = Color(0xFF8F98A8),
-                        onClick = onDismiss,
-                    )
-                    DialogTextAction(
-                        text = "Не сохранять",
-                        color = Color(0xFFFF756B),
-                        onClick = onDiscard,
-                    )
-                    DialogTextAction(
-                        text = "Сохранить",
-                        color = theme.accentColor,
-                        onClick = onSave,
-                    )
-                }
+    val tokens = modelSelectionTokens(theme)
+    val title = stringResource(R.string.settings_exit_title)
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        GlassSurface(theme, Modifier.padding(horizontal = 20.dp, vertical = 24.dp)
+            .widthIn(max = 420.dp).fillMaxWidth().heightIn(max = 560.dp)
+            .semantics { paneTitle = title }) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(title, color = tokens.text, fontFamily = KsenaxFontFamily.MANROPE,
+                    fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.semantics { heading() })
+                Text(stringResource(R.string.settings_exit_question), color = tokens.secondary,
+                    fontFamily = KsenaxFontFamily.MANROPE, fontSize = 14.sp, lineHeight = 22.sp)
+                GlassActionPill(theme, stringResource(R.string.settings_save), onSave,
+                    Modifier.fillMaxWidth(), contentColor = tokens.accent)
+                GlassActionPill(theme, stringResource(R.string.settings_discard), onDiscard, Modifier.fillMaxWidth())
+                GlassActionPill(theme, stringResource(R.string.settings_stay), onDismiss, Modifier.fillMaxWidth())
             }
         }
-    }
-}
-
-@Composable
-private fun DialogTextAction(
-    text: String,
-    color: Color,
-    onClick: () -> Unit,
-) {
-    KsenaxPressableBox(
-        onClick = onClick,
-        modifier = Modifier
-            .padding(vertical = 5.dp),
-    ) { pressed ->
-        Text(
-            text = text,
-            color = color.whileKsenaxPressed(pressed),
-            fontFamily = KsenaxFontFamily.SETTINGS_MINECRAFT,
-            fontSize = 9.sp,
-        )
     }
 }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_subtitle">Основные параметры</string>
+    <string name="settings_saved">Настройки сохранены</string>
+    <string name="settings_changed">Настройки изменены</string>
+    <string name="settings_models">Модели</string>
+    <string name="settings_behavior">Поведение</string>
+    <string name="settings_voice">Голосовая модель</string>
+    <string name="settings_response">Текстовая модель</string>
+    <string name="settings_context">Контекстное окно (токены)</string>
+    <string name="settings_permissions">Android разрешения</string>
+    <string name="settings_expand">Раскрыть</string>
+    <string name="settings_unselected">Не выбрано</string>
+    <string name="settings_back">Назад</string>
+    <string name="settings_save">Сохранить</string>
+    <string name="settings_choose">Выбрать</string>
+    <string name="settings_stay">Остаться</string>
+    <string name="settings_discard">Не сохранять</string>
+    <string name="settings_exit_title">Несохранённые изменения</string>
+    <string name="settings_exit_question">Сохранить изменения перед возвращением?</string>
+    <string name="settings_appearance">Оформление</string>
+    <string name="settings_appearance_subtitle">Кастомизация темы из выбранных</string>
+</resources>
