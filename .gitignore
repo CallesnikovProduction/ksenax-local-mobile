@@ -50,6 +50,19 @@ secrets.properties
 .codex-staging/
 .codex-remote-attachments/
 
+# Unused AI agents
+/.claude/
+/.cursor/
+/.factory/
+/.opencode/
+/.pi/
+
+# Entire local configuration
+/.entire/settings.local.json
+
+# Generated dependency graphs
+/graphify-out/
+
 # Private research notes not prepared for the public repo yet
 metadocs/
 
