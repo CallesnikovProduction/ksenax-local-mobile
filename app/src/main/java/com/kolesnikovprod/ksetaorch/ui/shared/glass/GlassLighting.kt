@@ -49,3 +49,17 @@ internal fun Modifier.glassLighting(
             style = Stroke(1.dp.toPx()))
     }
 }
+
+/** A thin directional edge over a solid body, without adding an interior gradient. @since 0.4 */
+internal fun Modifier.glassRim(tokens: GlassVisualTokens, radius: Dp): Modifier = drawWithCache {
+    val edge = Brush.linearGradient(listOf(tokens.light.copy(alpha = 0.55f),
+        tokens.edge.copy(alpha = 0.18f), tokens.light.copy(alpha = 0.10f), tokens.edge.copy(alpha = 0.4f)),
+        end = Offset(size.width, size.height))
+    val inset = 0.7.dp.toPx()
+    onDrawWithContent {
+        drawContent()
+        drawRoundRect(edge, Offset(inset, inset),
+            Size((size.width - inset * 2).coerceAtLeast(0f), (size.height - inset * 2).coerceAtLeast(0f)),
+            CornerRadius((radius.toPx() - inset).coerceAtLeast(0f)), style = Stroke(1.dp.toPx()))
+    }
+}

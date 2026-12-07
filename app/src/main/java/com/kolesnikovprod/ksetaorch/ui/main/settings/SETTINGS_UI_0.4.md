@@ -31,13 +31,13 @@ settings/
   components/
     SettingsAppearanceCard.kt   procedural sphere, corner-bound lighting
     SettingsAtmosphericBackground.kt  two surfaces, three light zones
-  templates/components/
+  ui/shared/glass/
     GlassSurface.kt             shared local material and interaction state
     GlassDropdown.kt            typed anchored popup, selected/disabled options
-    GlassActionPill.kt          action capsule and circular icon control
+    GlassControls.kt          action capsule and circular icon control
 ```
 
-Поверхности используют существующий `modelSelectionTokens(theme)`, а не новую
+Поверхности используют существующий `glassTokens(theme)`, а не новую
 HEX-палитру. Это переиспользование токенов, не зависимость от конкретного
 ModelSelectionScreenTemplate. Download rendering и глобальные темы не менялись.
 Декоративные model-picker компоненты не рефакторились. Пустые старые wrappers

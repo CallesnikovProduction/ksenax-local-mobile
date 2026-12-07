@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -27,6 +28,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -56,6 +59,7 @@ class KsenaxVoiceController(
      * Основная корутина записи
      *
      * @since 0.2
+     * @since 0.4 Состояние записи публикуется после подтверждения AudioRecord.
      */
     private var voiceRecordingJob:         Job? = null
 
@@ -198,22 +202,28 @@ class KsenaxVoiceController(
         updateSnapshot {
             copy(
                 voiceLevel              = 0f,
-                isRecording             = true,
+                isRecording             = false,
+                isStartingRecording     = true,
                 isProcessingVoice       = false,
                 recordingProfile        = recordingProfile,
                 recordingDurationMillis = 0L,
             )
         }
-        startVoiceRecordingDurationUpdates(
-            coroutineScope  = coroutineScope,
-            startedAtMillis = SystemClock.elapsedRealtime(),
-        )
-
-        voiceRecordingJob = coroutineScope.launch {
+        val recordingJob = coroutineScope.launch(start = CoroutineStart.LAZY) {
+            val recordingContext = coroutineContext.minusKey(Job)
             val recordedVoice = try {
                 recordVoiceInput(
                     outputFile       = outputFile,
                     recordingProfile = recordingProfile,
+                    onRecordingStarted = { startedAtMillis ->
+                        // IO reports the native start; state and timer remain owned by this job's context.
+                        withContext(recordingContext) {
+                            updateSnapshot { afterRecordingStarted(recordingProfile) }
+                            if (_snapshot.value.isRecording) {
+                                startVoiceRecordingDurationUpdates(coroutineScope, startedAtMillis)
+                            }
+                        }
+                    },
                 )
             } catch (ce: CancellationException) {
                 throw ce
@@ -230,6 +240,8 @@ class KsenaxVoiceController(
                     copy(
                         voiceLevel              = 0f,
                         isRecording             = false,
+                        isStartingRecording     = false,
+                        isProcessingVoice       = if (coroutineContext.isActive) isProcessingVoice else false,
                         recordingProfile        = null,
                         recordingDurationMillis = 0L,
                     )
@@ -242,6 +254,20 @@ class KsenaxVoiceController(
                 onFailure     = onFailure,
             )
         }
+        voiceRecordingJob = recordingJob
+        recordingJob.invokeOnCompletion { failure ->
+            // A cancelled scope may prevent the lazy body and its finally block from ever running.
+            if (failure is CancellationException && voiceRecordingJob === recordingJob) {
+                voiceRecordingJob = null
+                shouldStopVoiceRecording.set(false)
+                updateSnapshot {
+                    copy(isStartingRecording = false, isRecording = false,
+                        isProcessingVoice = false, voiceLevel = 0f,
+                        recordingProfile = null, recordingDurationMillis = 0L)
+                }
+            }
+        }
+        recordingJob.start()
     }
 
     /**
@@ -255,6 +281,7 @@ class KsenaxVoiceController(
             copy(
                 voiceLevel        = 0f,
                 isRecording       = false,
+                isStartingRecording = false,
                 isProcessingVoice = true,
                 recordingProfile  = null,
             )
@@ -472,6 +499,7 @@ class KsenaxVoiceController(
     private suspend fun recordVoiceInput(
         outputFile:       File,
         recordingProfile: KsenaxVoiceRecordingProfile,
+        onRecordingStarted: suspend (Long) -> Unit,
     ): KsenaxRecordedVoiceInput {
         return when (recordingProfile) {
             KsenaxVoiceRecordingProfile.Gemma -> KsenaxRecordedVoiceInput.Gemma(
@@ -480,6 +508,7 @@ class KsenaxVoiceController(
                     maxDuration  = 30.seconds,
                     shouldStop   = { shouldStopVoiceRecording.get() },
                     onVoiceLevel = ::publishVoiceLevel,
+                    onRecordingStarted = onRecordingStarted,
                 ),
             )
 
@@ -489,6 +518,7 @@ class KsenaxVoiceController(
                     maxDuration  = 30.seconds,
                     shouldStop   = { shouldStopVoiceRecording.get() },
                     onVoiceLevel = ::publishVoiceLevel,
+                    onRecordingStarted = onRecordingStarted,
                 ),
             )
         }
@@ -569,9 +599,11 @@ class KsenaxVoiceController(
  * @property recordingProfile профиль текущей записи, если запись идёт
  * @property voiceLevel текущая громкость микрофона
  * @property isRecording идёт ли запись
+ * @property isStartingRecording получен запрос записи, AudioRecord ещё не подтвердил старт.
  * @property isProcessingVoice запись завершена и преобразуется в текст
  *
  * @since 0.2
+ * @since 0.4 Отдельное pending-состояние не выдаётся за работающий микрофон.
  */
 data class KsenaxVoiceSnapshot(
     val playingVoiceFilePath:       String? = null,
@@ -582,4 +614,16 @@ data class KsenaxVoiceSnapshot(
     val voiceLevel:                 Float   = 0f,
     val isRecording:                Boolean = false,
     val isProcessingVoice:          Boolean = false,
+    val isStartingRecording:        Boolean = false,
+)
+
+/** A late native start cannot resurrect a stopped or cancelled request. @since 0.4 */
+internal fun KsenaxVoiceSnapshot.afterRecordingStarted(
+    profile: KsenaxVoiceRecordingProfile,
+): KsenaxVoiceSnapshot = if (!isStartingRecording || isProcessingVoice || recordingProfile != profile) this else copy(
+    isStartingRecording = false,
+    isRecording = true,
+    recordingProfile = profile,
+    recordingDurationMillis = 0L,
+    voiceLevel = 0f,
 )

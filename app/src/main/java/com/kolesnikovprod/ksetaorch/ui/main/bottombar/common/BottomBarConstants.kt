@@ -20,6 +20,3 @@ internal val BottomBarDefaultMeasuredHeight     =
     BottomBarCollapsedFrameHeight +
         BottomBarTopPadding +
         BottomBarDefaultBottomPadding
-internal val VoicePanelHeight                   = 48.dp
-internal val VoicePanelBottomOffset             = 73.dp
-internal const val VoiceWaveSampleCount         = 36

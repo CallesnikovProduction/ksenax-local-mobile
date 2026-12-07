@@ -1,26 +1,26 @@
 {
-  "node_count": 4690,
+  "node_count": 5082,
   "unverified_node_count": 0,
-  "raw_edge_count": 15570,
+  "raw_edge_count": 17430,
   "non_object_edges": 0,
   "missing_endpoint_edges": 0,
-  "dangling_endpoint_edges": 2313,
-  "external_reference_edges": 4,
-  "self_loop_edges": 90,
-  "valid_candidate_edges": 13253,
-  "exact_duplicate_edges": 486,
-  "directed_unique_endpoint_pairs": 12522,
-  "directed_same_endpoint_collapsed_edges": 731,
-  "undirected_unique_endpoint_pairs": 12319,
-  "undirected_same_endpoint_collapsed_edges": 934,
-  "same_endpoint_group_count": 696,
-  "relation_variant_groups": 88,
+  "dangling_endpoint_edges": 2957,
+  "external_reference_edges": 0,
+  "self_loop_edges": 88,
+  "valid_candidate_edges": 14473,
+  "exact_duplicate_edges": 563,
+  "directed_unique_endpoint_pairs": 13658,
+  "directed_same_endpoint_collapsed_edges": 815,
+  "undirected_unique_endpoint_pairs": 13455,
+  "undirected_same_endpoint_collapsed_edges": 1018,
+  "same_endpoint_group_count": 766,
+  "relation_variant_groups": 77,
   "source_file_variant_groups": 0,
-  "source_location_variant_groups": 86,
-  "context_variant_groups": 43,
+  "source_location_variant_groups": 91,
+  "context_variant_groups": 42,
   "post_build_graph_type": "DiGraph",
-  "post_build_node_count": 5211,
-  "post_build_edge_count": 14810,
+  "post_build_node_count": 5688,
+  "post_build_edge_count": 16590,
   "post_build_error": "",
   "producer_suppression": {
     "path": "C:\\Users\\Степан\\AppData\\Roaming\\uv\\tools\\graphifyy\\Lib\\site-packages\\graphify\\extract.py",
@@ -130,6 +130,56 @@
       ]
     },
     {
+      "source": "app_src_main_java_com_kolesnikovprod_ksetaorch_download_view_theme_downloadvisualtokens_downloadvisualtokens",
+      "target": "app_src_main_java_com_kolesnikovprod_ksetaorch_download_view_theme_downloadvisualtokens_kt_color",
+      "edge_count": 9,
+      "relations": [
+        "references"
+      ],
+      "source_files": [
+        "app/src/main/java/com/kolesnikovprod/ksetaorch/download/view/theme/DownloadVisualTokens.kt"
+      ],
+      "source_locations": [
+        "L15",
+        "L16",
+        "L17",
+        "L18",
+        "L19",
+        "L20",
+        "L21",
+        "L22",
+        "L23"
+      ],
+      "contexts": [
+        "field"
+      ]
+    },
+    {
+      "source": "app_src_main_java_com_kolesnikovprod_ksetaorch_ui_shared_glass_glassvisualtokens_glassvisualtokens",
+      "target": "app_src_main_java_com_kolesnikovprod_ksetaorch_ui_shared_glass_glassvisualtokens_kt_color",
+      "edge_count": 9,
+      "relations": [
+        "references"
+      ],
+      "source_files": [
+        "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/shared/glass/GlassVisualTokens.kt"
+      ],
+      "source_locations": [
+        "L21",
+        "L27",
+        "L33",
+        "L39",
+        "L45",
+        "L51",
+        "L57",
+        "L59",
+        "L61"
+      ],
+      "contexts": [
+        "field"
+      ]
+    },
+    {
       "source": "addon_contract_src_main_java_dev_openksenax_addons_contract_hostcapabilities_hostcapabilities",
       "target": "addon_contract_src_main_java_dev_openksenax_addons_contract_hostcapabilityid_hostcapabilityid",
       "edge_count": 6,
@@ -170,46 +220,6 @@
       "contexts": [
         "field",
         "generic_arg"
-      ]
-    },
-    {
-      "source": "app_src_main_java_com_kolesnikovprod_ksetaorch_addons_presentation_addoncatalogviewmodel_transientmappinginput",
-      "target": "addon_contract_src_main_java_dev_openksenax_addons_contract_addonid_addonid",
-      "edge_count": 4,
-      "relations": [
-        "references"
-      ],
-      "source_files": [
-        "app/src/main/java/com/kolesnikovprod/ksetaorch/addons/presentation/AddonCatalogViewModel.kt"
-      ],
-      "source_locations": [
-        "L875",
-        "L876",
-        "L877",
-        "L878"
-      ],
-      "contexts": [
-        "generic_arg"
-      ]
-    },
-    {
-      "source": "app_src_main_java_com_kolesnikovprod_ksetaorch_communication_voice_ksenaxvoicecontroller_ksenaxvoicecontroller",
-      "target": "app_src_main_java_com_kolesnikovprod_ksetaorch_communication_voice_ksenaxvoicecontroller_kt_job",
-      "edge_count": 4,
-      "relations": [
-        "references"
-      ],
-      "source_files": [
-        "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/voice/KsenaxVoiceController.kt"
-      ],
-      "source_locations": [
-        "L60",
-        "L66",
-        "L73",
-        "L79"
-      ],
-      "contexts": [
-        "field"
       ]
     }
   ]

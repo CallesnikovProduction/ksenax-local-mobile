@@ -1,4 +1,6 @@
-package com.kolesnikovprod.ksetaorch.ui.main.bottombar.common
+package com.kolesnikovprod.ksetaorch.communication.voice.view
+
+import com.kolesnikovprod.ksetaorch.ui.shared.pixel.PixelBarFrame
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -57,7 +59,7 @@ internal fun VoiceActivityPanel(
         modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
-        BottomBarFrame(
+        PixelBarFrame(
             modifier = Modifier.matchParentSize(),
             frameBrush = frameBrush,
         )

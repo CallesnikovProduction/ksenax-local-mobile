@@ -325,7 +325,7 @@ class KsenaxMainViewModel(application: Application) : AndroidViewModel(applicati
             return
         }
 
-        if (uiState.voiceSnapshot.isRecording) {
+        if (uiState.voiceSnapshot.isRecording || uiState.voiceSnapshot.isStartingRecording) {
             voiceController.stopRecording()
             return
         }

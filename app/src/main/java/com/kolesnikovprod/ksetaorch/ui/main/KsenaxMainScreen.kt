@@ -496,6 +496,9 @@ fun KsenaxMainScreen(
                     onDownloadClick =
                         viewModel::onExpandDownloadOverlayClick,
                     onHeightChanged = { height -> bottomBarHeight = height },
+                    voiceVisualizationEnabled = theme.id != KsenaxThemeId.SurrealFantasy ||
+                        (sidePanelState.revealProgress <= 0f && addonsPanelRevealProgress <= 0f &&
+                            !isProductInfoOverlayVisible),
                 )
             },
         ) { innerPadding ->

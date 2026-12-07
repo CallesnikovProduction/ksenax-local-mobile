@@ -1,9 +1,9 @@
 # OpenKsenax — рабочая карта для агента
 
-@since 0.4 · Снимок рабочей копии, 17 ноября 2026. Это карта исходников,
+@since 0.4 · Снимок рабочей копии, 8 декабря 2026. Это карта исходников,
 а не свидетельство успешного исполнения на Android.
 
-Начинай с [обзорного графа](overview.html): 27 ключевых классов и интерфейсов.
+Начинай с [обзорного графа](overview.html): 23 ключевых класса и интерфейса.
 Каждое его ребро взято из подробного графа, без дорисованных runtime-вызовов.
 Для остальных символов есть [полный граф](graph.html), `graphify query` и
 [отчёт](GRAPH_REPORT.md). Не читай весь JSON в контекст.
@@ -101,6 +101,12 @@ flowchart TD
 
 ## Запросы без повторного исследования всего проекта
 
+Surreal Fantasy Main Experience: `ui/main/MAIN_EXPERIENCE_0.4.md` описывает
+точки входа. Сцена — `SurrealFantasyScene`, бренд — `KsenaxWordmark`, история —
+`SurrealChatPanel`, материал — `ui/shared/glass`. Voice view находится в
+`communication/voice/view`, компактная загрузка — `download/view`. Другие темы
+сохраняют пиксельные представления; правая addon-панель не перерабатывалась.
+
 Из корня проекта:
 
 ```powershell
@@ -125,6 +131,8 @@ graphify path "app/src/main/java/com/kolesnikovprod/ksetaorch/KsenaxAndroidAppli
 хеши и состав индексируемых файлов. Изменения документации требуют повторного
 semantic extraction; после изменения кода структурная сборка использует AST cache.
 Повторный экспорт HTML: `graphify export html`.
+Текущий root-корпус содержит 536 файлов. Для его полной структурной пересборки
+используй явный бюджет `build_map.py --max-files 600`; обычный лимит остаётся 500.
 
 - Статический AST не является Kotlin compiler resolution. Внешние типы,
   extension functions, генерируемые Room/AIDL реализации и dynamic dispatch

@@ -135,6 +135,8 @@ def main():
     parser.add_argument('--reuse-ast', action='store_true', help='First build only: use the validated AST sidecar')
     parser.add_argument('--force', action='store_true', help='Allow intentional graph shrink after deletions')
     parser.add_argument('--check', action='store_true', help='Check freshness without rebuilding or reading the whole graph')
+    parser.add_argument('--max-files', type=int, default=500,
+                        help='Explicit file budget for an already selected corpus (default: 500)')
     args = parser.parse_args()
     if Path.cwd() != ROOT:
         raise SystemExit('Run from repository root')
@@ -153,7 +155,9 @@ def main():
                          or hashlib.sha256((ROOT / sf).read_bytes()).hexdigest() != old[sf])
         print('STALE: ' + '\n'.join(changed) if changed else 'CURRENT: all indexed source hashes match')
         raise SystemExit(1 if changed else 0)
-    if detection['total_files'] > 500 or detection['total_words'] > 2_000_000:
+    if args.max_files <= 0:
+        raise SystemExit('--max-files must be positive')
+    if detection['total_files'] > args.max_files or detection['total_words'] > 2_000_000:
         raise SystemExit('Corpus threshold exceeded; use the graphify skill to confirm scope.')
     if any(detection['files'].get(k) for k in ('image', 'paper', 'video')):
         raise SystemExit('Unexpected media: confirm corpus with the graphify skill.')

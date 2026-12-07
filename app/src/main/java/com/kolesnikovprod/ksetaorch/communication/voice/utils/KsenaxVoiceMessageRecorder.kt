@@ -76,6 +76,9 @@ class KsenaxVoiceMessageRecorder {
      * @param maxDuration максимальная длина записи
      * @param shouldStop callback для остановки
      * @param onVoiceLevel callback с нормализованным уровнем громкости `0f..1f`
+     * @param onRecordingStarted вызывается на IO-контексте только после подтверждённого
+     *        старта AudioRecord; аргумент — monotonic timestamp старта в миллисекундах.
+     * @since 0.4 Подтверждение фактического старта записи.
      */
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
     suspend fun recordToWav(
@@ -83,6 +86,7 @@ class KsenaxVoiceMessageRecorder {
         maxDuration:  Duration = MAX_DURATION,
         shouldStop:   () -> Boolean = { false },
         onVoiceLevel: (Float) -> Unit = {},
+        onRecordingStarted: suspend (Long) -> Unit = {},
     ): KsenaxRecordedVoiceMessage {
         require(maxDuration > Duration.ZERO) {
             "maxDuration must be positive."
@@ -95,6 +99,8 @@ class KsenaxVoiceMessageRecorder {
 
         // Микрофон + файловая запись рулятся в отдельный поток, не в главном
         return withContext(Dispatchers.IO) {
+
+            coroutineContext.ensureActive()
 
             outputFile.parentFile?.mkdirs()
 
@@ -142,10 +148,16 @@ class KsenaxVoiceMessageRecorder {
                 .build()
 
             try {
-                // Пошла запись
-                recorder.startRecording()
-
-                val startedAtMillis = SystemClock.elapsedRealtime()
+                coroutineContext.ensureActive()
+                var startedAtMillis = SystemClock.elapsedRealtime()
+                if (!shouldStop()) {
+                    recorder.startRecording()
+                    check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+                        "Android did not start microphone recording."
+                    }
+                    startedAtMillis = SystemClock.elapsedRealtime()
+                    onRecordingStarted(startedAtMillis)
+                }
 
                 while (
                     // НЕ записали слишком много байт

@@ -42,6 +42,8 @@ data class KsenaxDownloadPresentation(
     val etaText: String?,
     val canCancel: Boolean,
     val showSlowConnectionHint: Boolean,
+    /** Unknown transfer total; a genuine zero percent remains determinate. @since 0.4 */
+    val isProgressIndeterminate: Boolean = false,
 )
 
 /**
@@ -110,6 +112,9 @@ fun KsenaxMainUiState.activeDownloadPresentation():
         showSlowConnectionHint =
             stage == KsenaxDownloadPresentationStage.Download &&
                 isActiveDownloadStalled,
+        isProgressIndeterminate =
+            stage == KsenaxDownloadPresentationStage.Download &&
+                snapshot.transferMetrics.totalBytes == null,
     )
 }
 

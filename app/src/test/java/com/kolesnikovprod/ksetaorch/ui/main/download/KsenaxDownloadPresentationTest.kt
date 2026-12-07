@@ -17,6 +17,50 @@ import org.junit.Test
 class KsenaxDownloadPresentationTest {
 
     @Test
+    fun unknownTotalAndGenuineZeroHaveDifferentProgressSemantics() {
+        val unknown = requireNotNull(KsenaxMainUiState(
+            activeInstallOverlayTarget = KsenaxInstallOverlayTarget.Gemma4E2B,
+            modelDownloadOverlayState = KsenaxModelDownloadOverlayState.Progress,
+            gemmaInstallSnapshot = OKxInstallSnapshot(
+                isDownloading = true,
+                downloadProgress = 0f,
+                transferMetrics = OKxDownloadTransferMetrics(totalBytes = null),
+            ),
+        ).activeDownloadPresentation())
+        val zero = requireNotNull(KsenaxMainUiState(
+            activeInstallOverlayTarget = KsenaxInstallOverlayTarget.Gemma4E2B,
+            modelDownloadOverlayState = KsenaxModelDownloadOverlayState.Progress,
+            gemmaInstallSnapshot = OKxInstallSnapshot(
+                isDownloading = true,
+                downloadProgress = 0f,
+                transferMetrics = OKxDownloadTransferMetrics(totalBytes = 1_000L),
+            ),
+        ).activeDownloadPresentation())
+
+        assertTrue(unknown.isProgressIndeterminate)
+        assertFalse(zero.isProgressIndeterminate)
+        assertEquals(0f, unknown.progress, 0f)
+        assertEquals(0f, zero.progress, 0f)
+    }
+
+    @Test
+    fun verificationWithUnknownOldMetricsKeepsItsRealStage() {
+        val presentation = requireNotNull(KsenaxMainUiState(
+            activeInstallOverlayTarget = KsenaxInstallOverlayTarget.Gemma4E2B,
+            modelDownloadOverlayState = KsenaxModelDownloadOverlayState.Progress,
+            gemmaInstallSnapshot = OKxInstallSnapshot(
+                isValidating = true,
+                transferMetrics = OKxDownloadTransferMetrics(totalBytes = null),
+            ),
+        ).activeDownloadPresentation())
+
+        assertFalse(presentation.isProgressIndeterminate)
+        assertEquals(KsenaxDownloadPresentationStage.Verification, presentation.stage)
+        assertEquals("проверка локального файла", presentation.stageDescription)
+        assertFalse(presentation.canCancel)
+    }
+
+    @Test
     fun rawBytesAreFormattedWithRequestedLocale() {
         val text = formatTransferredBytes(
             metrics = OKxDownloadTransferMetrics(

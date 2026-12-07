@@ -7,6 +7,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +21,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.imeAnimationSource
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.offset
@@ -40,6 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -57,11 +67,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import com.kolesnikovprod.ksetaorch.R
+import com.kolesnikovprod.ksetaorch.download.view.KsenaxCompactDownloadBottomBar
 import com.kolesnikovprod.ksetaorch.ui.components.GradientIcon
 import com.kolesnikovprod.ksetaorch.ui.components.KsenaxPressableBox
 import com.kolesnikovprod.ksetaorch.ui.components.whileKsenaxPressed
-import com.kolesnikovprod.ksetaorch.ui.components.PixelGradientSpinner
-import com.kolesnikovprod.ksetaorch.ui.components.PixelSegmentedProgressBar
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarActionButtonSize
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarActionSpacing
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarBackdropFadeHeight
@@ -70,7 +79,7 @@ import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarBaseContai
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarCollapsedFrameHeight
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarDefaultBottomPadding
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarExpandedFrameHeight
-import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarFrame
+import com.kolesnikovprod.ksetaorch.ui.shared.pixel.PixelBarFrame
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarInputHorizontalPadding
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarInputVerticalPadding
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarKeyboardBottomPadding
@@ -79,15 +88,17 @@ import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarSendIconSi
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.BottomBarTopPadding
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.ButtonAsPixeledFrame
 import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.PixelPermissionDeniedCross
-import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.VoiceActivityPanel
-import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.VoicePanelBottomOffset
-import com.kolesnikovprod.ksetaorch.ui.main.bottombar.common.VoicePanelHeight
+import com.kolesnikovprod.ksetaorch.communication.voice.view.VoiceActivityPanel
+import com.kolesnikovprod.ksetaorch.communication.voice.view.VoicePanelBottomOffset
+import com.kolesnikovprod.ksetaorch.communication.voice.view.VoicePanelHeight
 import com.kolesnikovprod.ksetaorch.ui.theme.design.KsenaxFontFamily
 import com.kolesnikovprod.ksetaorch.ui.main.download.KsenaxDownloadPresentation
-import com.kolesnikovprod.ksetaorch.ui.theme.design.OVERLAY_CURRENT_MINT_COLOUR
-import com.kolesnikovprod.ksetaorch.ui.theme.design.OVERLAY_COVERED_TEXT_COLOUR
 import com.kolesnikovprod.ksetaorch.ui.theme.design.mintLoaderGradientBrush
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassRim
+import com.kolesnikovprod.ksetaorch.communication.voice.view.SurrealVoiceRecordingBar
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 internal fun calculateImeVisibilityFraction(
@@ -108,6 +119,11 @@ internal fun calculateImeVisibilityFraction(
     }
 }
 
+/**
+ * Existing input/voice/install presentation, with caller-controlled voice visibility.
+ * Hiding visualization does not stop capture or alter the recorder's state.
+ * @since 0.4
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GlowingBottomBar(
@@ -128,8 +144,10 @@ fun GlowingBottomBar(
     onDownloadClick:   () -> Unit = {},
     onHeightChanged:   (Dp) -> Unit = {},
     modifier:          Modifier = Modifier,
+    voiceVisualizationEnabled: Boolean = true,
 ) {
     val density = LocalDensity.current
+    val surreal = theme.id == KsenaxThemeId.SurrealFantasy
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     var pixelizedBottomBarHeight by remember {
@@ -157,7 +175,7 @@ fun GlowingBottomBar(
         imeBottomPx.toDp()
     }
     val bottomBarBottomPadding = lerp(
-        start = BottomBarDefaultBottomPadding,
+        start = if (surreal) maxOf(16.dp, with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }) else BottomBarDefaultBottomPadding,
         stop = BottomBarKeyboardBottomPadding,
         fraction = imeVisibilityFraction,
     )
@@ -172,7 +190,7 @@ fun GlowingBottomBar(
         modifier = modifier
             .fillMaxWidth()
             .offset(y = -imeBottomPadding)
-            .height(containerHeight),
+            .height(if (surreal) inputFrameHeight + bottomBarBottomPadding + 24.dp else containerHeight),
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
             val frameTopY = (
@@ -213,6 +231,7 @@ fun GlowingBottomBar(
         AnimatedVisibility(
             visible =
                 downloadPresentation == null &&
+                    voiceVisualizationEnabled &&
                     (isRecordingVoice || isProcessingVoice),
             enter = slideInVertically(
                 initialOffsetY = { panelHeight -> panelHeight },
@@ -227,7 +246,7 @@ fun GlowingBottomBar(
                 .offset {
                     val panelOffset =
                         if (pixelizedBottomBarHeight > 0.dp) {
-                            pixelizedBottomBarHeight - BottomBarTopPadding + 8.dp
+                            pixelizedBottomBarHeight - (if (surreal) 8.dp else BottomBarTopPadding) + 8.dp
                         } else {
                             bottomBarBottomPadding + VoicePanelBottomOffset
                         }
@@ -235,7 +254,9 @@ fun GlowingBottomBar(
                 }
                 .padding(horizontal = 27.dp),
         ) {
-            VoiceActivityPanel(
+            if (surreal) SurrealVoiceRecordingBar(theme, isRecordingVoice, isProcessingVoice, voiceLevel,
+                Modifier.widthIn(max = 680.dp).fillMaxWidth().height(56.dp))
+            else VoiceActivityPanel(
                 frameBrush = theme.voiceBrush,
                 isRecordingVoice = isRecordingVoice,
                 isProcessingVoice = isProcessingVoice,
@@ -247,7 +268,7 @@ fun GlowingBottomBar(
         }
 
         if (downloadPresentation == null) {
-            PixelizedBottomBar(
+            MainInputBar(
                 theme                = theme,
                 value                = value,
                 onValueChange        = onValueChange,
@@ -277,7 +298,7 @@ fun GlowingBottomBar(
                 bottomContentPadding = bottomBarBottomPadding,
                 onHeightChanged = { height ->
                     pixelizedBottomBarHeight = height
-                    inputFrameHeight = 70.dp
+                    inputFrameHeight = (height - bottomBarBottomPadding - (if (surreal) 8.dp else BottomBarTopPadding)).coerceAtLeast(54.dp)
                     onHeightChanged(height)
                 },
                 modifier = Modifier.align(Alignment.BottomCenter),
@@ -287,74 +308,7 @@ fun GlowingBottomBar(
 }
 
 @Composable
-internal fun KsenaxCompactDownloadBottomBar(
-    theme: KsenaxThemeVisuals,
-    presentation: KsenaxDownloadPresentation,
-    onClick: () -> Unit,
-    bottomContentPadding: Dp = 0.dp,
-    onHeightChanged: (Dp) -> Unit = {},
-    modifier: Modifier = Modifier,
-) {
-    val density = LocalDensity.current
-    val currentOnHeightChanged by rememberUpdatedState(onHeightChanged)
-    var measuredHeight by remember { mutableStateOf(70.dp) }
-
-    LaunchedEffect(measuredHeight, bottomContentPadding) {
-        currentOnHeightChanged(
-            measuredHeight + BottomBarTopPadding + bottomContentPadding,
-        )
-    }
-
-    KsenaxPressableBox(
-        onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 13.dp)
-            .padding(
-                top = BottomBarTopPadding,
-                bottom = bottomContentPadding,
-            )
-            .height(70.dp)
-            .onSizeChanged { size ->
-                measuredHeight = with(density) { size.height.toDp() }
-            },
-    ) { pressed ->
-        val pressedBrush = theme.overlayMainBrush.whileKsenaxPressed(pressed)
-
-        BottomBarFrame(
-            modifier = Modifier.matchParentSize(),
-            frameBrush = pressedBrush,
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 15.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PixelGradientSpinner(
-                gradientColors = theme.markerColors,
-                modifier = Modifier.size(34.dp),
-            )
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            PixelSegmentedProgressBar(
-                progress = presentation.progress,
-                activeBrush = pressedBrush,
-                borderBrush = pressedBrush,
-                activeTextColor = OVERLAY_CURRENT_MINT_COLOUR,
-                coveredTextColor = OVERLAY_COVERED_TEXT_COLOUR,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(36.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun PixelizedBottomBar(
+private fun MainInputBar(
     theme:                KsenaxThemeVisuals,
     value:                String,
     onValueChange:        (String) -> Unit,
@@ -372,6 +326,9 @@ private fun PixelizedBottomBar(
     modifier:             Modifier = Modifier,
 ) {
     val density = LocalDensity.current
+    val surreal = theme.id == KsenaxThemeId.SurrealFantasy
+    val tokens = glassTokens(theme)
+    val topPadding = if (surreal) 8.dp else BottomBarTopPadding
     val microphoneBrush =
         if (isRecordingVoice) mintLoaderGradientBrush else theme.controlsBrush
     val inputState = rememberTextFieldState(initialText = value)
@@ -396,20 +353,23 @@ private fun PixelizedBottomBar(
         }
     }
 
-    LaunchedEffect(measuredFrameHeight, bottomContentPadding) {
+    LaunchedEffect(measuredFrameHeight, bottomContentPadding, topPadding) {
         currentOnHeightChanged(
-            measuredFrameHeight + BottomBarTopPadding + bottomContentPadding,
+            measuredFrameHeight + topPadding + bottomContentPadding,
         )
     }
 
     Box(
         modifier = modifier
+            .widthIn(max = if (surreal) 680.dp else Dp.Infinity)
             .fillMaxWidth()
+            .then(if (surreal) Modifier.windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)) else Modifier)
             .padding(horizontal = 13.dp)
-            .padding(top = BottomBarTopPadding, bottom = bottomContentPadding)
+            .padding(top = topPadding, bottom = bottomContentPadding)
             .heightIn(
-                min = BottomBarCollapsedFrameHeight,
-                max = BottomBarExpandedFrameHeight,
+                min = if (surreal) 60.dp else BottomBarCollapsedFrameHeight,
+                max = if (surreal) Dp.Infinity else BottomBarExpandedFrameHeight,
             )
             .onSizeChanged { size ->
                 val nextFrameHeight = with(density) { size.height.toDp() }
@@ -418,7 +378,9 @@ private fun PixelizedBottomBar(
             },
         contentAlignment = Alignment.Center,
     ) {
-        BottomBarFrame(
+        if (surreal) Box(Modifier.matchParentSize().clip(RoundedCornerShape(30.dp))
+            .background(tokens.inputSurface).glassRim(tokens, 30.dp))
+        else PixelBarFrame(
             modifier = Modifier.matchParentSize(),
             frameBrush = theme.controlsBrush,
         )
@@ -435,11 +397,11 @@ private fun PixelizedBottomBar(
                     maxHeightInLines = 3,
                 ),
                 scrollState = inputScrollState,
-                cursorBrush = theme.controlsBrush,
+                cursorBrush = if (surreal) Brush.linearGradient(listOf(tokens.text, tokens.text)) else theme.controlsBrush,
                 textStyle = TextStyle(
                     color = Color.White,
                     fontSize = 14.sp,
-                    fontFamily = KsenaxFontFamily.STANDALONE_DEPARTURE_MONO,
+                    fontFamily = if (surreal) KsenaxFontFamily.MANROPE else KsenaxFontFamily.STANDALONE_DEPARTURE_MONO,
                 ),
                 modifier = Modifier
                     .weight(1f)
@@ -450,17 +412,24 @@ private fun PixelizedBottomBar(
                 decorator = { innerTextField ->
                     if (inputState.text.isEmpty()) {
                         Text(
-                            text = "Введите команду...",
-                            color = Color(0xFF6F7C8A),
+                            text = stringResource(R.string.voice_input_placeholder),
+                            color = if (surreal) tokens.secondary else Color(0xFF6F7C8A),
                             fontSize = 14.sp,
-                            fontFamily = KsenaxFontFamily.STANDALONE_DEPARTURE_MONO,
+                            fontFamily = if (surreal) KsenaxFontFamily.MANROPE else KsenaxFontFamily.STANDALONE_DEPARTURE_MONO,
                         )
                     }
                     innerTextField()
                 },
             )
 
-            Row(
+            if (surreal) {
+                Box(Modifier.width(1.dp).height(24.dp).background(tokens.edge.copy(alpha = 0.35f)))
+                if (showMicButton) SurrealMicButton(theme, isRecordingVoice, hasMicPermission, onMicClick)
+                SurrealSendButton(theme, isGenerating, isGenerating || (isInputEnabled && value.isNotBlank())) {
+                    if (isGenerating) onStopClick() else if (value.isNotBlank()) onSendClick()
+                }
+                Spacer(Modifier.width(6.dp))
+            } else Row(
                 modifier = Modifier.padding(start = 12.dp, end = 13.dp),
                 horizontalArrangement =
                     Arrangement.spacedBy(BottomBarActionSpacing),

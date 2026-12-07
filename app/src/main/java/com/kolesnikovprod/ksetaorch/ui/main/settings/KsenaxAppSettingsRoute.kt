@@ -26,7 +26,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.kolesnikovprod.ksetaorch.ui.main.overlays.KsenaxDownloadOverlayHost
-import com.kolesnikovprod.ksetaorch.ui.main.bottombar.KsenaxCompactDownloadBottomBar
+import com.kolesnikovprod.ksetaorch.download.view.KsenaxCompactDownloadBottomBar
 import com.kolesnikovprod.ksetaorch.ui.main.download.minimizedDownloadPresentation
 import com.kolesnikovprod.ksetaorch.ui.main.overlays.KsenaxPermissionsOverlay
 import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxMainViewModel

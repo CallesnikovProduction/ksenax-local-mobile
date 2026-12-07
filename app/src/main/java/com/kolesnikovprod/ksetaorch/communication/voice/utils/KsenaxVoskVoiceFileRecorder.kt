@@ -136,8 +136,11 @@ class KsenaxVoskVoiceFileRecorder {
      * @param maxDuration максимальная длительность записи.
      * @param shouldStop внешний сигнал мягкой остановки.
      * @param onVoiceLevel callback с нормализованным уровнем громкости `0f..1f`.
+     * @param onRecordingStarted вызывается на IO-контексте после подтверждённого
+     *        старта AudioRecord; аргумент — monotonic timestamp в миллисекундах.
      *
      * @since 0.2
+     * @since 0.4 Подтверждение фактического старта записи.
      */
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
     suspend fun recordToVoskWav(
@@ -145,6 +148,7 @@ class KsenaxVoskVoiceFileRecorder {
         maxDuration:  Duration = MAX_DURATION,
         shouldStop:   () -> Boolean = { false },
         onVoiceLevel: (Float) -> Unit = {},
+        onRecordingStarted: suspend (Long) -> Unit = {},
     ): KsenaxVoskRecordedVoiceFile {
         require(maxDuration > Duration.ZERO) {
             "maxDuration must be positive."
@@ -156,6 +160,7 @@ class KsenaxVoskVoiceFileRecorder {
         ).coerceAtLeast(1L)
 
         return withContext(Dispatchers.IO) {
+            coroutineContext.ensureActive()
             outputFile.parentFile?.mkdirs()
 
             val minBufferSize = AudioRecord.getMinBufferSize(
@@ -195,9 +200,16 @@ class KsenaxVoskVoiceFileRecorder {
                 .build()
 
             try {
-                recorder.startRecording()
-
-                val startedAtMillis = SystemClock.elapsedRealtime()
+                coroutineContext.ensureActive()
+                var startedAtMillis = SystemClock.elapsedRealtime()
+                if (!shouldStop()) {
+                    recorder.startRecording()
+                    check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+                        "Android did not start microphone recording."
+                    }
+                    startedAtMillis = SystemClock.elapsedRealtime()
+                    onRecordingStarted(startedAtMillis)
+                }
 
                 while (
                     recordedBytes.size() < maxBytes &&

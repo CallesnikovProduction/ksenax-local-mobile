@@ -1,0 +1,10 @@
+<resources>
+    <string name="voice_input">Голосовой ввод</string>
+    <string name="voice_stop_recording">Остановить запись</string>
+    <string name="voice_recording">Идёт запись</string>
+    <string name="voice_idle">Микрофон выключен</string>
+    <string name="voice_permission_required">Нужно разрешение на микрофон</string>
+    <string name="voice_stop_generation">Остановить выполнение</string>
+    <string name="voice_send">Отправить сообщение</string>
+    <string name="voice_input_placeholder">Введите команду...</string>
+</resources>
