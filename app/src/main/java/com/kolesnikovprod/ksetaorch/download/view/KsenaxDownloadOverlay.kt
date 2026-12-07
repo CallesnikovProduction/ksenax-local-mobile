@@ -33,6 +33,7 @@ import com.kolesnikovprod.ksetaorch.ui.viewmodels.KsenaxModelDownloadOverlayStat
  * leaving composition or resizing this window never starts or cancels a transfer.
  * Dismiss rejects confirmation, dismisses an offer, or minimizes a transfer.
  * Verification cannot be dismissed here.
+ * The scrim covers the window; safe insets and margins apply only to content.
  *
  * @since 0.4
  */
@@ -71,43 +72,47 @@ fun KsenaxDownloadOverlay(
         usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
     )) {
         DownloadTypography {
-            BoxWithConstraints(
-                modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
-                contentAlignment = Alignment.Center,
-            ) {
+            Box(modifier.fillMaxSize()) {
                 Box(Modifier.matchParentSize().background(Color(0xA3090718))
                     .clickable(remember { MutableInteractionSource() }, indication = null, onClick = dismiss)
                     .clearAndSetSemantics {})
-                val landscape = usesDownloadLandscape(maxWidth.value, maxHeight.value, LocalDensity.current.fontScale)
-                DownloadGlassSurface(
-                    Modifier.widthIn(max = if (landscape) 760.dp else 420.dp)
-                        .fillMaxWidth().heightIn(max = maxHeight),
-                    ribbon = state != KsenaxModelDownloadOverlayState.ModelOffer,
-                    ribbonHeight = if (landscape) 24.dp else 48.dp,
+                BoxWithConstraints(
+                    Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    key(target) {
-                        if (state == KsenaxModelDownloadOverlayState.ModelOffer) {
-                            ModelDownloadGreetingOverlay(
-                                target, landscape, isInterrupted, allowOverMeteredNetwork, allowOverRoaming,
-                                onAllowOverMeteredNetworkChange, onAllowOverRoamingChange, onInstallClick, onBackClick,
-                            )
-                        } else if (presentation != null) {
-                            ModelDownloadOverlay(presentation, landscape, isProgressIndeterminate,
-                                progressIdentity, onMinimizeClick, onCancelClick)
+                    val landscape = usesDownloadLandscape(maxWidth.value, maxHeight.value, LocalDensity.current.fontScale)
+                    DownloadGlassSurface(
+                        Modifier.widthIn(max = if (landscape) 760.dp else 420.dp)
+                            .fillMaxWidth().heightIn(max = maxHeight),
+                        ribbon = state != KsenaxModelDownloadOverlayState.ModelOffer,
+                        ribbonHeight = if (landscape) 24.dp else 48.dp,
+                    ) {
+                        key(target) {
+                            if (state == KsenaxModelDownloadOverlayState.ModelOffer) {
+                                ModelDownloadGreetingOverlay(
+                                    target, landscape, isInterrupted, allowOverMeteredNetwork, allowOverRoaming,
+                                    onAllowOverMeteredNetworkChange, onAllowOverRoamingChange, onInstallClick, onBackClick,
+                                )
+                            } else if (presentation != null) {
+                                ModelDownloadOverlay(presentation, landscape, isProgressIndeterminate,
+                                    progressIdentity, onMinimizeClick, onCancelClick)
+                            }
                         }
                     }
                 }
             }
             if (isCancelConfirmationVisible && presentation?.canCancel == true) {
                 Dialog(onDismissRequest = onKeepDownloadClick, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-                    BoxWithConstraints(
-                        Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp), contentAlignment = Alignment.Center,
-                    ) {
+                    Box(Modifier.fillMaxSize()) {
                         Box(Modifier.matchParentSize().background(Color(0x55090718))
                             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onKeepDownloadClick)
                             .clearAndSetSemantics {})
-                        DownloadGlassSurface(Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(max = maxHeight)) {
-                            DownloadCancellationDialog(onConfirmCancelClick, onKeepDownloadClick)
+                        BoxWithConstraints(
+                            Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp), contentAlignment = Alignment.Center,
+                        ) {
+                            DownloadGlassSurface(Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(max = maxHeight)) {
+                                DownloadCancellationDialog(onConfirmCancelClick, onKeepDownloadClick)
+                            }
                         }
                     }
                 }

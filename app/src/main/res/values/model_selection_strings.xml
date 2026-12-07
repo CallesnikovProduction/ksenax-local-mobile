@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="model_selection_response_title">Choose response model</string>
+    <string name="model_selection_voice_title">Choose voice model</string>
+    <string name="model_selection_back">Назад</string>
+    <string name="model_selection_download">Скачать %1$s</string>
+</resources>

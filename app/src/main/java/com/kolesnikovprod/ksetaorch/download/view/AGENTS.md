@@ -16,6 +16,8 @@
   Manrope in `KsenaxFontFamily` is opt-in, never global.
 - Greeting/progress/cancellation share surface and controls. Portrait/landscape
   is based on available constraints and font scale; overflow is scrollable.
+- Scrims cover the whole dialog window. Apply safe insets and margins only
+  to content, never to the scrim, or an undimmed rectangular border appears.
 - `DownloadScrollLayout` reserves a non-scrolling command footer and a separate
   ribbon area. Never place command buttons back into the information scroller.
   Normal landscape exposes both steps and actions; large fonts may scroll only
