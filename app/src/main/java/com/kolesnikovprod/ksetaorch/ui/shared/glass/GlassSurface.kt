@@ -12,6 +12,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -33,6 +35,7 @@ internal fun GlassSurface(
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     control: Boolean = false,
+    profile: GlassProfile = GlassProfile.Standard,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val tokens = glassTokens(theme)
@@ -41,11 +44,20 @@ internal fun GlassSurface(
     val focused by interactions.collectIsFocusedAsState()
     val radius = if (control) 24.dp else 20.dp
     val shape = RoundedCornerShape(radius)
-    val surface = if (theme.id == KsenaxThemeId.SurrealFantasy) {
-        modifier.glassHalo(tokens, radius).clip(shape).background(tokens.surface)
-            .glassLighting(tokens, radius, emphasized = pressed && enabled || focused)
-            .then(if (focused) Modifier.border(2.dp, tokens.light, shape) else Modifier)
-    } else modifier.clip(shape).background(tokens.surface)
+    val illumination = animateFloatAsState(if (pressed && enabled || focused) 1.3f else 1f,
+        tween(180), label = "glass press")
+    if (theme.id == KsenaxThemeId.SurrealFantasy) {
+        val target = if (onClick == null) modifier else modifier.clickable(enabled = enabled, role = Role.Button,
+            interactionSource = interactions, indication = null, onClick = onClick)
+        Box(target, propagateMinConstraints = true) {
+            GlassLight(tokens, radius, profile, Modifier.matchParentSize(), strength = { illumination.value })
+            Box(Modifier.clip(shape).background(tokens.surface)
+                .glassLighting(tokens, radius, emphasized = pressed && enabled || focused, profile = profile)
+                .then(if (focused) Modifier.border(2.dp, tokens.light, shape) else Modifier), content = content)
+        }
+        return
+    }
+    val surface = modifier.clip(shape).background(tokens.surface)
         .background(Brush.verticalGradient(listOf(
             tokens.light.copy(alpha = if (pressed && enabled) 0.14f else 0.065f),
             Color.Transparent, tokens.accent.copy(alpha = 0.035f))))

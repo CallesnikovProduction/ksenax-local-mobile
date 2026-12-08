@@ -1,213 +1,220 @@
 # Graph Report - KsetaAgentic-Application-Project  (2026-12-08)
 
 ## Corpus Check
-- Large corpus: 536 files · ~237,369 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
+- Large corpus: 550 files · ~242,394 words. Semantic extraction will be expensive (many Claude tokens). Consider running on a subfolder.
 
 ## Summary
-- 5688 nodes · 16590 edges · 279 communities (146 shown, 133 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 599 edges (avg confidence: 0.85)
+- 5800 nodes · 16983 edges · 285 communities (149 shown, 136 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 628 edges (avg confidence: 0.85)
 - Token cost: AST local; host-agent semantic usage unavailable (not measured)
 
 ## Community Hubs (Navigation)
-- download / platform · AddonBannerRepository
-- communication / work · KsenaxAgenticWorkRuntimeTest
-- communication / tools · KsenaxOneShotActionKit
-- download / view · CompactDownloadPreviews
-- ui / main · PermissionUtils
-- ui / main · SurrealFantasyScene
-- ui / main · KsenaxPermissionsOverlay
+- ui / main · SettingsAtmosphericBackground
+- ui / main · AppSettingsControls
+- ui / main · KsenaxSidePanelRevealState
+- download / view · DownloadIcon
+- ui / main · KsenaxThemeVisuals
+- communication / voice · AddonBannerRepository
+- ui / main · KsenaxBasicProseFormatter
+- communication / tools · ObsidianNoteOneShotToolModuleTest
+- ui / controllers · OKxModelInstallUseCase
 - live · LiveRoutingProbe
-- ui / viewmodels · KsenaxMainViewModel
+- addons / catalog · DefaultAddonCatalogTest
 - addons / registry · AddonRegistry
-- ui / viewmodels · KsenaxBasicChatUiState
-- communication / model · OKxModelSession
-- ui / main · KsenaxCompactDownloadBottomBar
-- ui / main · SidePanel
-- download · InstallLifecycleTest
-- download · AddonFileLayoutTest
+- ui / main · ChatModeSelector
+- communication / tools · QwenDiagnosticPrompts
+- ui / main · KsenaxWordmark
+- ui · KsenaxRoutes
 - addons / coordination · AddonCoordinator
-- ui / theme · KsenaxModelVerificationOrb
+- addons / presentation · FileImplAddonLocalStore
+- communication / model · KsenaxModelRuntimeSettingsControllerTest
 - addons / presentation · AddonCatalogViewModel
 - communication / tools · AlarmKeywordText
-- communication / tools · QwenDiagnosticPrompts
-- download / platform · OKxModelInstallUseCase
-- addons / coordination · AddonServiceConnector
-- download / domain · OKxDownloadTaskSnapshot
-- download · DownloadIdPreferencesStoreTest
-- ui / main · KsenaxModelVerificationPresentation
-- communication / tools · AlarmOneShotExecutor
+- download · AGENTS
+- ui / viewmodels · KsenaxMainViewModel
 - addons / registry · RegisteredAddon
-- addons / discovery · PackageManagerAddonDiscovery
-- ui / main · KsenaxSidePanelRevealState
-- Addon IPC contract · ModelGenerationResult
+- addons / discovery · ExampleUnitTest
+- ui / main · PixelToggle
+- communication / tools · TorchToolModuleTest
+- ui / viewmodels · KsenaxBasicChatUiState
+- communication / work · KsenaxOneShotActionKit
+- communication / work · KsenaxAgenticWorkRuntime
 - ui / main · KsenaxMainUiState
+- download · DownloadIdPreferencesStoreTest
+- ui / main · KsenaxMainViewModel
+- download / platform · BackgroundModelInstallScheduler
+- download · InstallLifecycleTest
 - storage / chat · OKxChatDao
-- Addon IPC contract · ModelGenerationRequest
-- ui / main · KsenaxAboutOverlayComponents
-- ui · KsenaxNavigationContractTest
-- addons / download · AddonArtifactPreparer
-- ui / main · CenterContentUtils
-- ui / controllers · KsenaxPostInstallValidationControllerTest
-- ui / main · SETTINGS_UI_0.4
-- ui / main · KsenaxThemeVisuals
-- Development tooling · build_map
-- download / view · DownloadIcon
-- communication / model · KsenaxModelSessionCapabilities
-- addons / storage · FileImplAddonLocalStore
-- communication / work · G4PlanningResponseParser
-- ui / main · KsenaxSupportedTextModelSelectorTest
-- download / infrastructure · DownloadIdPreferencesStore
 - ui / main · ThemeSwitcherScreen
-- addons / download · AndroidAddonApkVerifier
-- addons / coordination · DefaultAddonCoordinatorTest
-- Development tooling · CodeMetrics
-- addons / catalog · DefaultAddonRegistryTest
-- addons / storage · AddonFileLayout
-- communication / model · LiteRtModelSessionEngine
-- storage / chat · RoomOKxChatRepository
-- ui / viewmodels · AgenticChatLifecycleTest
-- addons / catalog · DefaultAddonCatalogValidator
-- communication / tools · CalendarEventOneShotExecutor
-- download / view · DownloadOverlayVisualTest
-- Development tooling · ImageStandardizer
-- communication / orchestration · KsenaxBasicChatCoordinator
-- addons / catalog · KtorAddonCatalogRemoteSource
-- addons / registry · AddonCompatibility
 - addons / remote · KtorAddonRemoteFileDownloader
+- communication / tools · ObsidianNoteProperties
+- download / domain · InstallCandidateFinalizer
+- ui / main · DESIGN
+- addons / discovery · PackageManagerAddonDiscovery
+- communication / work · KsenaxAgenticWorkRuntimeTest
+- addons / banner · AddonBannerRepository
+- communication / work · G4PlanningResponseParser
+- ui / main · SidePanel
+- Development tooling · build_map
+- communication / model · KsenaxModelSessionCapabilities
+- addons / presentation · AddonCatalogScreen
+- ui / viewmodels · AgenticChatLifecycleTest
+- addons / coordination · DefaultAddonCoordinatorTest
+- ui / main · KsenaxAboutOverlayComponents
+- addons / download · AndroidAddonApkVerifier
+- addons / storage · AddonFileLayout
+- addons / catalog · DefaultAddonRegistryTest
+- Development tooling · CodeMetrics
+- addons / registry · AddonRegistrationResolver
+- Development tooling · ImageStandardizer
+- communication / work · QwenRoutingProtocolTest
 - download / platform · AndroidModelDownloadBackend
-- ui / viewmodels · ChatLifecycleTest
-- communication / tools · ObsidianWriterToolExecutor
+- addons / catalog · DefaultAddonCatalogValidator
+- Addon IPC contract · ModelGenerationRequest
+- ui / main · KsenaxSettingsUiState
+- ui / viewmodels · KsenaxBasicChatViewModel
+- communication / work · KsenaxAgenticWorkRuntimeTest
+- storage / chat · RoomOKxChatRepository
+- ui / viewmodels · AGENTS
+- communication / orchestration · KsenaxBasicChatCoordinator
+- communication / tools · LocalScheduleParser
+- download / infrastructure · DownloadIdPreferencesStore
 - storage / resolve · UserSelectedTextWorkspaceStorage
-- addons / presentation · AddonCardUiModel
-- communication / tools · CalendarEventToolExecutor
-- ui / controllers · KsenaxGemmaIntegrityController
+- ui / viewmodels · KsenaxTemporaricChatViewModel
 - storage / dto · KsenaxTextFileLocation
 - storage / resolve · DocumentsFolderTextFileManager
-- ui / viewmodels · KsenaxBasicChatViewModel
-- Addon IPC contract · AddonCommandResult
-- addons / banner · AddonBannerRepository
-- communication / voice · KsenaxVoiceRecordingProfile
-- communication / work · FunctionGemmaCallParser
-- ui / viewmodels · KsenaxAgenticChatViewModel
-- download · ModelInstallUseCaseTest
-- ui / main · BottomBarAccessibilityTest
-- addons / download · AddonDownloadUrlPolicyTest
-- communication / tools · LocalScheduleParser
-- download · SafeZipExtractorTest
-- addons / presentation · AddonArtifactPreparer
-- addons / modelprovider · AuthorizedModelGenerationCommand
-- storage · KsenaxTextFileResolver
-- download · DownloadManagerDeviceTest
-- addons · AGENTS
-- addons / modelprovider · ModelProviderCallerAuthorizer
+- addons / coordination · AddonInstaller
+- ui / viewmodels · KsenaxAgentTurnStage
 - communication / model · KsenaxModelContextBudgetTest
+- communication / work · FunctionGemmaCallParser
+- download · ModelInstallUseCaseTest
+- ui / viewmodels · ChatLifecycleTest
+- Addon IPC contract · ModelGenerationResult
+- communication / model · LiteRtModelSessionEngine
+- download · SafeZipExtractorTest
 - communication / work · FunctionGemmaRoutingProtocolTest
+- addons / presentation · AddonArtifactPreparer
+- addons / modelprovider · ModelProviderRequestStore
+- storage · KsenaxTextFileResolver
+- ui / viewmodels · KsenaxAgenticChatViewModel
+- addons · AGENTS
+- addons / download · AddonDownloadUrlPolicyTest
+- addons / modelprovider · AuthorizedModelGenerationCommand
+- addons / modelprovider · ModelProviderCallerAuthorizer
+- communication / model · KsenaxModelPayloadLimitsTest
+- communication / tools · CalendarEventToolExecutor
 - communication / tools · FlashlightToolExecutor
 - download / usecase · OKxVoskRuSmallInstallUseCase
 - download / usecase · SingleFileInstallDelegate
-- communication / work · KsenaxRoutingDecision
-- download / view · KsenaxDownloadPresentation
-- ui / viewmodels · KsenaxTemporaricChatViewModel
-- addons / presentation · AddonCatalogScreen
-- download / contracts · OKxDownloadGateway
-- download · ArtifactFileInstallerTest
-- storage · TextStoragePathsTest
-- ui / main · KsenaxBasicProseFormatter
+- communication / tools · AlarmOneShotToolModule
+- ui / controllers · CalendarEventOneShotExecutor
+- communication / voice · KsenaxVoiceRecordingProfile
+- storage / chat · OKxChatTypeConverters
 - addons / registry · AddonRegistrationResolverTest
+- communication / work · CalendarEventOneShotToolModule
+- download / contracts · OKxDownloadGateway
+- addons / coordination · AddonServiceConnector
+- download / platform · ModelDownloadCompletionReceiver
 - ui / main · SupportedModelsScreen
 - addons / catalog · DefaultAddonCatalogValidatorTest
-- addons / discovery · AddonPackageIdentityVerifier
-- communication / voice · KsenaxVoiceController
-- communication / work · KsenaxAgentTurnStage
-- download · FileIntegrityVerifierTest
-- storage / chat · OKxChatTypeConverters
-- ui / controllers · KsenaxModelRuntimeSettingsControllerTest
-- addons / catalog · AddonCatalogEntry
-- addons / registry · AGENTS
-- MainActivity.kt · MainActivity
-- addons / catalog · DefaultAddonCatalogTest
-- communication / tools · AlarmToolExecutor
+- download · ArtifactFileInstallerTest
 - download / platform · VoskRuSmallDownloadGateway
-- ui / main · KsenaxChatScreen
+- ui / controllers · KsenaxGemmaIntegrityController
+- storage · TextStoragePathsTest
+- download / view · DownloadOverlayVisualTest
+- addons / registry · AGENTS
+- communication / model · RussianVoiceTranscriptionPrompt
+- ui / main · KsenaxModelVerificationPresentation
+- addons / banner · AddonBannerRepositoryTest
+- download · FunctionGemmaCallParserTest
 - Addon IPC contract · AddonManagementResponse
 - Addon IPC contract · AddonRuntimeStatus
-- communication / tools · TorchExecutorTest
-- addons / modelprovider · ModelProviderRequestStore
-- communication / model · AGENTS
-- communication / orchestration · KsenaxChatStreamEvent
-- ui / main · MAIN_EXPERIENCE_0.4
-- communication / voice · VoiceRibbonEnvelopeTest
 - Addon IPC contract · ModelGenerationResult
-- download / view · DownloadOverlayContractTest
-- communication / voice · KsenaxVoiceRecordingStartTest
-- download / domain · DownloadTransferMetricsEstimator
+- communication / tools · TorchExecutorTest
 - download / platform · SingleFileModelDownloadGateway
-- ui / viewmodels · AGENTS
-- ui / main · ModelSelectionRibbonTest
-- ui / main · KsenaxModelVerificationUiMapperTest
-- addons / catalog · FileAddonCatalogCacheTest
-- download / view · DownloadLayoutTest
-- storage / resolve · FallbackPrivateTextArtifactStorage
-- ui / main · TwinklingStarsUtils
-- ui / main · KsenaxBasicMessageParser
+- ui / main · BottomBarAccessibilityTest
+- communication / work · KsenaxAgenticWorkRuntimeTest
+- communication / voice · KsenaxVoiceController
+- communication / orchestration · KsenaxTemporaricChatCoordinatorTest
+- Addon IPC contract · AddonCommandResult
+- Addon IPC contract · ModelGenerationRequest
+- download · DownloadManagerDeviceTest
+- download / view · DownloadOverlayContractTest
+- ui / main · AppSettingsContractTest
+- addons / coordination · AddonServiceConnector
 - addons / registry · DefaultAddonRegistryTest
-- addons / catalog · AGENTS
-- communication / model · PersistentConversationReusePolicyTest
-- communication / tools · ObsidianNoteProperties
-- download / view · DownloadRobots
-- communication / tools · TorchToolModuleTest
+- communication / tools · AlarmToolExecutor
+- download / domain · DownloadTransferMetricsEstimator
+- addons / coordination · AddonServiceConnector
+- download · FileIntegrityVerifierTest
+- ui / main · KsenaxModelVerificationOrb
+- ui / main · KsenaxModelVerificationUiMapperTest
+- communication / tools · CalendarEventUserPromptDraft
+- storage / resolve · FallbackPrivateTextArtifactStorage
+- ui / helpers · PermissionUtils
+- ui / main · TwinklingStarsUtils
+- ui / main · KsenaxModelVerificationPipeline
+- ui / theme · OpenKsenaxGradientFamily
+- Addon IPC contract · build.gradle
+- addons / registry · AddonCompatibility
+- communication / orchestration · KsenaxChatStreamEvent
+- download / domain · OKxInstallSnapshot
+- communication / model · AGENTS
+- communication / tools · AlarmOneShotExecutor
 - communication / voice · KsenaxVoiceMessagePlayer
 - download · VoskDirectoryInstallerTest
-- download / view · ModelDownloadGreetingOverlay
-- ui / main · SoftPhraseReveal
-- communication / model · KsenaxModelPayloadLimitsTest
-- download · AGENTS
-- storage · KsenaxTextFileResolver
-- ui / main · KsenaxInlineCodeText
 - live · LiveQwenConversation
-- ui / main · KsenaxJvmSyntaxHighlighter
-- download / domain · ModelArtifactSpec
-- ui / controllers · KsenaxDownloadStallTrackerTest
-- ui / helpers · AGENTS
-- storage · KsenaxTextFileResolverTest
-- Addon IPC contract · AddonManagementWireValueTest
-- addons / coordination · AddonSystemActivityTest
-- addons / banner · AGENTS
 - addons / coordination · AddonUiLauncher
-- communication / tools · CalendarEventUserPromptDraft
+- addons / discovery · AddonPackageIdentityVerifier
+- communication / voice · KsenaxVoiceRecordingStartTest
+- communication / voice · VoiceRibbonEnvelopeTest
+- storage · KsenaxTextFileResolver
+- ui / helpers · AGENTS
+- ui / main · SETTINGS_UI_0.4
+- communication / model · PersistentConversationReusePolicyTest
+- communication / work · KsenaxAgentTurnRuntime
+- ui / controllers · KsenaxDownloadStallTrackerTest
+- ui / shared · SurrealMaterialContractTest
+- Addon IPC contract · AddonManagementWireValueTest
+- addons / modelprovider · OpenKsenaxModelProviderService
+- ui / main · ModeSelectionPanelContractTest
+- addons / banner · AGENTS
 - ui / main · BottomBarImeGeometryTest
 - ui / main · README
+- ui / main · SidePanelSwipePolicyTest
+- communication / work · KsenaxAgenticWorkRuntimeTest
 - storage · DocumentReplacementTest
 - ui / main · ModelSelectionProjectionTest
-- addons / catalog · AddonCatalogCache
+- Addon IPC contract · AddonIdentifiersTest
 - communication / voice · KsenaxVoskVoiceFileRecorder
 - download / usecase · AGENTS
 - download / view · AGENTS
 - ui / main · AGENTS
-- addons / remote · AddonRemoteNetworkFailureTest
-- communication / work · QwenRoutingProtocolTest
+- ui / main · ModePresentationTest
+- ui / main · KsenaxModelVerificationUiStateTest
 - ExampleInstrumentedTest.kt · ExampleInstrumentedTest
+- addons / download · AGENTS
 - addons / storage · AGENTS
 - communication / voice · KsenaxVoiceMessageRecorder
+- communication / voice · KsenaxVoskSpeechTranscriber
+- communication / work · AGENTS
+- ui / main · PhraseDeckTest
+- communication / tools · AlarmOneShotProtocolTest
+- storage · KsenaxTextFileResolverTest
 - Documentation and external references · README
-- Addon IPC contract · AddonIdentifiersTest
-- ui / main · AppSettingsContractTest
+- ui / main · SurrealChatPanelContractTest
 - addons / catalog · AddonCatalogDecoder
-- ui / controllers · AGENTS
-- ui · KsenaxRoutes
-- ui / main · KsenaxBasicMessageContent
+- addons / coordination · AGENTS
+- download / view · DownloadLayoutTest
 - ui / main · KsenaxPostInstallVerificationUiMapperTest
-- ui / main · GlassModelCard
-- addons / banner · AddonBannerContractTest
-- communication / tools · CalendarEventUserPromptDraftTest
-- ExampleUnitTest.kt · ExampleUnitTest
 - Addon IPC contract · AGENTS
 - communication / work · AGENTS
 - communication / work · AGENTS
 - ui / main · ModelSelectionPreviews
-- ui / theme · KsenaxThemeVisualsTest
 - addons / modelprovider · AGENTS
 - ui / components · AGENTS
+- ui / main · AGENTS
+- storage · KsenaxTextFileResolverTest
 - Documentation and external references · AGENTS
 - Documentation and external references · qwen3-0.6b-0.13.1
 - addons / modelprovider · AGENTS
@@ -244,596 +251,608 @@
 ## Import Cycles
 - None detected.
 
-## Communities (279 total, 133 thin omitted)
+## Communities (285 total, 136 thin omitted)
 
-### Community 0 - "download / platform · AddonBannerRepository"
+### Community 0 - "ui / main · SettingsAtmosphericBackground"
+Cohesion: 0.04
+Nodes (38): PixelVoiceProcessingLine(), PixelVoiceWaveform(), VoiceActivityPanel(), voiceRibbonCarrier(), SurrealVoiceRecordingBar(), DownloadRobotFace(), GreetingRobot(), inRobotViewport() (+30 more)
+
+### Community 1 - "ui / main · AppSettingsControls"
 Cohesion: 0.03
-Nodes (30): Android Manifest / entry points, AddonBannerContract, InstallSnapshots, InstallSupersededException, DownloadFailureClassifier, FileTreeDeleter, VoskDirectoryInstaller, FunctionGemmaDownloadGateway (+22 more)
+Nodes (38): StablePhraseRegion(), SurrealCenterContent(), SurrealCenterPreview(), modeChangeAtRelease(), nearestModeIndex(), ModeDetails(), ModeSelectionPanel(), ModeSelector() (+30 more)
 
-### Community 1 - "communication / work · KsenaxAgenticWorkRuntimeTest"
-Cohesion: 0.05
-Nodes (29): LiveTurnObserver, KsenaxAgentTurnRuntime, TorchToolModule, KsenaxPolicyContext, KsenaxAgentTurnCancellation, TurnExecution, ActionPlan, Clarification (+21 more)
-
-### Community 2 - "communication / tools · KsenaxOneShotActionKit"
+### Community 2 - "ui / main · KsenaxSidePanelRevealState"
 Cohesion: 0.04
-Nodes (25): AlarmOneShotToolModule, CalendarEventOneShotToolModule, ObsidianNoteOneShotExecutor, ObsidianNoteOneShotToolModule, KsenaxRawToolArgumentsObject, KsenaxToolCall, KsenaxToolExecutor, KsenaxActionInputDraft (+17 more)
+Nodes (25): StablePhraseRegionTest, VoiceProcessingPreview(), hasRecordAudioPermission(), rememberMicrophonePermissionLauncher(), KsenaxCenterContent(), GradientHeroText(), PixelHeroDivider(), TypingAndroidPathLabel() (+17 more)
 
-### Community 3 - "download / view · CompactDownloadPreviews"
-Cohesion: 0.07
-Nodes (6): DownloadScrollLayout(), KsenaxFontFamily, com.kolesnikovprod.ksetaorch.download.view [main], com.kolesnikovprod.ksetaorch.download.view.components [main], com.kolesnikovprod.ksetaorch.ui.main.center [main], com.kolesnikovprod.ksetaorch.ui.main.settings.templates [main]
-
-### Community 4 - "ui / main · PermissionUtils"
+### Community 3 - "download / view · DownloadIcon"
 Cohesion: 0.04
-Nodes (26): hasCameraPermission(), hasRecordAudioPermission(), openApplicationPermissionSettings(), rememberMicrophonePermissionLauncher(), rememberWorkingFolderLauncher(), toKsenaxDisplayPath(), KsenaxMainBackground(), GlowingBottomBar() (+18 more)
+Nodes (57): DownloadActions(), DownloadButton(), DownloadHeader(), DownloadInfoChip(), DownloadNetworkOption(), DownloadGlassSurface(), DownloadMetrics(), DownloadProgressBar() (+49 more)
 
-### Community 5 - "ui / main · SurrealFantasyScene"
+### Community 4 - "ui / main · KsenaxThemeVisuals"
+Cohesion: 0.04
+Nodes (20): CompactDownloadPreview(), CompactGlassDownload(), CompactPixelDownload(), CompactSparkle(), KsenaxCompactDownloadBottomBar(), PixelSegmentedProgressBar(), GenerationStopIcon(), GlowingBottomBar() (+12 more)
+
+### Community 5 - "communication / voice · AddonBannerRepository"
+Cohesion: 0.06
+Nodes (14): AddonManifestContract, AddonBannerContract, InstallSnapshots, InstallSupersededException, TextStoragePaths, TextFileTransactions, com.kolesnikovprod.ksetaorch.addons.banner [main], com.kolesnikovprod.ksetaorch.communication.voice.utils [main] (+6 more)
+
+### Community 6 - "ui / main · KsenaxBasicProseFormatter"
 Cohesion: 0.05
-Nodes (24): PixelVoiceProcessingLine(), PixelVoiceWaveform(), VoiceActivityPanel(), DownloadRibbon(), KsenaxWordmark(), PressedWordmarkPreview(), WordmarkArtwork(), DiamondArtwork (+16 more)
+Nodes (52): copyCodeBlock(), KsenaxBasicMessageContent(), KsenaxBasicProseContent(), KsenaxCodeBlock(), Code, containsCodeFence(), displayLabel(), KsenaxBasicMessageBlock (+44 more)
 
-### Community 6 - "ui / main · KsenaxPermissionsOverlay"
+### Community 7 - "communication / tools · ObsidianNoteOneShotToolModuleTest"
+Cohesion: 0.06
+Nodes (20): ObsidianNoteOneShotExecutor, ObsidianNoteOneShotToolModule, KsenaxRawToolArgumentsObject, KsenaxToolCall, Failure, KsenaxToolResult, Success, KsenaxDeniedToolCall (+12 more)
+
+### Community 8 - "ui / controllers · OKxModelInstallUseCase"
+Cohesion: 0.04
+Nodes (19): OKxModelInstallUseCase, OKxDownloadPolicy, OKxDownloadTaskSnapshot, KsenaxModelVerificationSessionRegistry, Failure, KsenaxPostInstallValidationController, KsenaxPostInstallValidationResult, KsenaxPostInstallValidationStage (+11 more)
+
+### Community 9 - "live · LiveRoutingProbe"
 Cohesion: 0.05
-Nodes (41): AddonIdentityLine(), InstalledAddonActions(), InstalledAddonItem(), PixelActionButton(), SurrealVoiceRecordingBar(), SurrealMicButton(), SurrealSendButton(), SurrealCenterContent() (+33 more)
+Nodes (15): LiveActionModelDiagnosticsTest, LivePlannerDiagnosticsTest, LiveQwenBasicDiagnosticsTest, LiveArtifactWriter, LiveInputDriver, LiveResultEvaluator, LiveTurnObserver, FunctionCallAdapter (+7 more)
 
-### Community 7 - "live · LiveRoutingProbe"
-Cohesion: 0.05
-Nodes (17): LiveActionModelDiagnosticsTest, ask(), LivePlannerDiagnosticsTest, LiveQwenBasicDiagnosticsTest, LiveRoutingCase, LiveRoutingCorpus, LiveTemporalExpectation, LiveArtifactWriter (+9 more)
+### Community 10 - "addons / catalog · DefaultAddonCatalogTest"
+Cohesion: 0.06
+Nodes (20): Bounded strict UTF-8 catalog, Configured HTTPS registry, Failed catalog cache write invalidation, KtorAddonCatalogRemoteSource, Raw atomic catalog cache, Separate installed addon metadata, AddonCatalogCache, CachedAddonCatalog (+12 more)
 
-### Community 8 - "ui / viewmodels · KsenaxMainViewModel"
-Cohesion: 0.05
-Nodes (7): KsenaxVoskModelReachabilityProbe, KsenaxInstallUiStateReducer, KsenaxTranscribingModel, Gemma, Vosk, KsenaxTranscribingModelSelector, KsenaxMainViewModel
-
-### Community 9 - "addons / registry · AddonRegistry"
+### Community 11 - "addons / registry · AddonRegistry"
 Cohesion: 0.05
 Nodes (35): AddonRegistry, AddonRegistryDiscoveryIssue, AddonRegistryDiscoveryIssueKind, CATALOG_PACKAGE_MISMATCH, DUPLICATE_ADDON_ID, INVALID_MANAGEMENT_PERMISSION, INVALID_METADATA, MISSING_METADATA (+27 more)
 
-### Community 10 - "ui / viewmodels · KsenaxBasicChatUiState"
-Cohesion: 0.06
-Nodes (45): KsenaxGemmaVerificationStage, CheckingIntegrity, CheckingPresence, KsenaxMessage, toPresentationChat(), DeleteChat, ExitToMain, InitialMessageCommitted (+37 more)
-
-### Community 11 - "communication / model · OKxModelSession"
-Cohesion: 0.05
-Nodes (15): LiveModelObserver, RussianVoiceTranscriptionPrompt, KsenaxModelRequest, KsenaxModelResponse, Completed, KsenaxModelStreamEvent, TextDelta, KsenaxVoiceMessage (+7 more)
-
-### Community 12 - "ui / main · KsenaxCompactDownloadBottomBar"
-Cohesion: 0.05
-Nodes (12): CompactGlassDownload(), CompactPixelDownload(), CompactSparkle(), KsenaxCompactDownloadBottomBar(), PixelGradientSpinner(), GenerationStopIcon(), MainInputBar(), ButtonAsPixeledFrame() (+4 more)
-
-### Community 13 - "ui / main · SidePanel"
+### Community 12 - "ui / main · ChatModeSelector"
 Cohesion: 0.07
-Nodes (27): KsenaxPressableBox(), whileKsenaxPressed(), PixelSquareFrame(), PixelWideFrame(), PixelSegmentedProgressBar(), ChatMode, Agentic, Basic (+19 more)
+Nodes (22): GradientIcon(), KsenaxBackArrowButton(), KsenaxPressableBox(), whileKsenaxPressed(), PixelSquareFrame(), PixelWideFrame(), ButtonAsPixeledFrame(), PixelPermissionDeniedCross() (+14 more)
 
-### Community 14 - "download · InstallLifecycleTest"
+### Community 13 - "communication / tools · QwenDiagnosticPrompts"
+Cohesion: 0.05
+Nodes (29): QwenDiagnosticPrompts, KsenaxModelFunctionDeclaration, AfterHours, AfterMinutes, AlarmToolOneShot, AtDateTime, AtTime, ClearAll (+21 more)
+
+### Community 14 - "ui / main · KsenaxWordmark"
 Cohesion: 0.06
-Nodes (15): InstallCandidateFinalizer, InstallFinalizationEvent, InstallFinalizationGate, InstallFinalizationOutcome, INSTALLED, INVALID, SUPERSEDED, PreparationFinished (+7 more)
+Nodes (20): ModelSelectionRibbonTest, KsenaxWordmark(), PressedWordmarkPreview(), WordmarkArtwork(), WordmarkBloom(), wordmarkLightBounds(), WordmarkOutlineBloom(), WordmarkPaths (+12 more)
 
-### Community 15 - "download · AddonFileLayoutTest"
-Cohesion: 0.07
-Nodes (12): AddonFileLayoutTest, ModelArtifactSpecTest, dev.openksenax.addons.contract [test], com.kolesnikovprod.ksetaorch.addons.identity [test], com.kolesnikovprod.ksetaorch.addons.modelprovider [test], com.kolesnikovprod.ksetaorch.communication.tools.builtin.flashlight [test], com.kolesnikovprod.ksetaorch.communication.voice [test], com.kolesnikovprod.ksetaorch.communication.voice.view [test] (+4 more)
+### Community 15 - "ui · KsenaxRoutes"
+Cohesion: 0.05
+Nodes (25): Android Manifest / entry points, MainActivity, clearAgenticChatLaunchState(), clearBasicChatLaunchState(), rememberKsenaxApplication(), rememberMainBackStackEntry(), resolveSettingsPage(), KsenaxAppRoute() (+17 more)
 
 ### Community 16 - "addons / coordination · AddonCoordinator"
 Cohesion: 0.07
 Nodes (28): AddonActionFailure, ADDON_ALREADY_CURRENT, ADDON_INCOMPATIBLE, ADDON_NOT_FOUND, ADDON_NOT_INSTALLED, ADDON_NOT_TRUSTED, ADDON_STILL_INSTALLED, APK_FILE_MISSING (+20 more)
 
-### Community 17 - "ui / theme · KsenaxModelVerificationOrb"
+### Community 17 - "addons / presentation · FileImplAddonLocalStore"
+Cohesion: 0.07
+Nodes (30): AddonBannerUiState, AddonInstallFailureUiReason, NO_INTERNET, AddonInstallUiState, Failed, Idle, Loading, Ready (+22 more)
+
+### Community 18 - "communication / model · KsenaxModelRuntimeSettingsControllerTest"
+Cohesion: 0.07
+Nodes (10): KsenaxModelRequest, KsenaxModelResponse, Completed, KsenaxModelStreamEvent, TextDelta, OKxModelSession, RecordingModelSession, KsenaxModelRuntimeSettingsControllerTest (+2 more)
+
+### Community 19 - "addons / presentation · AddonCatalogViewModel"
+Cohesion: 0.07
+Nodes (12): AddonId, AddonUninstalled, AddonCatalogEffect, AddonCatalogViewModel, ConfirmAddonUninstall, Factory, OpenAndroidIntent, PrimaryMappingInput (+4 more)
+
+### Community 20 - "communication / tools · AlarmKeywordText"
+Cohesion: 0.07
+Nodes (16): AlarmKeywordText, AlarmOneShotKeywords, AlarmUserPromptDraft, AlarmAfterHoursOneShotKeywords, AlarmAfterMinutesOneShotKeywords, AlarmAtDateTimeOneShotKeywords, AlarmAtTimeOneShotKeywords, TorchOneShotKeywords (+8 more)
+
+### Community 21 - "download · AGENTS"
+Cohesion: 0.05
+Nodes (23): BackgroundModelInstallScheduler, Download documented ownership contract, DownloadIdPreferencesStore, InstallCandidateFinalizer, InstallSnapshots, KsenaxModelInstallCoordinator, ModelInstallFinalizationWorker, SafeZipExtractor (+15 more)
+
+### Community 22 - "ui / viewmodels · KsenaxMainViewModel"
+Cohesion: 0.05
+Nodes (4): KsenaxVoskModelReachabilityProbe, KsenaxModelRuntimeSettingsController, KsenaxInstallUiStateReducer, KsenaxMainViewModel
+
+### Community 23 - "addons / registry · RegisteredAddon"
+Cohesion: 0.10
+Nodes (34): HostCapabilities, AddonCompatibility, Compatible, Unknown, UnknownReason, CATALOG_UNAVAILABLE, UNLISTED_ADDON, AddonInstallationState (+26 more)
+
+### Community 24 - "addons / discovery · ExampleUnitTest"
 Cohesion: 0.06
-Nodes (21): PixelToggleIcon(), PixelToggleKnob(), pixelToggleStateBrush(), PixelToggleTrack(), drawPixelCaptureCorners(), drawRotatingOuterPixelRing(), drawRotatingTarget(), drawVerificationOrbBackdrop() (+13 more)
+Nodes (12): AddonDiscoveryException, ScanFailed, KsenaxChatRepository, ExampleUnitTest, :app, com.kolesnikovprod.ksetaorch.addons.discovery [main], com.kolesnikovprod.ksetaorch.communication.work.runtime [main], com.kolesnikovprod.ksetaorch.download.domain.data [main] (+4 more)
 
-### Community 18 - "addons / presentation · AddonCatalogViewModel"
+### Community 25 - "ui / main · PixelToggle"
+Cohesion: 0.09
+Nodes (14): PixelToggleIcon(), PixelToggleKnob(), pixelToggleStateBrush(), PixelToggleTrack(), DownloadGradientText(), PixelOverlayCard(), PixelSteppedCornerFrame(), KsenaxModelVerificationOverlay() (+6 more)
+
+### Community 26 - "communication / tools · TorchToolModuleTest"
 Cohesion: 0.07
-Nodes (12): AddonId, AddonBannerRepository, AddonUninstalled, AddonCatalogEffect, AddonCatalogViewModel, ConfirmAddonUninstall, Factory, OpenAndroidIntent (+4 more)
+Nodes (12): SettingsRouteRestorationTest, AddonFileLayoutTest, TorchOneShotKeywordsTest, TorchOneShotProtocolTest, KsenaxThemeVisualsTest, com.kolesnikovprod.ksetaorch.addons.identity [test], com.kolesnikovprod.ksetaorch.addons.storage [test], com.kolesnikovprod.ksetaorch.communication.tools.builtin.flashlight [test] (+4 more)
 
-### Community 19 - "communication / tools · AlarmKeywordText"
-Cohesion: 0.07
-Nodes (15): AlarmKeywordText, AlarmOneShotKeywords, AlarmUserPromptDraft, AlarmAfterHoursOneShotKeywords, AlarmAfterMinutesOneShotKeywords, AlarmAtDateTimeOneShotKeywords, AlarmAtTimeOneShotKeywords, KsenaxOneShotKeywords (+7 more)
-
-### Community 20 - "communication / tools · QwenDiagnosticPrompts"
-Cohesion: 0.07
-Nodes (24): QwenDiagnosticPrompts, AlarmOneShotProtocol, CalendarEventOneShot, CalendarEventOneShotProtocol, TorchOneShotProtocol, Off, On, Toggle (+16 more)
-
-### Community 21 - "download / platform · OKxModelInstallUseCase"
-Cohesion: 0.07
-Nodes (12): BackgroundModelInstallScheduler, ModelInstallFinalizationWorker, OKxModelInstallUseCase, OKxInstallTarget, FUNCTION_GEMMA_270M, GEMMA_4_E2B, VOSK_RU_SMALL, BackgroundModelInstallScheduler (+4 more)
-
-### Community 22 - "addons / coordination · AddonServiceConnector"
+### Community 27 - "ui / viewmodels · KsenaxBasicChatUiState"
 Cohesion: 0.08
-Nodes (24): IAddonManagementCallback, AddonManifestContract, AddonManagementOperation, RUNTIME_STATUS, SET_ENABLED, UI_ENTRY_POINT, UNKNOWN, AddonConnectionException (+16 more)
+Nodes (33): KsenaxGemmaVerificationStage, CheckingIntegrity, CheckingPresence, toChatTitle(), toCoordinatorHistory(), appendAssistantDelta(), onActiveChatCleared(), onActiveSelected() (+25 more)
 
-### Community 23 - "download / domain · OKxDownloadTaskSnapshot"
-Cohesion: 0.04
-Nodes (28): OKxDownloadPolicy, OKxDownloadState, FAILED, PAUSED, PENDING, RUNNING, SUCCESSFUL, UNKNOWN (+20 more)
+### Community 28 - "communication / work · KsenaxOneShotActionKit"
+Cohesion: 0.06
+Nodes (8): KsenaxToolExecutor, KsenaxActionInputDraft, KsenaxOneShotActionKit, KsenaxPlannedInputValidator, KsenaxOneShotActionKit, KsenaxOneShotActionKit, com.kolesnikovprod.ksetaorch.communication.tools.builtin.alarm [main], com.kolesnikovprod.ksetaorch.communication.tools.builtin.calendar [main]
 
-### Community 24 - "download · DownloadIdPreferencesStoreTest"
+### Community 29 - "communication / work · KsenaxAgenticWorkRuntime"
+Cohesion: 0.09
+Nodes (21): KsenaxAgentTurnRuntime, KsenaxPolicyContext, KsenaxAgentTurnCancellation, TurnExecution, ActionPlan, Clarification, KsenaxWorkPlan, Refusal (+13 more)
+
+### Community 30 - "ui / main · KsenaxMainUiState"
+Cohesion: 0.08
+Nodes (23): OKxDownloadWaitReason, PAUSED_BY_SYSTEM, WAITING_FOR_NETWORK, WAITING_FOR_UNMETERED_NETWORK, WAITING_TO_RETRY, OKxDownloadTransferMetrics, activeDownloadPresentation(), downloadStageDescription() (+15 more)
+
+### Community 31 - "download · DownloadIdPreferencesStoreTest"
 Cohesion: 0.14
 Nodes (3): OKxInstallSnapshot, DownloadIdPreferencesStoreTest, FakePreferences
 
-### Community 25 - "ui / main · KsenaxModelVerificationPresentation"
-Cohesion: 0.07
-Nodes (38): toModelVerificationUiState(), toVerificationUiState(), verificationState(), Caller presentation adapter, KsenaxModelVerificationUiState, Model verification overlay, drawPixelDottedLine(), KsenaxModelVerificationCriteriaPanel() (+30 more)
-
-### Community 26 - "communication / tools · AlarmOneShotExecutor"
-Cohesion: 0.07
-Nodes (13): AlarmOneShotExecutor, KsenaxToolArgumentsObject, Failure, KsenaxToolResult, Success, KsenaxDeniedToolCall, KsenaxPendingToolCall, KsenaxToolOrchestrationResult (+5 more)
-
-### Community 27 - "addons / registry · RegisteredAddon"
-Cohesion: 0.10
-Nodes (35): HostCapabilities, AddonCompatibility, Compatible, Unknown, UnknownReason, CATALOG_UNAVAILABLE, UNLISTED_ADDON, AddonInstallationState (+27 more)
-
-### Community 28 - "addons / discovery · PackageManagerAddonDiscovery"
-Cohesion: 0.08
-Nodes (27): AddonDiscovery, AddonDiscoveryException, ScanFailed, AddonDiscoveryRejectionReason, AddonDiscoverySnapshot, InvalidManagementPermission, InvalidMetadata, MissingMetadata (+19 more)
-
-### Community 29 - "ui / main · KsenaxSidePanelRevealState"
-Cohesion: 0.07
-Nodes (15): SurrealSceneGeometry, surrealSceneGeometry(), arch(), FloatingDiamond, SurrealScenePaths, dragAddonsPanelHorizontally(), dragOrTapRightPanelHandle(), KsenaxRightPanelHandle() (+7 more)
-
-### Community 30 - "Addon IPC contract · ModelGenerationResult"
-Cohesion: 0.07
-Nodes (13): IOpenKsenaxModelProvider, ModelGenerationMetrics, ModelGenerationResult, ModelGenerationStatus, FAILURE, SUCCESS, UNKNOWN, writeNullableInt() (+5 more)
-
-### Community 31 - "ui / main · KsenaxMainUiState"
+### Community 32 - "ui / main · KsenaxMainViewModel"
 Cohesion: 0.09
-Nodes (19): OKxDownloadTransferMetrics, KsenaxWorkingFolderSelection, activeDownloadPresentation(), downloadStageDescription(), formatBytes(), formatDownloadEta(), formatDownloadSpeed(), formatTransferredBytes() (+11 more)
+Nodes (12): KsenaxPendingInstallAction, SelectSupportedTextModel, SelectTranscribingModel, SendChatMessage, KsenaxSupportedTextModel, Gemma, KsenaxSupportedTextModelSelector, KsenaxTranscribingModel (+4 more)
 
-### Community 32 - "storage / chat · OKxChatDao"
+### Community 33 - "download / platform · BackgroundModelInstallScheduler"
+Cohesion: 0.08
+Nodes (12): OKxInstallTarget, FUNCTION_GEMMA_270M, GEMMA_4_E2B, VOSK_RU_SMALL, BackgroundModelInstallScheduler, FunctionGemmaDownloadGateway, Gemma4E2BDownloadGateway, ModelInstallFinalizationWorker (+4 more)
+
+### Community 34 - "download · InstallLifecycleTest"
+Cohesion: 0.08
+Nodes (5): OKxModelInstallCoordinator, KsenaxInstallCoordinatorSelector, FakeUseCase, InstallLifecycleTest, com.kolesnikovprod.ksetaorch.ui.helpers [main]
+
+### Community 35 - "storage / chat · OKxChatDao"
 Cohesion: 0.08
 Nodes (6): OKxChatEntity, OKxChatWithMessages, OKxMessageEntity, OKxChatDao, OKxChatDatabase, com.kolesnikovprod.ksetaorch.storage.chat.data.local.entity [main]
 
-### Community 33 - "Addon IPC contract · ModelGenerationRequest"
-Cohesion: 0.08
-Nodes (20): ModelGenerationRequest, ModelMessage, ModelMessageRole, ASSISTANT, SYSTEM, TOOL, UNKNOWN, USER (+12 more)
-
-### Community 34 - "ui / main · KsenaxAboutOverlayComponents"
-Cohesion: 0.12
-Nodes (20): AboutBackdropPixels(), AboutBrandMark(), AboutBrandPedestal(), AboutDashedLine(), AboutGradientPlus(), AboutHeartDivider(), AboutLayeredFrame(), AboutLocalFirstCapsule() (+12 more)
-
-### Community 35 - "ui · KsenaxNavigationContractTest"
-Cohesion: 0.08
-Nodes (18): clearAgenticChatLaunchState(), clearBasicChatLaunchState(), rememberKsenaxApplication(), rememberMainBackStackEntry(), resolveSettingsPage(), KsenaxAppRoute(), KsenaxRoutes, Settings (+10 more)
-
-### Community 36 - "addons / download · AddonArtifactPreparer"
-Cohesion: 0.07
-Nodes (32): AddonInstaller, AddonInstallerResult, AndroidAddonInstaller, ApkFileUnavailable, Failed, RegistryApprovalChanged, SystemUiOpened, targetSystemPackageActivity() (+24 more)
-
-### Community 37 - "ui / main · CenterContentUtils"
+### Community 36 - "ui / main · ThemeSwitcherScreen"
 Cohesion: 0.10
-Nodes (14): AddonsTopBar(), GradientIcon(), KsenaxBackArrowButton(), KsenaxCenterContent(), EmptyPermissionsButton(), FolderActionButton(), GradientHeroText(), PixelHeroDivider() (+6 more)
+Nodes (17): KsenaxMainBackground(), withKsenaxSaturation(), GradientText(), PixelBackButton(), CurrentThemeStatus(), PixelThemeRadio(), SelectedThemeBadge(), ThemeActionButton() (+9 more)
 
-### Community 38 - "ui / controllers · KsenaxPostInstallValidationControllerTest"
-Cohesion: 0.07
-Nodes (14): KsenaxModelVerificationSessionRegistry, Failure, KsenaxPostInstallValidationController, KsenaxPostInstallValidationResult, KsenaxPostInstallValidationStage, Integrity, Presence, Reachability (+6 more)
-
-### Community 39 - "ui / main · SETTINGS_UI_0.4"
-Cohesion: 0.06
-Nodes (24): AppSettingsScreen, KsenaxSettingsUiState, Settings Presentation, settingsUseTwoColumns, ui/shared/glass, settingsRowIsStacked(), SettingsPreviewContent(), settingsUseTwoColumns() (+16 more)
-
-### Community 40 - "ui / main · KsenaxThemeVisuals"
+### Community 37 - "addons / remote · KtorAddonRemoteFileDownloader"
 Cohesion: 0.08
-Nodes (16): SurrealChatPanelContractTest, VoiceProcessingPreview(), BottomBarRecordingPreview(), KsenaxChat, ChatTypeSymbol(), SurrealChatPanel(), SurrealChatRow(), SurrealRenameChatDialog() (+8 more)
+Nodes (21): AddonRemoteFileFailure, NETWORK_UNAVAILABLE, SIZE_MISMATCH, TRANSFER_FAILED, UNSAFE_URL, AddonRemoteFileRequest, AddonRemoteFileResult, AddonRemoteSizeMismatchException (+13 more)
 
-### Community 41 - "Development tooling · build_map"
+### Community 38 - "communication / tools · ObsidianNoteProperties"
+Cohesion: 0.08
+Nodes (9): ObsidianWriterToolExecutor, ObsidianNoteNaming, ObsidianFrontmatter, ObsidianNoteAction, CREATED, EDITED, ObsidianNoteProperties, DocumentReplacement (+1 more)
+
+### Community 39 - "download / domain · InstallCandidateFinalizer"
+Cohesion: 0.07
+Nodes (33): OKxDownloadState, FAILED, PAUSED, PENDING, RUNNING, SUCCESSFUL, UNKNOWN, OKxInstallFailure (+25 more)
+
+### Community 40 - "ui / main · DESIGN"
+Cohesion: 0.05
+Nodes (32): Download UI migration documentation, DownloadProgress graphics, DownloadTypography, KsenaxCompactDownloadBottomBar, KsenaxDownloadOverlayHost, KsenaxDownloadPresentation, Retained pixel overlay graphics, Compact download view (+24 more)
+
+### Community 41 - "addons / discovery · PackageManagerAddonDiscovery"
+Cohesion: 0.09
+Nodes (24): AddonDiscovery, AddonDiscoveryRejectionReason, AddonDiscoverySnapshot, InvalidManagementPermission, InvalidMetadata, MissingMetadata, MissingServiceInfo, MultipleAddonServicesInPackage (+16 more)
+
+### Community 43 - "addons / banner · AddonBannerRepository"
+Cohesion: 0.07
+Nodes (17): AddonBannerFailure, DOWNLOAD_FAILED, INVALID_EXPECTATION, LOCAL_ASSET_FAILURE, LOCAL_ASSET_UNAVAILABLE, SIZE_LIMIT_EXCEEDED, UNSAFE_URL, VERIFICATION_FAILED (+9 more)
+
+### Community 44 - "communication / work · G4PlanningResponseParser"
+Cohesion: 0.11
+Nodes (13): BoundedJsonObjectReader, extractJsonObject(), G4PlanningResponseParser, nonBlankString(), normalizeType(), requireFields(), Failure, PlanningParseResult (+5 more)
+
+### Community 45 - "ui / main · SidePanel"
+Cohesion: 0.13
+Nodes (20): KsenaxChat, ChatActionsMenu(), ChatHistoryItem(), ChatHistoryList(), KsenaxSidePanel(), PixelChatActionsDots(), PixelNewChatButton(), PixelSadFace() (+12 more)
+
+### Community 46 - "Development tooling · build_map"
 Cohesion: 0.06
 Nodes (13): Agent project map workflow, Budgeted graphify query explain path, Current source tests and runtime evidence, Detailed graph HTML and directed JSON, Graph coverage and integrity audit, graphify-out/MENTAL_MAP.md, Semantic document re-extraction freshness, Source snapshot freshness check (+5 more)
 
-### Community 42 - "download / view · DownloadIcon"
-Cohesion: 0.07
-Nodes (19): DownloadActions(), DownloadButton(), DownloadInfoChip(), DownloadNetworkOption(), DownloadCancellationDialog(), DownloadIcon(), DownloadSymbol, Cancel (+11 more)
-
-### Community 43 - "communication / model · KsenaxModelSessionCapabilities"
+### Community 47 - "communication / model · KsenaxModelSessionCapabilities"
 Cohesion: 0.07
 Nodes (14): LiveCandidateModel, KsenaxLiteRtAudioBackend, CPU, KsenaxModelAudioInputCapability, SUPPORTED, UNKNOWN, UNSUPPORTED, KsenaxModelSessionCapabilities (+6 more)
 
-### Community 44 - "addons / storage · FileImplAddonLocalStore"
-Cohesion: 0.10
-Nodes (14): Active system uninstall request, AddonBannerRepository, AddonCatalogViewModel, AddonLocalStore, AddonUiMapper, Immutable registry UI state, InstalledAddonRecord, Manual FORCE_REMOTE refresh (+6 more)
+### Community 48 - "addons / presentation · AddonCatalogScreen"
+Cohesion: 0.16
+Nodes (25): AddonCardUiModel, AddonBanner(), AddonBannerFallback(), AddonCatalogContent(), AddonCatalogScreen(), AddonCatalogSections(), AddonIdentityLine(), AddonInfoOverlay() (+17 more)
 
-### Community 45 - "communication / work · G4PlanningResponseParser"
+### Community 49 - "ui / viewmodels · AgenticChatLifecycleTest"
 Cohesion: 0.12
-Nodes (13): BoundedJsonObjectReader, extractJsonObject(), G4PlanningResponseParser, nonBlankString(), normalizeType(), requireFields(), Failure, PlanningParseResult (+5 more)
-
-### Community 46 - "ui / main · KsenaxSupportedTextModelSelectorTest"
-Cohesion: 0.09
-Nodes (15): FunctionGemma, G4, KsenaxAgentExecutionLimits, KsenaxAgenticWorkRuntime, KsenaxPendingInstallAction, KsenaxPendingInstallAction, SelectSupportedTextModel, SelectTranscribingModel (+7 more)
-
-### Community 47 - "download / infrastructure · DownloadIdPreferencesStore"
-Cohesion: 0.10
-Nodes (8): OKxInstallCheckState, FAILURE, LOADING, NON_CONFIRMED, SUCCESS, DownloadIdPreferencesStore, Editor, com.kolesnikovprod.ksetaorch.download.infrastructure.persistence [main]
-
-### Community 48 - "ui / main · ThemeSwitcherScreen"
-Cohesion: 0.12
-Nodes (14): withKsenaxSaturation(), CurrentThemeStatus(), PixelThemeRadio(), SelectedThemeBadge(), ThemeActionButton(), ThemeBackgroundSaturationControl(), ThemeHeartbeatDivider(), ThemeOptionRow() (+6 more)
-
-### Community 49 - "addons / download · AndroidAddonApkVerifier"
-Cohesion: 0.09
-Nodes (6): AddonPackageUninstaller, AndroidAddonPackageUninstaller, AndroidAddonApkVerifier, DefaultAddonArtifactPreparer, OpenKsenaxAddonGraph, com.kolesnikovprod.ksetaorch.addons [main]
+Nodes (7): AgenticChatLifecycleTest, OKxChatRepository, KsenaxModelIntegrityVerifier, TestRuntime, ChatTestRepository, ChatTestVerifier, com.kolesnikovprod.ksetaorch.ui.viewmodels.chat [test]
 
 ### Community 50 - "addons / coordination · DefaultAddonCoordinatorTest"
 Cohesion: 0.16
-Nodes (12): Addon coordinator, AddonArtifactPreparer, AddonManagementEndpoint, Launcher or addon PendingIntent, RegisteredAddon verdict, System uninstall confirmation, AddonArtifactPreparer, DefaultAddonCoordinatorTest (+4 more)
+Nodes (11): AddonArtifactPreparationResult, AddonArtifactPreparer, Failed, normalizeSha256(), Ready, VerifiedAddonApk, DefaultAddonCoordinatorTest, AddonInstaller (+3 more)
 
-### Community 51 - "Development tooling · CodeMetrics"
+### Community 51 - "ui / main · KsenaxAboutOverlayComponents"
+Cohesion: 0.18
+Nodes (21): AboutBackdropPixels(), AboutBrandMark(), AboutBrandPedestal(), AboutDashedLine(), AboutGradientPlus(), AboutHeartDivider(), AboutLayeredFrame(), AboutLocalFirstCapsule() (+13 more)
+
+### Community 52 - "addons / download · AndroidAddonApkVerifier"
+Cohesion: 0.09
+Nodes (19): AddonArtifactFailure, APK_UNREADABLE, DOWNLOAD_FAILED, FILE_SIZE_MISMATCH, MANIFEST_MISMATCH, NETWORK_UNAVAILABLE, PACKAGE_MISMATCH, SHA256_MISMATCH (+11 more)
+
+### Community 53 - "addons / storage · AddonFileLayout"
+Cohesion: 0.13
+Nodes (8): AddonIdentityPolicy, AddonFileLayout, fileSha256(), fileSha256OrNull(), AddonIdentityPolicyTest, FileAddonLocalStoreTest, com.kolesnikovprod.ksetaorch.addons.identity [main], com.kolesnikovprod.ksetaorch.addons.storage [main]
+
+### Community 54 - "addons / catalog · DefaultAddonRegistryTest"
+Cohesion: 0.11
+Nodes (17): AddonCatalog, AddonCatalogSnapshot, AddonCatalogSource, CACHE, NETWORK, CatalogRefreshPolicy, CACHE_FIRST, CACHE_ONLY (+9 more)
+
+### Community 55 - "Development tooling · CodeMetrics"
 Cohesion: 0.12
 Nodes (25): analyzeFile(), BlockCommentKind, Documentation, Regular, Config, countBraceDelta(), csvRow(), FileMetrics (+17 more)
 
-### Community 52 - "addons / catalog · DefaultAddonRegistryTest"
+### Community 56 - "addons / registry · AddonRegistrationResolver"
+Cohesion: 0.19
+Nodes (16): AddonExecutionModel, AUTONOMOUS_APPLICATION, AddonManagementContract, AddonBannerDescriptor, AddonCatalogEntry, AddonCompatibilityRequirements, AddonPresentationDescriptor, AddonReleaseDescriptor (+8 more)
+
+### Community 57 - "Development tooling · ImageStandardizer"
 Cohesion: 0.12
-Nodes (17): AddonCatalog, AddonCatalogSnapshot, AddonCatalogSource, CACHE, NETWORK, CatalogRefreshPolicy, CACHE_FIRST, CACHE_ONLY (+9 more)
+Nodes (25): applyQualityHints(), applyVerticalScale(), crop(), FillMode, EDGE, TRANSPARENT, findVisibleBounds(), ImageBounds (+17 more)
 
-### Community 53 - "addons / storage · AddonFileLayout"
-Cohesion: 0.14
-Nodes (7): AddonIdentityPolicy, AddonFileLayout, fileSha256(), fileSha256OrNull(), AddonIdentityPolicyTest, FileAddonLocalStoreTest, com.kolesnikovprod.ksetaorch.addons.identity [main]
-
-### Community 55 - "storage / chat · RoomOKxChatRepository"
+### Community 58 - "communication / work · QwenRoutingProtocolTest"
 Cohesion: 0.10
-Nodes (14): OKxChatDao, OKxChatRepository, Room chats and chat_messages tables, RoomOKxChatRepository, RoomOKxChatRepository, OKxStoredChat, OKxStoredMessage, OKxChatRepository (+6 more)
+Nodes (14): QwenRoutingProtocol, Clarification, FastTool, KsenaxRoutingDecision, PlannedWork, Unsupported, QwenRoutingProtocol, Clarification (+6 more)
 
-### Community 56 - "ui / viewmodels · AgenticChatLifecycleTest"
-Cohesion: 0.14
-Nodes (5): AgenticChatLifecycleTest, OKxChatRepository, KsenaxModelIntegrityVerifier, TestRuntime, ChatTestRepository
+### Community 59 - "download / platform · AndroidModelDownloadBackend"
+Cohesion: 0.16
+Nodes (3): AndroidModelDownloadBackend, DownloadManager, AndroidModelDownloadBackend
 
-### Community 57 - "addons / catalog · DefaultAddonCatalogValidator"
+### Community 60 - "addons / catalog · DefaultAddonCatalogValidator"
 Cohesion: 0.09
 Nodes (20): AddonCatalogConfiguration, AddonCatalogException, CacheUnavailable, DecodeFailed, InvalidDocument, NetworkUnavailable, RemoteResponseRejected, RemoteSourceNotConfigured (+12 more)
 
-### Community 58 - "communication / tools · CalendarEventOneShotExecutor"
-Cohesion: 0.10
-Nodes (11): AfterHours, AfterMinutes, AlarmToolOneShot, AtDateTime, AtTime, ClearAll, CalendarEventOneShotExecutor, com.kolesnikovprod.ksetaorch.communication.tools.builtin.alarm [main] (+3 more)
-
-### Community 60 - "Development tooling · ImageStandardizer"
-Cohesion: 0.13
-Nodes (25): applyQualityHints(), applyVerticalScale(), crop(), FillMode, EDGE, TRANSPARENT, findVisibleBounds(), ImageBounds (+17 more)
-
-### Community 61 - "communication / orchestration · KsenaxBasicChatCoordinator"
-Cohesion: 0.15
-Nodes (9): KsenaxBasicChatCoordinator, KsenaxBasicChatHistoryMessage, KsenaxBasicChatRole, Assistant, User, toCoordinatorHistory(), KsenaxBasicChatCoordinatorTest, ChatTestSession (+1 more)
-
-### Community 62 - "addons / catalog · KtorAddonCatalogRemoteSource"
-Cohesion: 0.09
-Nodes (6): AddonCatalogHttpStatusException, AddonCatalogRemoteResponseException, AddonCatalogResponseTooLargeException, AddonRemoteSizeMismatchException, com.kolesnikovprod.ksetaorch.addons.catalog.remote [main], com.kolesnikovprod.ksetaorch.addons.remote [main]
-
-### Community 63 - "addons / registry · AddonCompatibility"
+### Community 61 - "Addon IPC contract · ModelGenerationRequest"
 Cohesion: 0.14
-Nodes (19): AddonExecutionModel, AUTONOMOUS_APPLICATION, DiscoveredAddon, AddonHostEnvironment, AndroidTooOld, CatalogCapabilitiesMismatch, CatalogExecutionModelMismatch, CatalogManagementApiMismatch (+11 more)
+Nodes (9): ModelGenerationRequest, ModelMessage, ModelRequestValidationIssue, ModelRequestValidationKind, INVALID, UNSUPPORTED, ModelSamplingParameters, validationIssue() (+1 more)
 
-### Community 64 - "addons / remote · KtorAddonRemoteFileDownloader"
-Cohesion: 0.13
-Nodes (20): AddonDownloadResult, Downloaded, Failed, KtorAddonApkDownloader, AddonRemoteFileFailure, NETWORK_UNAVAILABLE, SIZE_MISMATCH, TRANSFER_FAILED (+12 more)
-
-### Community 66 - "ui / viewmodels · ChatLifecycleTest"
-Cohesion: 0.19
-Nodes (3): ChatLifecycleTest, ChatTestVerifier, com.kolesnikovprod.ksetaorch.ui.viewmodels.chat [test]
-
-### Community 67 - "communication / tools · ObsidianWriterToolExecutor"
+### Community 62 - "ui / main · KsenaxSettingsUiState"
 Cohesion: 0.09
-Nodes (7): ObsidianWriterToolExecutor, ObsidianNoteNaming, ObsidianFrontmatter, ObsidianNoteAction, CREATED, EDITED, com.kolesnikovprod.ksetaorch.communication.tools.builtin.notes.utils [main]
+Nodes (17): AppSettingsScreen, KsenaxSettingsUiState, Settings Presentation, settingsUseTwoColumns, ui/shared/glass, settingsRowIsStacked(), SettingsPreviewContent(), settingsUseTwoColumns() (+9 more)
 
-### Community 69 - "addons / presentation · AddonCardUiModel"
-Cohesion: 0.15
-Nodes (20): AddonBannerUiState, AddonCardUiModel, AddonInstallFailureUiReason, NO_INTERNET, AddonInstallUiState, Failed, Idle, Loading (+12 more)
-
-### Community 70 - "communication / tools · CalendarEventToolExecutor"
-Cohesion: 0.13
-Nodes (6): CalendarEventAvailability, Busy, Free, Tentative, CalendarEventDraft, CalendarEventToolExecutor
-
-### Community 71 - "ui / controllers · KsenaxGemmaIntegrityController"
+### Community 63 - "ui / viewmodels · KsenaxBasicChatViewModel"
 Cohesion: 0.11
-Nodes (10): KsenaxAndroidApplication, KsenaxAgentRuntimeController, Invalid, KsenaxCompositeModelIntegrityVerifier, KsenaxGemmaIntegrityController, KsenaxGemmaVerificationResult, KsenaxModelIntegrityVerifier, Missing (+2 more)
+Nodes (3): Factory, KsenaxBasicChatViewModel, toChatTitle()
+
+### Community 65 - "storage / chat · RoomOKxChatRepository"
+Cohesion: 0.12
+Nodes (13): OKxChatDao, OKxChatRepository, Room chats and chat_messages tables, RoomOKxChatRepository, RoomOKxChatRepository, OKxStoredChat, OKxStoredMessage, OKxChatRepository (+5 more)
+
+### Community 66 - "ui / viewmodels · AGENTS"
+Cohesion: 0.09
+Nodes (25): KsenaxModelSession.transcribe, KsenaxVoiceInputController, KsenaxVoiceInputController, ViewModels documented state and scenario contract, KsenaxAgenticChatViewModel, KsenaxBasicChatViewModel, KsenaxChatRepository, KsenaxMainUiState (+17 more)
+
+### Community 67 - "communication / orchestration · KsenaxBasicChatCoordinator"
+Cohesion: 0.17
+Nodes (7): KsenaxBasicChatCoordinator, KsenaxBasicChatHistoryMessage, KsenaxBasicChatRole, Assistant, User, KsenaxBasicChatCoordinatorTest, ChatTestSession
+
+### Community 68 - "communication / tools · LocalScheduleParser"
+Cohesion: 0.20
+Nodes (4): LocalScheduleParser, LocalScheduleParserTest, com.kolesnikovprod.ksetaorch.communication.tools.builtin.scheduling [main], com.kolesnikovprod.ksetaorch.communication.tools.builtin.scheduling [test]
+
+### Community 71 - "ui / viewmodels · KsenaxTemporaricChatViewModel"
+Cohesion: 0.14
+Nodes (8): KsenaxMessage, ExitToMain, InitialMessageAccepted, KsenaxTemporaricChatEffect, KsenaxTemporaricChatUiState, Factory, KsenaxTemporaricChatViewModel, com.kolesnikovprod.ksetaorch.ui.viewmodels.chat.temporaric [main]
 
 ### Community 72 - "storage / dto · KsenaxTextFileLocation"
 Cohesion: 0.12
-Nodes (14): KsenaxTextFileLocation, KsenaxTextFileStorageKind, APP_PRIVATE, MEDIA_STORE, PUBLIC_DOCUMENTS, SAF, Failure, KsenaxTextFileReadResult (+6 more)
+Nodes (13): KsenaxTextFileLocation, KsenaxTextFileStorageKind, APP_PRIVATE, MEDIA_STORE, PUBLIC_DOCUMENTS, SAF, Failure, KsenaxTextFileReadResult (+5 more)
 
-### Community 75 - "Addon IPC contract · AddonCommandResult"
-Cohesion: 0.11
-Nodes (11): AddonProtocol, AddonCommandResult, AddonCommandStatus, ALREADY_IN_REQUESTED_STATE, FAILED, REJECTED, SUCCESS, UNKNOWN (+3 more)
+### Community 74 - "addons / coordination · AddonInstaller"
+Cohesion: 0.15
+Nodes (11): AddonSystemActivityTest, AddonInstaller, AddonInstallerResult, AndroidAddonInstaller, ApkFileUnavailable, Failed, RegistryApprovalChanged, SystemUiOpened (+3 more)
 
-### Community 76 - "addons / banner · AddonBannerRepository"
-Cohesion: 0.13
-Nodes (13): AddonBannerFailure, DOWNLOAD_FAILED, INVALID_EXPECTATION, LOCAL_ASSET_FAILURE, LOCAL_ASSET_UNAVAILABLE, SIZE_LIMIT_EXCEEDED, UNSAFE_URL, VERIFICATION_FAILED (+5 more)
-
-### Community 77 - "communication / voice · KsenaxVoiceRecordingProfile"
+### Community 75 - "ui / viewmodels · KsenaxAgentTurnStage"
 Cohesion: 0.12
-Nodes (11): Gemma, KsenaxRecordedVoiceInput, Vosk, KsenaxRecordedVoiceMessage, KsenaxVoskRecordedVoiceFile, KsenaxVoskSpeechTranscriber, KsenaxVoskTranscriptionResult, KsenaxModelSession.transcribe (+3 more)
+Nodes (14): LiveRoutingCase, LiveRoutingCorpus, LiveTemporalExpectation, KsenaxToolArgumentsObject, CompilingAction, ExecutingTools, KsenaxAgentTurnStage, Planning (+6 more)
 
-### Community 78 - "communication / work · FunctionGemmaCallParser"
+### Community 76 - "communication / model · KsenaxModelContextBudgetTest"
+Cohesion: 0.16
+Nodes (6): ResponseSizeGuard, KsenaxModelContextBudget, KsenaxModelRuntimeConfig, KsenaxModelContextBudgetTest, ResponseSizeGuardTest, com.kolesnikovprod.ksetaorch.communication.model.internal.litert [main]
+
+### Community 77 - "communication / work · FunctionGemmaCallParser"
 Cohesion: 0.14
 Nodes (4): KsenaxRuntimeCacheCleanupManager, FunctionGemmaCall, FunctionGemmaCallParser, FunctionGemmaCallParserTest
 
-### Community 79 - "ui / viewmodels · KsenaxAgenticChatViewModel"
-Cohesion: 0.14
-Nodes (4): Factory, KsenaxAgenticChatViewModel, toPreparationMessage(), KsenaxAgentTurnPresenter
-
-### Community 81 - "ui / main · BottomBarAccessibilityTest"
+### Community 80 - "Addon IPC contract · ModelGenerationResult"
 Cohesion: 0.13
-Nodes (6): BottomBarAccessibilityTest, SurrealCenterContractTest, ModelSelectionContractTest, com.kolesnikovprod.ksetaorch.ui.main.bottombar [androidTest], com.kolesnikovprod.ksetaorch.ui.main.center [androidTest], com.kolesnikovprod.ksetaorch.ui.main.settings [androidTest]
+Nodes (11): ModelGenerationMetrics, ModelGenerationResult, ModelGenerationStatus, FAILURE, SUCCESS, UNKNOWN, writeNullableInt(), ModelProviderContract (+3 more)
 
-### Community 82 - "addons / download · AddonDownloadUrlPolicyTest"
-Cohesion: 0.12
-Nodes (6): AddonTransferSpeedEstimator, AddonDownloadUrlPolicyTest, AddonTransferSpeedEstimatorTest, AndroidAddonManifestMetadataTest, com.kolesnikovprod.ksetaorch.addons.download [main], com.kolesnikovprod.ksetaorch.addons.download [test]
+### Community 83 - "communication / work · FunctionGemmaRoutingProtocolTest"
+Cohesion: 0.16
+Nodes (7): ask(), LiveModelObserver, KsenaxModelFunctionCall, KsenaxModelFunctionRequest, KsenaxModelFunctionResponse, FunctionGemmaRoutingProtocolTest, com.kolesnikovprod.ksetaorch.communication.work.routing [test]
 
-### Community 85 - "addons / presentation · AddonArtifactPreparer"
+### Community 84 - "addons / presentation · AddonArtifactPreparer"
 Cohesion: 0.17
 Nodes (12): AddonInstallProgress, AddonInstallStage, DOWNLOADING, READY_FOR_INSTALLER, VERIFYING_APK, VERIFYING_FILE, Active, AddonInstallConnectionQuality (+4 more)
 
-### Community 86 - "addons / modelprovider · AuthorizedModelGenerationCommand"
-Cohesion: 0.15
-Nodes (13): AuthorizedModelGenerationCommand, AuthorizedModelMessage, AuthorizedModelMessageRole, ASSISTANT, SYSTEM, USER, ModelGenerationEngineResult, toAuthorizedCommand() (+5 more)
+### Community 85 - "addons / modelprovider · ModelProviderRequestStore"
+Cohesion: 0.17
+Nodes (7): ModelProviderRegistrationFailure, ModelProviderRequestKey, ModelProviderRequestStore, TrackedModelRequest, ModelProviderRequestStoreTest, Request, com.kolesnikovprod.ksetaorch.addons.modelprovider [test]
 
-### Community 87 - "storage · KsenaxTextFileResolver"
+### Community 86 - "storage · KsenaxTextFileResolver"
 Cohesion: 0.21
 Nodes (9): Failure, KsenaxTextFileWriteResult, FileNameFormatResolution, KsenaxTextFileFormat, MARKDOWN, PLAIN_TEXT, MissingExtension, Supported (+1 more)
 
-### Community 88 - "download · DownloadManagerDeviceTest"
-Cohesion: 0.17
-Nodes (3): DownloadManagerDeviceTest, SingleFileModelDownloadGateway, com.kolesnikovprod.ksetaorch.download [androidTest]
+### Community 87 - "ui / viewmodels · KsenaxAgenticChatViewModel"
+Cohesion: 0.16
+Nodes (3): Factory, KsenaxAgenticChatViewModel, toPreparationMessage()
 
-### Community 89 - "addons · AGENTS"
+### Community 88 - "addons · AGENTS"
 Cohesion: 0.09
 Nodes (22): banner, catalog, coordination, discovery, Full package projection path, modelprovider, OpenKsenaxAddonGraph composition, presentation (+14 more)
 
-### Community 90 - "addons / modelprovider · ModelProviderCallerAuthorizer"
+### Community 89 - "addons / download · AddonDownloadUrlPolicyTest"
+Cohesion: 0.13
+Nodes (5): AddonTransferSpeedEstimator, AddonDownloadUrlPolicyTest, AddonTransferSpeedEstimatorTest, AndroidAddonManifestMetadataTest, com.kolesnikovprod.ksetaorch.addons.download [test]
+
+### Community 90 - "addons / modelprovider · AuthorizedModelGenerationCommand"
+Cohesion: 0.16
+Nodes (13): AuthorizedModelGenerationCommand, AuthorizedModelMessage, AuthorizedModelMessageRole, ASSISTANT, SYSTEM, USER, ModelGenerationEngineResult, toAuthorizedCommand() (+5 more)
+
+### Community 91 - "addons / modelprovider · ModelProviderCallerAuthorizer"
 Cohesion: 0.24
 Nodes (5): Authorized, ModelProviderAuthorization, ModelProviderCallerAuthorizer, Rejected, ModelProviderCallerAuthorizerTest
 
-### Community 91 - "communication / model · KsenaxModelContextBudgetTest"
-Cohesion: 0.21
-Nodes (5): KsenaxModelRuntimeConfig, KsenaxModelContextBudgetTest, KsenaxModelRuntimeConfigTest, ResponseSizeGuardTest, com.kolesnikovprod.ksetaorch.communication.model [test]
+### Community 92 - "communication / model · KsenaxModelPayloadLimitsTest"
+Cohesion: 0.15
+Nodes (5): LiteRtModelSession, FunctionCallAdapterTest, KsenaxModelPayloadLimitsTest, KsenaxModelRuntimeConfigTest, com.kolesnikovprod.ksetaorch.communication.model [test]
 
-### Community 92 - "communication / work · FunctionGemmaRoutingProtocolTest"
+### Community 93 - "communication / tools · CalendarEventToolExecutor"
 Cohesion: 0.17
-Nodes (9): KsenaxModelFunctionCall, KsenaxModelFunctionResponse, Clarification, FastTool, PlannedWork, RequestRoute, Unsupported, FunctionGemmaRoutingProtocolTest (+1 more)
+Nodes (6): CalendarEventAvailability, Busy, Free, Tentative, CalendarEventDraft, CalendarEventToolExecutor
 
-### Community 96 - "communication / work · KsenaxRoutingDecision"
-Cohesion: 0.14
-Nodes (9): QwenRoutingProtocol, FastRequestConstraints, Clarification, FastTool, KsenaxRoutingDecision, PlannedWork, Unsupported, QwenRoutingProtocol (+1 more)
-
-### Community 97 - "download / view · KsenaxDownloadPresentation"
-Cohesion: 0.21
-Nodes (17): CompactDownloadPreview(), DownloadHeader(), DownloadMetrics(), DownloadProgressBar(), DownloadProgressRing(), DownloadStageIndicator(), normalizedDownloadProgress(), DownloadLandscapeLayout() (+9 more)
-
-### Community 99 - "addons / presentation · AddonCatalogScreen"
-Cohesion: 0.27
-Nodes (17): AddonBanner(), AddonBannerFallback(), AddonCatalogContent(), AddonCatalogScreen(), AddonCatalogSections(), AddonInfoOverlay(), AddonInstallProgressOverlay(), AddonsEarlyTestingBottomBar() (+9 more)
-
-### Community 103 - "ui / main · KsenaxBasicProseFormatter"
+### Community 97 - "communication / tools · AlarmOneShotToolModule"
 Cohesion: 0.16
-Nodes (13): Heading, HeadingLevel, H1, H2, H3, H4, H5, H6 (+5 more)
+Nodes (3): AlarmOneShotToolModule, KsenaxActionSourceText, FastRequestConstraints
 
-### Community 105 - "ui / main · SupportedModelsScreen"
+### Community 98 - "ui / controllers · CalendarEventOneShotExecutor"
+Cohesion: 0.15
+Nodes (8): CalendarEventOneShotExecutor, Android executors: проверенные команды, Foreground model verification registry, FunctionGemma: выбор native function, G4: планирование шагов, KsenaxAgenticWorkController, UI controllers: узкие помощники ViewModel, KsenaxAgenticWorkController
+
+### Community 99 - "communication / voice · KsenaxVoiceRecordingProfile"
+Cohesion: 0.16
+Nodes (10): Gemma, KsenaxRecordedVoiceInput, KsenaxVoiceRecordingProfile, Gemma, Vosk, Vosk, KsenaxRecordedVoiceMessage, KsenaxVoskRecordedVoiceFile (+2 more)
+
+### Community 100 - "storage / chat · OKxChatTypeConverters"
+Cohesion: 0.14
+Nodes (12): OKxChatTypeConverters, OKxStoredChatMode, Agentic, Basic, OKxMessageRole, Assistant, System, Tool (+4 more)
+
+### Community 102 - "communication / work · CalendarEventOneShotToolModule"
+Cohesion: 0.19
+Nodes (5): CalendarEventOneShotToolModule, KsenaxWorkActionSpec, G4PlanningPromptFactory, G4PlanningPromptFactoryTest, com.kolesnikovprod.ksetaorch.communication.work.planning [test]
+
+### Community 104 - "addons / coordination · AddonServiceConnector"
+Cohesion: 0.15
+Nodes (4): IAddonManagementCallback, AddonServiceConnector, AddonServiceSession, AndroidAddonServiceConnector
+
+### Community 106 - "ui / main · SupportedModelsScreen"
 Cohesion: 0.20
 Nodes (7): supportedModelItems(), SupportedModelsScreen(), modelSelectionIsWide(), ModelSelectionItem, ModelSelectionScreenTemplate(), transcribingModelItems(), TranscribingSettingsScreen()
 
-### Community 106 - "addons / catalog · DefaultAddonCatalogValidatorTest"
+### Community 107 - "addons / catalog · DefaultAddonCatalogValidatorTest"
 Cohesion: 0.33
 Nodes (8): AddonCatalogDocument, AddonCatalogEntryDocument, AddonCompatibilityDocument, AddonPresentationDocument, AddonReleaseDocument, AddonSecurityDocument, DefaultAddonCatalogValidatorTest, com.kolesnikovprod.ksetaorch.addons.catalog.validation [test]
 
-### Community 107 - "addons / discovery · AddonPackageIdentityVerifier"
-Cohesion: 0.17
-Nodes (8): AddonPackageIdentity, addonPackageIdentity(), AddonPackageIdentityVerifier, addonSigningCertificateSha256(), PackageManagerAddonIdentityVerifier, readAddonPackageInfo(), toAddonExecutionModelOrNull(), toHostCapabilityIdsOrNull()
-
-### Community 109 - "communication / work · KsenaxAgentTurnStage"
+### Community 110 - "ui / controllers · KsenaxGemmaIntegrityController"
 Cohesion: 0.15
-Nodes (9): KsenaxAgentTurnRuntime, CompilingAction, ExecutingTools, KsenaxAgentTurnStage, Planning, RequestReceived, Routing, KsenaxAgenticWorkController (+1 more)
+Nodes (7): Invalid, KsenaxCompositeModelIntegrityVerifier, KsenaxGemmaIntegrityController, KsenaxGemmaVerificationResult, KsenaxModelIntegrityVerifier, Missing, Valid
 
-### Community 110 - "download · FileIntegrityVerifierTest"
-Cohesion: 0.23
-Nodes (3): FileIdentity, FileIntegrityVerifier, FileIntegrityVerifierTest
-
-### Community 111 - "storage / chat · OKxChatTypeConverters"
-Cohesion: 0.16
-Nodes (11): OKxChatTypeConverters, OKxStoredChatMode, Agentic, Basic, OKxMessageRole, Assistant, System, Tool (+3 more)
-
-### Community 112 - "ui / controllers · KsenaxModelRuntimeSettingsControllerTest"
-Cohesion: 0.17
-Nodes (4): KsenaxModelRuntimeSettingsController, KsenaxModelRuntimeSettingsControllerTest, RecordingRuntimeSession, com.kolesnikovprod.ksetaorch.ui.controllers [test]
-
-### Community 113 - "addons / catalog · AddonCatalogEntry"
-Cohesion: 0.31
-Nodes (10): AddonManagementContract, AddonBannerDescriptor, AddonCatalogEntry, AddonCompatibilityRequirements, AddonPresentationDescriptor, AddonReleaseDescriptor, AddonSecurityDescriptor, DefaultAddonCatalogMapper (+2 more)
-
-### Community 114 - "addons / registry · AGENTS"
+### Community 113 - "addons / registry · AGENTS"
 Cohesion: 0.11
 Nodes (18): catalog, coordination, discovery, KsenaxAndroidApplication, Local model runtime, modelprovider, registry, AddonCatalogEntry (+10 more)
 
-### Community 115 - "MainActivity.kt · MainActivity"
+### Community 114 - "communication / model · RussianVoiceTranscriptionPrompt"
 Cohesion: 0.14
-Nodes (3): SettingsRouteRestorationTest, MainActivity, com.kolesnikovprod.ksetaorch [main]
+Nodes (5): RussianVoiceTranscriptionPrompt, KsenaxVoiceMessage, KsenaxVoiceTranscriptionPrompt, com.kolesnikovprod.ksetaorch.communication.model.internal.transcription [main], com.kolesnikovprod.ksetaorch.communication.model.transcription [main]
 
-### Community 116 - "addons / catalog · DefaultAddonCatalogTest"
-Cohesion: 0.36
-Nodes (3): AddonCatalogRemoteSource, DefaultAddonCatalogTest, InMemoryCache
+### Community 115 - "ui / main · KsenaxModelVerificationPresentation"
+Cohesion: 0.18
+Nodes (15): toModelVerificationUiState(), toVerificationUiState(), verificationState(), KsenaxModelVerificationFaceState, Failure, InProcess, Success, KsenaxModelVerificationStagePresentation (+7 more)
 
-### Community 119 - "ui / main · KsenaxChatScreen"
-Cohesion: 0.32
-Nodes (14): AgenticActionSeparator(), AgenticPipelineMarker(), AgenticPipelineMessage(), ChatBottomFade(), ChatMessageItem(), ChatScrollToBottomButton(), ChatTopFade(), copyMessageOnLongPress() (+6 more)
+### Community 116 - "addons / banner · AddonBannerRepositoryTest"
+Cohesion: 0.15
+Nodes (4): AddonBannerContractTest, AddonBannerRepositoryTest, com.kolesnikovprod.ksetaorch.addons.banner [test], com.kolesnikovprod.ksetaorch.communication.voice [test]
 
-### Community 120 - "Addon IPC contract · AddonManagementResponse"
+### Community 117 - "download · FunctionGemmaCallParserTest"
+Cohesion: 0.16
+Nodes (3): com.kolesnikovprod.ksetaorch.communication.work.oneshot [test], com.kolesnikovprod.ksetaorch.download [test], com.kolesnikovprod.ksetaorch.storage [test]
+
+### Community 118 - "Addon IPC contract · AddonManagementResponse"
 Cohesion: 0.18
 Nodes (9): AddonManagementFailureCode, INTERNAL_ERROR, REJECTED, UNAVAILABLE, UNKNOWN, UNSUPPORTED, AddonManagementResponse, readOptional() (+1 more)
 
-### Community 121 - "Addon IPC contract · AddonRuntimeStatus"
+### Community 119 - "Addon IPC contract · AddonRuntimeStatus"
 Cohesion: 0.14
 Nodes (10): AddonRuntimeState, DEGRADED, FAILED, RUNNING, STARTING, STOPPED, UNKNOWN, AddonRuntimeStatus (+2 more)
 
-### Community 122 - "communication / tools · TorchExecutorTest"
-Cohesion: 0.30
-Nodes (3): TorchExecutor, RecordingExecutor, TorchExecutorTest
-
-### Community 123 - "addons / modelprovider · ModelProviderRequestStore"
-Cohesion: 0.25
-Nodes (6): ModelProviderRegistrationFailure, ModelProviderRequestKey, ModelProviderRequestStore, TrackedModelRequest, ModelProviderRequestStoreTest, Request
-
-### Community 124 - "communication / model · AGENTS"
-Cohesion: 0.13
-Nodes (11): askFunctions, configureRuntime, Model runtime documented ownership contract, KsenaxModelContextBudget, LiteRtModelSession, LiteRtModelSessionEngine, NativeConversationFactory, OKxModelSession (+3 more)
-
-### Community 125 - "communication / orchestration · KsenaxChatStreamEvent"
-Cohesion: 0.19
-Nodes (7): Completed, KsenaxChatStreamEvent, TextDelta, toChatEvents(), KsenaxTemporaricChatCoordinator, KsenaxTemporaricChatCoordinatorTest, com.kolesnikovprod.ksetaorch.communication.orchestration.basechat [main]
-
-### Community 126 - "ui / main · MAIN_EXPERIENCE_0.4"
-Cohesion: 0.18
-Nodes (14): Download UI migration documentation, DownloadProgress graphics, DownloadTypography, KsenaxCompactDownloadBottomBar, KsenaxDownloadOverlayHost, KsenaxDownloadPresentation, Retained pixel overlay graphics, Compact download view (+6 more)
-
-### Community 127 - "communication / voice · VoiceRibbonEnvelopeTest"
-Cohesion: 0.21
-Nodes (3): voiceRibbonCarrier(), VoiceRibbonEnvelope, VoiceRibbonEnvelopeTest
-
-### Community 128 - "Addon IPC contract · ModelGenerationResult"
+### Community 120 - "Addon IPC contract · ModelGenerationResult"
 Cohesion: 0.12
 Nodes (16): ModelFailureCode, ADDON_INCOMPATIBLE, ADDON_NOT_TRUSTED, CANCELLED, CAPABILITY_NOT_DECLARED, CAPABILITY_UNAVAILABLE, DUPLICATE_REQUEST_ID, ENGINE_FAILURE (+8 more)
 
-### Community 130 - "communication / voice · KsenaxVoiceRecordingStartTest"
-Cohesion: 0.17
-Nodes (7): afterRecordingStarted(), KsenaxVoiceSnapshot, KsenaxVoiceRecordingProfile, Gemma, Vosk, toVoiceRecordingProfile(), KsenaxVoiceRecordingStartTest
+### Community 121 - "communication / tools · TorchExecutorTest"
+Cohesion: 0.30
+Nodes (3): TorchExecutor, RecordingExecutor, TorchExecutorTest
 
-### Community 131 - "download / domain · DownloadTransferMetricsEstimator"
+### Community 123 - "ui / main · BottomBarAccessibilityTest"
+Cohesion: 0.16
+Nodes (4): BottomBarAccessibilityTest, SurrealCenterContractTest, com.kolesnikovprod.ksetaorch.ui.main.bottombar [androidTest], com.kolesnikovprod.ksetaorch.ui.main.center [androidTest]
+
+### Community 126 - "communication / orchestration · KsenaxTemporaricChatCoordinatorTest"
+Cohesion: 0.16
+Nodes (3): KsenaxTemporaricChatCoordinatorTest, RecordingModelSession, com.kolesnikovprod.ksetaorch.communication.orchestration.basechat [test]
+
+### Community 127 - "Addon IPC contract · AddonCommandResult"
+Cohesion: 0.15
+Nodes (8): AddonCommandResult, AddonCommandStatus, ALREADY_IN_REQUESTED_STATE, FAILED, REJECTED, SUCCESS, UNKNOWN, dev.openksenax.addons.contract.management [main]
+
+### Community 128 - "Addon IPC contract · ModelGenerationRequest"
+Cohesion: 0.14
+Nodes (11): ModelMessageRole, ASSISTANT, SYSTEM, TOOL, UNKNOWN, USER, ModelRequestPriority, BACKGROUND_BATCH (+3 more)
+
+### Community 131 - "ui / main · AppSettingsContractTest"
+Cohesion: 0.17
+Nodes (4): AppSettingsContractTest, ModelSelectionContractTest, com.kolesnikovprod.ksetaorch.ui.main.settings [androidTest], com.kolesnikovprod.ksetaorch.ui.main.settings.templates [androidTest]
+
+### Community 132 - "addons / coordination · AddonServiceConnector"
+Cohesion: 0.23
+Nodes (8): AddonConnectionException, ServiceConnection, BindingRejected, ConnectionLost, ManagementApiMismatch, NullBinding, Timeout, unbindSafely()
+
+### Community 135 - "download / domain · DownloadTransferMetricsEstimator"
 Cohesion: 0.22
 Nodes (4): DownloadTransferMetricsEstimator, TransferSample, DownloadTransferMetricsTest, com.kolesnikovprod.ksetaorch.download.domain.transfer [main]
 
-### Community 133 - "ui / viewmodels · AGENTS"
-Cohesion: 0.15
-Nodes (13): ViewModels documented state and scenario contract, KsenaxAgenticChatViewModel, KsenaxBasicChatViewModel, KsenaxChatRepository, KsenaxMainUiState, KsenaxMainViewModel, KsenaxModelDownloadOverlayState, KsenaxPostInstallVerificationState (+5 more)
+### Community 136 - "addons / coordination · AddonServiceConnector"
+Cohesion: 0.21
+Nodes (11): AddonManagementOperation, RUNTIME_STATUS, SET_ENABLED, UI_ENTRY_POINT, UNKNOWN, AddonManagementRequestException, Stub, AddonSetEnabledResponse (+3 more)
 
-### Community 136 - "addons / catalog · FileAddonCatalogCacheTest"
-Cohesion: 0.29
-Nodes (3): FileAddonCatalogCache, FileAddonCatalogCacheTest, com.kolesnikovprod.ksetaorch.addons.catalog [test]
+### Community 138 - "ui / main · KsenaxModelVerificationOrb"
+Cohesion: 0.26
+Nodes (7): drawPixelCaptureCorners(), drawRotatingOuterPixelRing(), drawRotatingTarget(), drawVerificationOrbBackdrop(), KsenaxModelValidationOrb(), VerificationBackdropPixel, overlayGradientColourAt()
 
-### Community 137 - "download / view · DownloadLayoutTest"
+### Community 140 - "communication / tools · CalendarEventUserPromptDraft"
+Cohesion: 0.24
+Nodes (3): CalendarEventUserPromptDraft, CalendarEventUserPromptDraftTest, com.kolesnikovprod.ksetaorch.communication.tools.builtin.calendar [test]
+
+### Community 142 - "ui / helpers · PermissionUtils"
 Cohesion: 0.20
-Nodes (4): DownloadGlassSurface(), usesDownloadLandscape(), DownloadPreviewFrame(), DownloadLayoutTest
+Nodes (6): hasCameraPermission(), KsenaxWorkingFolderSelection, openApplicationPermissionSettings(), rememberWorkingFolderLauncher(), toKsenaxDisplayPath(), com.kolesnikovprod.ksetaorch.ui.helpers.permissions [main]
 
-### Community 139 - "ui / main · TwinklingStarsUtils"
+### Community 143 - "ui / main · TwinklingStarsUtils"
 Cohesion: 0.24
 Nodes (6): nextFloatIn(), RandomStarSparkle, randomStarSparkle(), toTwinklePulse(), TwinklingStarsLayer(), com.kolesnikovprod.ksetaorch.ui.main.background.common [main]
 
-### Community 140 - "ui / main · KsenaxBasicMessageParser"
+### Community 144 - "ui / main · KsenaxModelVerificationPipeline"
 Cohesion: 0.25
-Nodes (13): Code, containsCodeFence(), displayLabel(), KsenaxBasicMessageBlock, KsenaxCodeLanguage, Java, Kotlin, PlainText (+5 more)
+Nodes (8): drawPixelDottedLine(), KsenaxModelVerificationCriteriaPanel(), KsenaxModelVerificationPipeline(), PixelFailureCross(), PixelVerificationStageNode(), VerificationCriterionRow(), VerificationStatusIcon(), PixelVerificationBrushIcon()
 
-### Community 142 - "addons / catalog · AGENTS"
+### Community 145 - "ui / theme · OpenKsenaxGradientFamily"
 Cohesion: 0.22
-Nodes (7): Bounded strict UTF-8 catalog, Configured HTTPS registry, Failed catalog cache write invalidation, KtorAddonCatalogRemoteSource, Raw atomic catalog cache, Separate installed addon metadata, KtorAddonCatalogRemoteSource
+Nodes (7): ArabianNight, CozyCode, MoonValley, overlayBackdropBrush(), SurrealFantasy, TokyoDrift, com.kolesnikovprod.ksetaorch.ui.theme [main]
 
-### Community 143 - "communication / model · PersistentConversationReusePolicyTest"
-Cohesion: 0.31
-Nodes (3): PersistentConversationReusePolicy, PersistentConversationReusePolicyTest, com.kolesnikovprod.ksetaorch.communication.model.internal.litert [main]
+### Community 146 - "Addon IPC contract · build.gradle"
+Cohesion: 0.22
+Nodes (3): AddonProtocol, :addon-contract, dev.openksenax.addons.contract [main]
 
-### Community 145 - "download / view · DownloadRobots"
-Cohesion: 0.24
-Nodes (6): DownloadRobotFace(), GreetingRobot(), inRobotViewport(), DownloadVisualTokens, downloadVisualTokens(), com.kolesnikovprod.ksetaorch.download.view.theme [main]
+### Community 147 - "addons / registry · AddonCompatibility"
+Cohesion: 0.29
+Nodes (13): AndroidTooOld, CatalogCapabilitiesMismatch, CatalogExecutionModelMismatch, CatalogManagementApiMismatch, CatalogMinimumHostApiMismatch, CatalogProtocolMismatch, HostApiTooOld, Incompatible (+5 more)
 
-### Community 146 - "communication / tools · TorchToolModuleTest"
-Cohesion: 0.24
-Nodes (3): TorchOneShotKeywords, TorchOneShotKeywordsTest, TorchOneShotProtocolTest
+### Community 148 - "communication / orchestration · KsenaxChatStreamEvent"
+Cohesion: 0.26
+Nodes (6): Completed, KsenaxChatStreamEvent, TextDelta, toChatEvents(), KsenaxTemporaricChatCoordinator, com.kolesnikovprod.ksetaorch.communication.orchestration.basechat [main]
 
-### Community 147 - "communication / voice · KsenaxVoiceMessagePlayer"
+### Community 149 - "download / domain · OKxInstallSnapshot"
+Cohesion: 0.15
+Nodes (5): OKxInstallCheckState, FAILURE, LOADING, NON_CONFIRMED, SUCCESS
+
+### Community 150 - "communication / model · AGENTS"
+Cohesion: 0.20
+Nodes (10): askFunctions, configureRuntime, Model runtime documented ownership contract, KsenaxModelContextBudget, LiteRtModelSession, LiteRtModelSessionEngine, NativeConversationFactory, OKxModelSession (+2 more)
+
+### Community 152 - "communication / voice · KsenaxVoiceMessagePlayer"
 Cohesion: 0.30
 Nodes (4): Failure, KsenaxVoiceMessagePlayer, KsenaxVoicePlaybackResult, Success
 
-### Community 149 - "download / view · ModelDownloadGreetingOverlay"
-Cohesion: 0.26
-Nodes (9): KsenaxDownloadOverlay(), GreetingModelIdentity(), ModelDownloadGreetingOverlay(), OfferChips(), OfferOptions(), KsenaxInstallOverlayTarget, FunctionGemma270M, Gemma4E2B (+1 more)
+### Community 155 - "addons / coordination · AddonUiLauncher"
+Cohesion: 0.33
+Nodes (7): AddonUiLauncher, AddonUiLaunchResult, AndroidAddonUiLauncher, Failed, Launched, LauncherActivityUnavailable, com.kolesnikovprod.ksetaorch.addons.coordination [main]
 
-### Community 150 - "ui / main · SoftPhraseReveal"
-Cohesion: 0.23
-Nodes (4): PhraseDeck, phraseRevealDuration(), SoftPhraseReveal(), PhraseDeckTest
+### Community 156 - "addons / discovery · AddonPackageIdentityVerifier"
+Cohesion: 0.31
+Nodes (5): AddonPackageIdentity, addonPackageIdentity(), addonSigningCertificateSha256(), PackageManagerAddonIdentityVerifier, readAddonPackageInfo()
 
-### Community 152 - "download · AGENTS"
-Cohesion: 0.20
-Nodes (10): AndroidModelDownloadBackend, Download documented ownership contract, DownloadIdPreferencesStore, DownloadManager, InstallCandidateFinalizer, InstallSnapshots, KsenaxModelInstallCoordinator, SafeZipExtractor (+2 more)
-
-### Community 156 - "ui / main · KsenaxJvmSyntaxHighlighter"
-Cohesion: 0.38
-Nodes (6): appendStyled(), findIdentifierEnd(), findNumberEnd(), findQuotedLiteralEnd(), highlightJvmCode(), nextNonWhitespaceCharacter()
-
-### Community 158 - "download / domain · ModelArtifactSpec"
-Cohesion: 0.27
-Nodes (3): isModelArtifactUrl(), isModelPathSegment(), InsufficientModelStorageException
+### Community 157 - "communication / voice · KsenaxVoiceRecordingStartTest"
+Cohesion: 0.25
+Nodes (3): afterRecordingStarted(), KsenaxVoiceSnapshot, KsenaxVoiceRecordingStartTest
 
 ### Community 160 - "ui / helpers · AGENTS"
-Cohesion: 0.27
-Nodes (10): BindInstallState, UI helpers documented presentation boundary, KsenaxInstallCoordinatorSelector, KsenaxInstallUiStateReducer, KsenaxMainViewModel, KsenaxNavigationComposeHelpers, OKxInstallSnapshot, OKxInstallTarget (+2 more)
+Cohesion: 0.24
+Nodes (11): BindInstallState, UI helpers documented presentation boundary, KsenaxInstallCoordinatorSelector, KsenaxInstallUiStateReducer, KsenaxMainViewModel, KsenaxNavigationComposeHelpers, KsenaxPendingInstallAction, OKxInstallSnapshot (+3 more)
 
-### Community 164 - "addons / banner · AGENTS"
+### Community 161 - "ui / main · SETTINGS_UI_0.4"
+Cohesion: 0.18
+Nodes (7): Adaptive Settings UI, AppSettingsScreen, GlassDropdown, GlassSurface, KsenaxSettingsUiState, SettingsAppearanceCard, SettingsAtmosphericBackground
+
+### Community 164 - "communication / work · KsenaxAgentTurnRuntime"
+Cohesion: 0.22
+Nodes (3): KsenaxAgentTurnRuntime, KsenaxAgentRuntimeController, KsenaxAgentRuntimeController
+
+### Community 170 - "addons / banner · AGENTS"
 Cohesion: 0.22
 Nodes (9): Atomic verified banner publication, Banner projection cleanup, KtorAddonRemoteFileDownloader, Presentation fallback, Same open banner file verification, SHA-256 and bitmap verification, Unique banner staging file, Validated banner descriptor (+1 more)
 
-### Community 165 - "addons / coordination · AddonUiLauncher"
-Cohesion: 0.36
-Nodes (6): AddonUiLauncher, AddonUiLaunchResult, AndroidAddonUiLauncher, Failed, Launched, LauncherActivityUnavailable
-
-### Community 167 - "ui / main · BottomBarImeGeometryTest"
+### Community 171 - "ui / main · BottomBarImeGeometryTest"
 Cohesion: 0.42
 Nodes (3): calculateImeVisibilityFraction(), BottomBarImeGeometryTest, com.kolesnikovprod.ksetaorch.ui.main.bottombar [test]
 
-### Community 168 - "ui / main · README"
+### Community 172 - "ui / main · README"
 Cohesion: 0.28
 Nodes (8): GlassModelCard, GlassVisualTokens, KsenaxAppSettingsRoute, Model Selection UI, ModelSelectionBackground, ModelSelectionScreenTemplate, SupportedModelsScreen, TranscribingSettingsScreen
 
-### Community 171 - "addons / catalog · AddonCatalogCache"
-Cohesion: 0.29
-Nodes (3): AddonCatalogCache, CachedAddonCatalog, com.kolesnikovprod.ksetaorch.addons.catalog.cache [main]
+### Community 173 - "ui / main · SidePanelSwipePolicyTest"
+Cohesion: 0.36
+Nodes (3): shouldOpenFullScreenPanel(), SidePanelSwipePolicyTest, com.kolesnikovprod.ksetaorch.ui.main.sidepanel [test]
 
-### Community 173 - "download / usecase · AGENTS"
+### Community 174 - "communication / work · KsenaxAgenticWorkRuntimeTest"
+Cohesion: 0.22
+Nodes (3): AddonUiLauncher, KsenaxToolExecutor, KsenaxToolExecutor
+
+### Community 179 - "download / usecase · AGENTS"
 Cohesion: 0.43
 Nodes (5): Download use-case instructions, OKxDownloadGateway, OKxModelInstallUseCase, OKxVoskRuSmallInstallUseCase, SingleFileInstallDelegate
 
-### Community 174 - "download / view · AGENTS"
+### Community 180 - "download / view · AGENTS"
 Cohesion: 0.36
 Nodes (7): Isolated Download UI instructions, DownloadScrollLayout, DownloadTypography, DownloadVisualTokens, KsenaxDownloadOverlay, KsenaxDownloadOverlayHost, KsenaxDownloadPresentation
 
-### Community 175 - "ui / main · AGENTS"
+### Community 181 - "ui / main · AGENTS"
 Cohesion: 0.25
 Nodes (3): Settings Templates and Model Selection UI, ui/shared/glass, Typed model picker adapters
 
-### Community 179 - "addons / storage · AGENTS"
+### Community 185 - "addons / download · AGENTS"
+Cohesion: 0.29
+Nodes (7): APK transport and archive verification, Digest-addressed temporary APK, Partial asset cleanup, RegisteredAddon, Revalidation of reused APK, System installer, VerifiedAddonApk
+
+### Community 186 - "addons / storage · AGENTS"
 Cohesion: 0.29
 Nodes (7): Addon local UI projection, Full package projection path, Offline banner retention, Owner-checked legacy projection migration, Package-scoped cleanup after uninstall, Registry PackageManager installation truth, Temporary APK retention for system installer
 
-### Community 181 - "Documentation and external references · README"
+### Community 189 - "communication / work · AGENTS"
+Cohesion: 0.29
+Nodes (5): FunctionGemma, G4, KsenaxAgentExecutionLimits, KsenaxAgenticWorkRuntime, FunctionGemma
+
+### Community 193 - "Documentation and external references · README"
 Cohesion: 0.29
 Nodes (7): Android system installer, Binder authorization, Granted addon capability, PackageManager confirmation, Registry verdict, Validated catalog, Verified APK
 
-### Community 184 - "addons / catalog · AddonCatalogDecoder"
+### Community 195 - "addons / catalog · AddonCatalogDecoder"
 Cohesion: 0.47
 Nodes (3): AddonCatalogDecoder, decodeCatalogUtf8(), com.kolesnikovprod.ksetaorch.addons.catalog.serialization [main]
 
-### Community 185 - "ui / controllers · AGENTS"
+### Community 196 - "addons / coordination · AGENTS"
 Cohesion: 0.33
-Nodes (6): Android executors: проверенные команды, Foreground model verification registry, FunctionGemma: выбор native function, G4: планирование шагов, KsenaxAgenticWorkController, UI controllers: узкие помощники ViewModel
+Nodes (6): Addon coordinator, AddonArtifactPreparer, AddonManagementEndpoint, Launcher or addon PendingIntent, RegisteredAddon verdict, System uninstall confirmation
 
-### Community 186 - "ui · KsenaxRoutes"
-Cohesion: 0.33
-Nodes (4): Chat, Pattern, RouteBuilder, StateKey
-
-### Community 187 - "ui / main · KsenaxBasicMessageContent"
-Cohesion: 0.60
-Nodes (4): copyCodeBlock(), KsenaxBasicMessageContent(), KsenaxBasicProseContent(), KsenaxCodeBlock()
-
-### Community 193 - "Addon IPC contract · AGENTS"
+### Community 199 - "Addon IPC contract · AGENTS"
 Cohesion: 0.50
 Nodes (4): addon-contract Android ABI, dev.openksenax:openksenax-addon-contract:0.3.0, Management AIDL and Parcelable, Model Provider AIDL and Parcelable
 
-### Community 194 - "communication / work · AGENTS"
+### Community 200 - "communication / work · AGENTS"
 Cohesion: 0.50
 Nodes (4): All-input preflight, FunctionGemma calls, FunctionGemma native selection, G4 JSON plan
 
-### Community 195 - "communication / work · AGENTS"
+### Community 201 - "communication / work · AGENTS"
 Cohesion: 0.50
 Nodes (4): Android executor, Ordered executors, Policy validation, Schema and domain validation
 
-### Community 200 - "addons / modelprovider · AGENTS"
+### Community 204 - "addons / modelprovider · AGENTS"
 Cohesion: 0.67
 Nodes (3): Binder callback request cancellation, Binder request lifecycle cleanup, Bounded Provider request queue
 
-### Community 201 - "ui / components · AGENTS"
+### Community 205 - "ui / components · AGENTS"
 Cohesion: 0.67
 Nodes (3): Canvas rendering, Screen state and callbacks, Stateless ui components
 
+### Community 206 - "ui / main · AGENTS"
+Cohesion: 0.67
+Nodes (3): Caller presentation adapter, KsenaxModelVerificationUiState, Model verification overlay
+
 ## Knowledge Gaps
-- **464 isolated node(s):** `AUTONOMOUS_APPLICATION`, `SUCCESS`, `ALREADY_IN_REQUESTED_STATE`, `REJECTED`, `FAILED` (+459 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1122 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **133 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **488 isolated node(s):** `AUTONOMOUS_APPLICATION`, `SUCCESS`, `ALREADY_IN_REQUESTED_STATE`, `REJECTED`, `FAILED` (+483 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1156 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **136 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 
@@ -848,9 +867,9 @@ Directed static source map; not runtime execution proof. Documentation edges des
 
 Lossless raw edges: extraction.json. DiGraph combines repeated endpoint pairs; unresolved external references and recursive/self edges are diagnosed, not hidden.
 
-- Raw dangling endpoint edges: 2957
+- Raw dangling endpoint edges: 3093
 - Self loops: 88
-- Same-endpoint collapse candidates: 815
+- Same-endpoint collapse candidates: 840
 
 AST reported failures: []
 

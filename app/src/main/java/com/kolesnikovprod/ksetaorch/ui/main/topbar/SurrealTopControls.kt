@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kolesnikovprod.ksetaorch.R
 import com.kolesnikovprod.ksetaorch.ui.main.model.ChatMode
-import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassDropdown
+import com.kolesnikovprod.ksetaorch.ui.main.mode.ModeSelector
 import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassSurface
 import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
@@ -41,9 +41,14 @@ internal fun GlassMenuButton(theme: KsenaxThemeVisuals, label: String, onClick: 
 
 /** Uses the existing three mode choices and caller-owned selection. @since 0.4 */
 @Composable
-internal fun SurrealModeSelect(theme: KsenaxThemeVisuals, selectedMode: ChatMode?, onModeSelected: (ChatMode) -> Unit) {
-    val selected = selectedMode ?: ChatMode.Basic
-    GlassDropdown(theme, selected.label, ChatMode.entries, selected, { it.label }, onModeSelected)
+internal fun SurrealModeSelect(
+    theme: KsenaxThemeVisuals,
+    selectedMode: ChatMode?,
+    onModeSelected: (ChatMode) -> Unit,
+    workingFolderPath: String = "",
+    onWorkingFolderClick: () -> Unit = {},
+) {
+    ModeSelector(theme, selectedMode, onModeSelected, workingFolderPath, onWorkingFolderClick)
 }
 
 /** An active chat remains a badge rather than a mode-switching control. @since 0.4 */

@@ -604,6 +604,8 @@ fun KsenaxMainScreen(
 
         if (!fullScreenHistory || sidePanelState.revealProgress <= 0f) PixelTopBar(
             theme           = theme,
+            workingFolderPath = uiState.workingFolderPath,
+            onWorkingFolderClick = { workingFolderLauncher.launch(null) },
             isSidePanelOpen = sidePanelState.isOpen ||
                 sidePanelState.revealProgress > 0f,
             selectedMode    = uiState.selectedMode,

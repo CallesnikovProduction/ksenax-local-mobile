@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -20,11 +21,7 @@ import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import com.kolesnikovprod.ksetaorch.ui.theme.visuals
 
-/**
- * Static procedural space: no pointer handlers, raster assets or animation jobs.
- * Active chats retain only its restrained atmosphere; scene objects never cover messages.
- * @since 0.4
- */
+/** Cached, static scene; active chats keep atmosphere without ornamental geometry. @since 0.4 */
 @Composable
 internal fun SurrealFantasyScene(
     theme: KsenaxThemeVisuals,
@@ -33,13 +30,13 @@ internal fun SurrealFantasyScene(
 ) {
     val tokens = glassTokens(theme)
     Box(modifier.drawWithCache {
-        val geometry = surrealSceneGeometry(size.width, size.height)
-        val artwork = SurrealSceneArtwork(geometry, tokens.background, tokens.light, tokens.edge)
+        val artwork = SurrealSceneArtwork(surrealSceneGeometry(size.width, size.height),
+            tokens.background, tokens.light, tokens.edge)
         onDrawBehind { artwork.draw(this, showScenicOverlay) }
     })
 }
 
-/** All paths and light brushes are cached by container size and resolved theme. @since 0.4 */
+/** Light anchors follow the portal and facets; no frame loop or backdrop buffer is used. @since 0.4 */
 private class SurrealSceneArtwork(
     private val geometry: SurrealSceneGeometry,
     private val background: Color,
@@ -47,47 +44,57 @@ private class SurrealSceneArtwork(
     edge: Color,
 ) {
     private val paths = SurrealScenePaths(geometry)
-    private val silver = lerp(light, edge, 0.22f)
-    private val dark = lerp(background, Color.Black, 0.55f)
+    private val silver = lerp(light, edge, 0.18f)
+    private val dark = lerp(background, Color.Black, 0.22f)
     private val base = Offset(geometry.centerX, geometry.baseline)
-    private val atmosphere = SceneGlow(base, geometry.unit * 0.66f, 0.85f, silver, 0.10f)
-    private val portalHaze = SceneGlow(base - Offset(0f, geometry.portalHeight * 0.36f),
-        geometry.unit * 0.27f, 1.1f, silver, 0.14f)
-    private val baseHaze = SceneGlow(base + Offset(0f, geometry.unit * 0.012f),
-        geometry.unit * 0.34f, 0.20f, light, 0.23f)
-    private val baseCore = SceneGlow(base, geometry.unit * 0.14f, 0.11f, light, 0.73f)
-    private val sphereHalo = SceneGlow(paths.sphereCenter, geometry.sphereRadius * 1.75f,
-        1f, silver, 0.08f)
-    private val hillFill = Brush.verticalGradient(listOf(silver.copy(alpha = 0.17f),
-        background.copy(alpha = 0.04f), Color.Transparent),
-        startY = geometry.y(-0.23f), endY = geometry.y(0.30f))
-    private val hillEdge = Brush.horizontalGradient(listOf(Color.Transparent,
-        silver.copy(alpha = 0.22f), Color.Transparent, silver.copy(alpha = 0.16f), Color.Transparent),
-        startX = geometry.x(-0.1f), endX = geometry.x(1.1f))
-    private val outerFill = Brush.verticalGradient(listOf(silver.copy(alpha = 0.09f),
-        silver.copy(alpha = 0.16f), light.copy(alpha = 0.26f)),
+    private val atmosphere = SceneGlow(base, geometry.unit * 0.82f, geometry.unit * 0.75f, silver, 0.17f)
+    private val portalHaze = SceneGlow(base - Offset(0f, geometry.portalHeight * 0.28f),
+        geometry.unit * 0.34f, geometry.unit * 0.40f, silver, 0.18f)
+    private val baseAmbient = SceneGlow(base, geometry.unit * 0.47f, geometry.unit * 0.25f, light, 0.23f)
+    private val groundScattering = SceneGlow(base + Offset(0f, geometry.unit * 0.18f),
+        geometry.unit * 0.31f, geometry.unit * 0.40f, light, 0.16f)
+    private val baseBloom = SceneGlow(base, geometry.unit * 0.26f, geometry.unit * 0.08f, light, 0.52f)
+    private val baseCore = SceneGlow(base, geometry.portalWidth * 0.62f,
+        geometry.unit * 0.018f, light, 0.97f)
+    private val innerBounce = SceneGlow(base - Offset(0f, geometry.portalHeight * 0.04f),
+        geometry.portalWidth * 0.75f, geometry.portalHeight * 0.83f, light, 0.50f)
+    private val sphereHalo = SceneGlow(paths.sphereCenter - Offset(geometry.sphereRadius * 0.35f, 0f),
+        geometry.sphereRadius * 1.8f, geometry.sphereRadius * 1.8f, silver, 0.15f)
+    private val hillFill = Brush.verticalGradient(0f to silver.copy(alpha = 0.20f),
+        0.42f to silver.copy(alpha = 0.075f), 0.76f to Color.Transparent, 1f to Color.Transparent,
+        startY = geometry.y(-0.22f), endY = geometry.y(0.31f))
+    private val hillEdge = Brush.horizontalGradient(listOf(silver.copy(alpha = 0.25f),
+        silver.copy(alpha = 0.48f), light.copy(alpha = 0.65f), silver.copy(alpha = 0.42f),
+        silver.copy(alpha = 0.22f)), startX = geometry.x(-0.1f), endX = geometry.x(1.1f))
+    private val hillIllumination = Brush.radialGradient(
+        listOf(light.copy(alpha = 0.30f), silver.copy(alpha = 0.07f), Color.Transparent),
+        center = base, radius = geometry.unit * 0.43f)
+    private val outerFill = Brush.verticalGradient(listOf(lerp(dark, silver, 0.025f),
+        lerp(dark, silver, 0.07f), lerp(dark, silver, 0.16f)),
         startY = geometry.baseline - geometry.portalHeight, endY = geometry.baseline)
-    private val outerEdge = Brush.verticalGradient(listOf(light.copy(alpha = 0.68f),
-        silver.copy(alpha = 0.22f), light.copy(alpha = 0.63f)),
+    private val outerEdge = Brush.verticalGradient(listOf(light.copy(alpha = 0.88f),
+        silver.copy(alpha = 0.30f), light.copy(alpha = 0.66f)),
         startY = geometry.baseline - geometry.portalHeight, endY = geometry.baseline)
-    private val innerFill = Brush.verticalGradient(listOf(silver.copy(alpha = 0.38f),
-        light.copy(alpha = 0.66f), light.copy(alpha = 0.98f)),
+    private val innerFill = Brush.verticalGradient(0f to lerp(silver, dark, 0.38f),
+        0.5f to lerp(silver, light, 0.5f), 1f to light,
         startY = geometry.baseline - geometry.portalHeight * 0.84f, endY = geometry.baseline)
-    private val floorFill = Brush.verticalGradient(listOf(light.copy(alpha = 0.12f),
-        silver.copy(alpha = 0.045f), Color.Transparent),
-        startY = geometry.baseline, endY = geometry.y(0.42f))
-    private val orbitBrush = Brush.verticalGradient(listOf(silver.copy(alpha = 0.52f),
-        silver.copy(alpha = 0.08f), Color.Transparent),
+    private val orbitBrush = Brush.verticalGradient(0f to silver.copy(alpha = 0.56f),
+        0.4f to silver.copy(alpha = 0.17f), 0.75f to Color.Transparent, 1f to Color.Transparent,
         startY = geometry.y(-0.46f), endY = geometry.y(-0.05f))
-    private val sphereFill = Brush.radialGradient(listOf(silver.copy(alpha = 0.92f),
-        silver.copy(alpha = 0.34f), dark),
-        center = paths.sphereCenter - Offset(geometry.sphereRadius * 0.6f, 0f),
-        radius = geometry.sphereRadius * 1.65f)
-    private val sphereShade = Brush.radialGradient(listOf(dark, dark.copy(alpha = 0.99f),
-        dark.copy(alpha = 0.88f), Color.Transparent),
-        center = paths.sphereCenter + Offset(geometry.sphereRadius * 0.36f, -geometry.sphereRadius * 0.24f),
-        radius = geometry.sphereRadius * 1.06f)
-    private val diamondArt = paths.diamonds.map { DiamondArtwork(it, light, silver, dark) }
+    private val sphereFill = Brush.radialGradient(0f to light.copy(alpha = 0.98f),
+        0.3f to silver.copy(alpha = 0.84f), 0.7f to lerp(dark, silver, 0.22f),
+        1f to lerp(dark, silver, 0.10f),
+        center = paths.sphereCenter - Offset(geometry.sphereRadius * 0.72f, -geometry.sphereRadius * 0.16f),
+        radius = geometry.sphereRadius * 1.85f)
+    private val sphereShade = Brush.radialGradient(0f to dark.copy(alpha = 0.90f),
+        0.42f to dark.copy(alpha = 0.86f), 0.72f to dark.copy(alpha = 0.58f), 1f to Color.Transparent,
+        center = paths.sphereCenter + Offset(geometry.sphereRadius * 0.42f, -geometry.sphereRadius * 0.18f),
+        radius = geometry.sphereRadius * 1.35f)
+    private val sphereRim = Brush.linearGradient(listOf(light.copy(alpha = 0.52f),
+        silver.copy(alpha = 0.05f), silver.copy(alpha = 0.20f)),
+        start = paths.sphereCenter - Offset(geometry.sphereRadius, 0f),
+        end = paths.sphereCenter + Offset(geometry.sphereRadius, geometry.sphereRadius))
+    private val diamondArt = paths.diamonds.map { DiamondArtwork(it, base, light, silver, dark) }
 
     fun draw(scope: DrawScope, scenic: Boolean) = with(scope) {
         drawRect(background)
@@ -99,71 +106,103 @@ private class SurrealSceneArtwork(
             drawCircle(sphereFill, geometry.sphereRadius, paths.sphereCenter)
             drawRect(sphereShade)
         }
-        drawCircle(silver.copy(alpha = 0.12f), geometry.sphereRadius, paths.sphereCenter,
-            style = Stroke(0.6f * density))
+        drawCircle(sphereRim, geometry.sphereRadius, paths.sphereCenter, style = Stroke(0.55f * density))
         drawPath(paths.leftHill, hillFill)
         drawPath(paths.rightHill, hillFill)
-        drawPath(paths.leftHill, hillEdge, style = Stroke(0.7f * density))
-        drawPath(paths.rightHill, hillEdge, style = Stroke(0.7f * density))
-        paths.floor.forEachIndexed { index, path -> drawPath(path, floorFill, alpha = 1f - index * 0.20f) }
+        clipPath(paths.leftHill) { drawRect(hillIllumination) }
+        clipPath(paths.rightHill) { drawRect(hillIllumination) }
+        // Only the open skyline receives light; closing edges must never appear as foreground lines.
+        for (crest in listOf(paths.leftHillCrest, paths.rightHillCrest)) {
+            drawPath(crest, hillEdge, alpha = 0.05f, style = Stroke(5f * density, cap = StrokeCap.Round))
+            drawPath(crest, hillEdge, style = Stroke(0.65f * density, cap = StrokeCap.Round))
+        }
+        groundScattering.draw(this)
         portalHaze.draw(this)
+        baseAmbient.draw(this)
         drawPath(paths.portal, outerFill)
-        drawPath(paths.portal, outerEdge, style = Stroke(0.9f * density))
+        for ((width, alpha) in listOf(13f to 0.035f, 6f to 0.07f, 2.5f to 0.15f)) {
+            drawPath(paths.portalRim, outerEdge, alpha = alpha, style = Stroke(width * density))
+        }
+        drawPath(paths.portalRim, outerEdge, style = Stroke(0.9f * density))
         drawPath(paths.innerPortal, innerFill)
-        drawPath(paths.innerPortal, light.copy(alpha = 0.7f), style = Stroke(0.8f * density))
-        baseHaze.draw(this)
+        clipPath(paths.innerPortal) { innerBounce.draw(this) }
+        drawPath(paths.innerPortalRim, light.copy(alpha = 0.75f), style = Stroke(0.8f * density))
+        baseBloom.draw(this)
         baseCore.draw(this)
         diamondArt.forEach { it.draw(this) }
     }
 
     private fun DrawScope.drawOrbit() {
         val diameter = geometry.unit * 0.8f
-        drawArc(orbitBrush, startAngle = 180f, sweepAngle = 180f, useCenter = false,
-            topLeft = Offset(geometry.centerX - diameter / 2f, geometry.y(-0.46f)),
-            size = Size(diameter, diameter), style = Stroke(0.8f * density))
+        val origin = Offset(geometry.centerX - diameter / 2f, geometry.y(-0.46f))
+        drawArc(orbitBrush, 180f, 180f, false, origin, Size(diameter, diameter),
+            alpha = 0.08f, style = Stroke(3f * density))
+        drawArc(orbitBrush, 180f, 180f, false, origin, Size(diameter, diameter), style = Stroke(0.7f * density))
     }
 }
 
-/** Radial light stretched in drawing space produces a soft ellipse without blur buffers. @since 0.4 */
+/**
+ * A normalized light field is translated before scaling. Its shader and geometry
+ * use the same local origin, so the fully transparent support cannot become a hard ellipse.
+ * @since 0.4
+ */
 private class SceneGlow(
     private val center: Offset,
-    private val radius: Float,
-    private val verticalScale: Float,
+    private val radiusX: Float,
+    private val radiusY: Float,
     color: Color,
     alpha: Float,
 ) {
-    private val brush = Brush.radialGradient(listOf(color.copy(alpha = alpha),
-        color.copy(alpha = alpha * 0.35f), Color.Transparent), center = center, radius = radius)
+    private val brush = Brush.radialGradient(
+        *SceneLightStops.map { distance -> distance to color.copy(alpha = alpha * sceneLightFalloff(distance)) }.toTypedArray(),
+        center = Offset.Zero, radius = 1f)
 
     fun draw(scope: DrawScope) = with(scope) {
-        withTransform({ scale(1f, verticalScale, center) }) { drawCircle(brush, radius, center) }
+        withTransform({ translate(center.x, center.y); scale(radiusX, radiusY, Offset.Zero) }) {
+            drawCircle(brush, 1f, Offset.Zero)
+        }
     }
 }
 
-/** Cached facet lighting and the reflection are attached to the same object. @since 0.4 */
-private class DiamondArtwork(private val shape: FloatingDiamond, light: Color, silver: Color, dark: Color) {
-    private val topFill = Brush.linearGradient(listOf(light.copy(alpha = 0.65f),
-        silver.copy(alpha = 0.34f), dark.copy(alpha = 0.86f)),
-        start = shape.center - Offset(0f, shape.width * 0.2f), end = shape.center + Offset(0f, shape.width * 0.25f))
-    private val edge = Brush.horizontalGradient(listOf(silver.copy(alpha = 0.18f),
-        light.copy(alpha = 0.85f), silver.copy(alpha = 0.30f)),
-        startX = shape.center.x - shape.width / 2f, endX = shape.center.x + shape.width / 2f)
-    private val leftFill = Brush.verticalGradient(listOf(lerp(dark, silver, 0.11f), dark.copy(alpha = 0.2f)),
-        startY = shape.center.y, endY = shape.center.y + shape.width * 0.45f)
-    private val rightFill = Brush.verticalGradient(listOf(lerp(dark, silver, 0.045f), dark.copy(alpha = 0.05f)),
-        startY = shape.center.y, endY = shape.center.y + shape.width * 0.45f)
-    private val reflection = SceneGlow(shape.center + Offset(0f, shape.width * 0.57f),
-        shape.width * 0.60f, 0.085f, light, 0.22f)
-    private val reflectionCore = SceneGlow(shape.center + Offset(0f, shape.width * 0.57f),
-        shape.width * 0.30f, 0.045f, light, 0.32f)
+/** Facet highlights and all reflection layers share the island's computed anchor. @since 0.4 */
+private class DiamondArtwork(
+    private val shape: FloatingDiamond,
+    portalBase: Offset,
+    light: Color,
+    silver: Color,
+    dark: Color,
+) {
+    private val topFill = Brush.linearGradient(listOf(light.copy(alpha = 0.92f),
+        silver.copy(alpha = 0.67f), lerp(dark, silver, 0.3f)),
+        start = shape.center - Offset(0f, shape.halfDepth), end = shape.center + Offset(0f, shape.halfDepth))
+    private val portalReflection = Brush.radialGradient(listOf(light.copy(alpha = 0.50f),
+        light.copy(alpha = 0.11f), Color.Transparent),
+        center = Offset(shape.center.x + (portalBase.x - shape.center.x) * 0.14f, shape.center.y - shape.halfDepth * 0.45f),
+        radius = shape.width * 0.36f)
+    private val edge = Brush.linearGradient(listOf(light.copy(alpha = 0.94f), silver.copy(alpha = 0.25f),
+        light.copy(alpha = 0.73f)), start = shape.center - Offset(shape.width * 0.35f, shape.halfDepth),
+        end = shape.center + Offset(shape.width * 0.35f, shape.halfDepth))
+    private val leftFill = Brush.verticalGradient(listOf(lerp(dark, silver, 0.22f), lerp(dark, silver, 0.035f)),
+        startY = shape.center.y, endY = shape.center.y + shape.lowerDepth)
+    private val rightFill = Brush.verticalGradient(listOf(lerp(dark, silver, 0.12f), dark),
+        startY = shape.center.y, endY = shape.center.y + shape.lowerDepth)
+    private val reflectionAmbient = SceneGlow(shape.reflectionCenter,
+        shape.width * 0.72f, shape.width * 0.16f, light, 0.22f)
+    private val reflectionBloom = SceneGlow(shape.reflectionCenter,
+        shape.width * 0.48f, shape.width * 0.065f, light, 0.58f)
+    private val reflectionCore = SceneGlow(shape.reflectionCenter,
+        shape.width * 0.36f, shape.width * 0.028f, light, 0.94f)
 
     fun draw(scope: DrawScope) = with(scope) {
-        reflection.draw(this)
+        reflectionAmbient.draw(this)
+        reflectionBloom.draw(this)
         reflectionCore.draw(this)
         drawPath(shape.left, leftFill)
         drawPath(shape.right, rightFill)
         drawPath(shape.top, topFill)
-        drawPath(shape.top, edge, style = Stroke(0.8f * density))
+        clipPath(shape.top) { drawRect(portalReflection) }
+        drawPath(shape.top, edge, alpha = 0.07f, style = Stroke(3f * density))
+        drawPath(shape.top, edge, style = Stroke(0.75f * density))
     }
 }
 

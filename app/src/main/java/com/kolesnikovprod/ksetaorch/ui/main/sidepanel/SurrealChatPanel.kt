@@ -13,6 +13,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -58,7 +61,8 @@ internal fun SurrealChatPanel(
         .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 20.dp)) {
-            GlassMenuButton(theme, stringResource(R.string.main_close_history), onDismiss)
+            GlassIconButton(theme, Icons.AutoMirrored.Outlined.ArrowBack,
+                stringResource(R.string.main_close_history), onDismiss)
         }
         LazyColumn(Modifier.weight(1f).widthIn(max = 720.dp).fillMaxWidth(),
             contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -93,7 +97,7 @@ private fun SurrealChatRow(theme: KsenaxThemeVisuals, chat: KsenaxChat, active: 
     var expanded by remember { mutableStateOf(false) }
     val selectedLight by animateColorAsState(if (active) tokens.surface else Color.Transparent, label = "chat selection")
     val body = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(selectedLight)
-        .then(if (active) Modifier.glassLighting(tokens, 24.dp, emphasized = true) else Modifier.drawWithCache {
+        .then(if (active) Modifier.glassLighting(tokens, 24.dp, profile = GlassProfile.Selected) else Modifier.drawWithCache {
             val separator = Brush.horizontalGradient(listOf(Color.Transparent, tokens.edge.copy(alpha = 0.28f), Color.Transparent))
             onDrawBehind { drawLine(separator, Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f), 0.5.dp.toPx()) }
         }).clickable(onClick = onClick).semantics(mergeDescendants = true) { selected = active; stateDescription = chat.mode.label }
@@ -108,10 +112,15 @@ private fun SurrealChatRow(theme: KsenaxThemeVisuals, chat: KsenaxChat, active: 
                 Icon(Icons.Outlined.MoreVert, stringResource(R.string.history_actions, chat.title), tint = tokens.secondary)
             }
             DropdownMenu(expanded, { expanded = false }, shape = RoundedCornerShape(18.dp),
-                containerColor = tokens.surface, tonalElevation = 0.dp) {
+                containerColor = tokens.surface, tonalElevation = 0.dp,
+                modifier = Modifier.glassRim(tokens, 18.dp)) {
                 DropdownMenuItem(text = { Text(stringResource(R.string.history_rename), fontFamily = KsenaxFontFamily.MANROPE) },
+                    colors = MenuDefaults.itemColors(textColor = tokens.text, leadingIconColor = tokens.text),
+                    leadingIcon = { Icon(Icons.Outlined.Edit, null, tint = tokens.text) },
                     onClick = { expanded = false; onRename() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.history_delete), fontFamily = KsenaxFontFamily.MANROPE) },
+                    colors = MenuDefaults.itemColors(textColor = tokens.destructive, leadingIconColor = tokens.destructive),
+                    leadingIcon = { Icon(Icons.Outlined.DeleteOutline, null, tint = tokens.destructive) },
                     onClick = { expanded = false; onDelete() })
             }
         }
@@ -154,10 +163,17 @@ internal fun ChatTypeSymbol(mode: ChatMode, color: Color, modifier: Modifier = M
 internal fun SurrealRenameChatDialog(theme: KsenaxThemeVisuals, chat: KsenaxChat,
     onDismiss: () -> Unit, onRename: (String) -> Unit) {
     var title by remember(chat.id, chat.mode, chat.title) { mutableStateOf(chat.title) }
-    AlertDialog(onDismissRequest = onDismiss, containerColor = glassTokens(theme).background,
+    val tokens = glassTokens(theme)
+    AlertDialog(onDismissRequest = onDismiss, containerColor = tokens.background,
+        titleContentColor = tokens.text, textContentColor = tokens.text,
         title = { Text(stringResource(R.string.history_rename), fontFamily = KsenaxFontFamily.MANROPE) },
         text = { OutlinedTextField(title, { title = it.take(80) }, singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = tokens.text, unfocusedTextColor = tokens.text,
+                focusedLabelColor = tokens.secondary, unfocusedLabelColor = tokens.secondary,
+                focusedBorderColor = tokens.light, unfocusedBorderColor = tokens.edge, cursorColor = tokens.text),
             label = { Text(stringResource(R.string.history_title)) }) },
-        confirmButton = { TextButton({ onRename(title) }, enabled = title.isNotBlank()) { Text(stringResource(R.string.history_save)) } },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(android.R.string.cancel)) } })
+        confirmButton = { TextButton({ onRename(title) }, enabled = title.isNotBlank(),
+            colors = ButtonDefaults.textButtonColors(contentColor = tokens.text)) { Text(stringResource(R.string.history_save)) } },
+        dismissButton = { TextButton(onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = tokens.text)) {
+            Text(stringResource(android.R.string.cancel)) } })
 }

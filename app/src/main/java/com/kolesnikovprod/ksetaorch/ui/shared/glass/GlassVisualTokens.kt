@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
+import com.kolesnikovprod.ksetaorch.ui.theme.design.SurrealFantasyPalette
 
 /**
  * Screen-local glass material; never changes the global theme.
@@ -59,6 +60,8 @@ internal data class GlassVisualTokens(
     val inputSurface: Color = surface,
     /** Functional recording indicator, independent of decorative light. @since 0.4 */
     val recording: Color = accent,
+    /** Destructive actions, never used as decorative lighting. @since 0.4 */
+    val destructive: Color = SurrealFantasyPalette.destructive,
 )
 
 /**
@@ -68,9 +71,10 @@ internal data class GlassVisualTokens(
  */
 internal fun glassTokens(theme: KsenaxThemeVisuals): GlassVisualTokens =
     if (theme.id == KsenaxThemeId.SurrealFantasy) GlassVisualTokens(
-        Color(0xFF0C0C15), Color(0xEE191925), Color(0xFF77748E), Color(0xFFF3F2F8),
-        Color(0xFFAAA8BE), Color(0xFFB7ACF3), Color(0xFFF8F6FF),
-        inputSurface = Color(0xFF242426), recording = Color(0xFFF47C82),
+        SurrealFantasyPalette.background, SurrealFantasyPalette.surface, SurrealFantasyPalette.edge,
+        SurrealFantasyPalette.text, SurrealFantasyPalette.secondary, SurrealFantasyPalette.reflection,
+        SurrealFantasyPalette.light, inputSurface = SurrealFantasyPalette.surface,
+        recording = SurrealFantasyPalette.recording, destructive = SurrealFantasyPalette.destructive,
     ) else GlassVisualTokens(
         lerp(Color(0xFF090A10), theme.accentColor, 0.025f),
         lerp(Color(0xFF191925), theme.accentColor, 0.06f), theme.mutedColor,

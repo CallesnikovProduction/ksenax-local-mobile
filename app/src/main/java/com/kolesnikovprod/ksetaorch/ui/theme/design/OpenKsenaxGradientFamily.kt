@@ -518,8 +518,8 @@ object SurrealFantasy {
         ),
     )
 
-    val accentColor = Color(0xFFE8EAEE)
-    val mutedColor = Color(0xFF858A93)
+    val accentColor = SurrealFantasyPalette.silver
+    val mutedColor = SurrealFantasyPalette.muted
 
     val sparkleColors = listOf(
         Color.White,

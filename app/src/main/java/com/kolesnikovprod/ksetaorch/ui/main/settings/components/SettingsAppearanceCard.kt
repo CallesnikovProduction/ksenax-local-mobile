@@ -31,8 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kolesnikovprod.ksetaorch.R
 import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassSurface
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassProfile
 import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
 import com.kolesnikovprod.ksetaorch.ui.theme.design.KsenaxFontFamily
 import kotlin.math.PI
 import kotlin.math.sin
@@ -47,9 +49,10 @@ import kotlin.math.sin
 @Composable
 internal fun SettingsAppearanceCard(theme: KsenaxThemeVisuals, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val tokens = glassTokens(theme)
+    val surreal = theme.id == KsenaxThemeId.SurrealFantasy
     val phase = rememberInfiniteTransition(label = "appearance light").animateFloat(0f, (2 * PI).toFloat(),
         infiniteRepeatable(tween(12000, easing = LinearEasing)), label = "corner phase")
-    Box(modifier.fillMaxWidth().drawWithCache {
+    val outer = if (surreal) modifier.fillMaxWidth() else modifier.fillMaxWidth().drawWithCache {
         val radius = 20.dp.toPx()
         val haloWidth = 108.dp.toPx()
         val haloHeight = 38.dp.toPx()
@@ -66,11 +69,12 @@ internal fun SettingsAppearanceCard(theme: KsenaxThemeVisuals, onClick: () -> Un
                 }) { drawCircle(halo, 1f, Offset.Zero, alpha = intensity) }
             }
         }
-    }) {
+    }
+    Box(outer) {
         GlassSurface(theme, Modifier.fillMaxWidth().drawWithCache {
             val radius = 20.dp.toPx()
             val inset = 1.dp.toPx()
-            val strokes = List(20) { Stroke((1.5f + it * 1.3f).dp.toPx()) }
+            val strokes = if (surreal) emptyList() else List(20) { Stroke((1.5f + it * 1.3f).dp.toPx()) }
             val core = Stroke(1.6.dp.toPx())
             onDrawWithContent {
                 drawContent()
@@ -79,7 +83,7 @@ internal fun SettingsAppearanceCard(theme: KsenaxThemeVisuals, onClick: () -> Un
                     val light = Brush.radialGradient(
                         0f to tokens.light, 0.25f to tokens.light, 0.55f to tokens.light.copy(alpha = 0.35f), 1f to Color.Transparent,
                         center = corner + Offset(sin(phase.value) * 1.dp.toPx(), 0f), radius = 90.dp.toPx())
-                    // Many low-alpha layers merge into a falloff, not four visible rings.
+                    // Other themes retain their prior material; Surreal bloom is owned by shared GlassLight.
                     for (layer in strokes.indices.reversed()) {
                         drawRoundRect(light, topLeft = Offset(inset, inset),
                             size = Size(size.width - inset * 2, size.height - inset * 2),
@@ -92,7 +96,7 @@ internal fun SettingsAppearanceCard(theme: KsenaxThemeVisuals, onClick: () -> Un
                         cornerRadius = CornerRadius(radius), alpha = intensity, style = core)
                 }
             }
-        }, onClick = onClick) {
+        }, onClick = onClick, profile = if (surreal) GlassProfile.Emphasized else GlassProfile.Standard) {
             Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(18.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Spacer(Modifier.size(44.dp).drawWithCache {

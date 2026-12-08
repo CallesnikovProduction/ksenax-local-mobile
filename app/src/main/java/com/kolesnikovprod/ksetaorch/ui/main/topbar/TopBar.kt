@@ -35,6 +35,8 @@ fun PixelTopBar(
     onModeSelected: (ChatMode) -> Unit,
     onMenuClick: () -> Unit = {},
     modifier: Modifier = Modifier,
+    workingFolderPath: String = "",
+    onWorkingFolderClick: () -> Unit = {},
 ) {
     val menuRotation by animateFloatAsState(
         targetValue = if (isSidePanelOpen) 90f else 0f,
@@ -73,7 +75,7 @@ fun PixelTopBar(
                     ),
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
-            if (theme.id == KsenaxThemeId.SurrealFantasy) SurrealModeSelect(theme, selectedMode, onModeSelected)
+            if (theme.id == KsenaxThemeId.SurrealFantasy) SurrealModeSelect(theme, selectedMode, onModeSelected, workingFolderPath, onWorkingFolderClick)
             else PixelChatModeSelect(
                 theme = theme,
                 selectedMode = selectedMode,

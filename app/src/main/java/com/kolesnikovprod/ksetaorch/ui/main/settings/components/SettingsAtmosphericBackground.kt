@@ -30,6 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -54,6 +55,7 @@ internal fun SettingsAtmosphericBackground(
     modifier: Modifier = Modifier,
 ) {
     val tokens = remember(theme) { glassTokens(theme) }
+    val surreal = theme.id == KsenaxThemeId.SurrealFantasy
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
     val phase = if (lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
         rememberInfiniteTransition(label = "settings hills").animateFloat(
@@ -81,8 +83,8 @@ internal fun SettingsAtmosphericBackground(
             1f to tokens.background,
         )
         val body = Brush.verticalGradient(
-            0f to silver.copy(alpha = 0.19f),
-            0.38f to silver.copy(alpha = 0.12f),
+            0f to silver.copy(alpha = if (surreal) 0.23f else 0.19f),
+            0.38f to silver.copy(alpha = if (surreal) 0.15f else 0.12f),
             0.64f to tokens.secondary.copy(alpha = 0.065f),
             1f to clear,
             startY = top,
@@ -95,12 +97,12 @@ internal fun SettingsAtmosphericBackground(
             startY = top,
             endY = size.height,
         )
-        val haze = atmosphericLight(silver, 0.10f)
-        val reflection = atmosphericLight(silver, 0.18f)
+        val haze = atmosphericLight(silver, if (surreal) 0.17f else 0.10f)
+        val reflection = atmosphericLight(silver, if (surreal) 0.28f else 0.18f)
         val shadow = atmosphericLight(tokens.background, 0.34f)
         val rimStroke = Stroke(0.85.dp.toPx(), cap = StrokeCap.Round)
         val softStroke = Stroke(4.dp.toPx(), cap = StrokeCap.Round)
-        val broadStroke = Stroke(10.dp.toPx(), cap = StrokeCap.Round)
+        val broadStroke = Stroke((if (surreal) 14.dp else 10.dp).toPx(), cap = StrokeCap.Round)
         val reflectedStroke = Stroke(0.65.dp.toPx(), cap = StrokeCap.Round)
         val rear = AtmosphericHill(floatArrayOf(
             -0.08f, 0.59f,
@@ -126,11 +128,11 @@ internal fun SettingsAtmosphericBackground(
             val right = front.pointAt(0.74f + 0.008f * sin(angle - 0.5f))
             val edge = Brush.horizontalGradient(
                 0f to clear,
-                (left.x / size.width) to silver.copy(alpha = 0.24f),
+                (left.x / size.width) to silver.copy(alpha = if (surreal) 0.42f else 0.24f),
                 0.30f to silver.copy(alpha = 0.065f),
-                (crossing.x / size.width) to silver.copy(alpha = 0.67f),
+                (crossing.x / size.width) to silver.copy(alpha = if (surreal) 0.94f else 0.67f),
                 0.55f to silver.copy(alpha = 0.09f),
-                (right.x / size.width) to silver.copy(alpha = 0.58f),
+                (right.x / size.width) to silver.copy(alpha = if (surreal) 0.84f else 0.58f),
                 0.91f to silver.copy(alpha = 0.08f),
                 1f to clear,
             )

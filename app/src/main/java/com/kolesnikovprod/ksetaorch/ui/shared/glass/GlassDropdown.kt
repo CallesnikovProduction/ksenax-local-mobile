@@ -82,7 +82,8 @@ internal fun <T : Any> GlassDropdown(
                         fontSize = 14.sp, lineHeight = 21.sp) },
                     onClick = { expanded = false; onOptionSelected(option) },
                     enabled = optionEnabled(option),
-                    colors = MenuDefaults.itemColors(textColor = if (isSelected) tokens.accent else tokens.text),
+                    colors = MenuDefaults.itemColors(textColor = if (isSelected) tokens.accent else tokens.text,
+                        disabledTextColor = tokens.secondary.copy(alpha = 0.45f)),
                     trailingIcon = {
                         if (isSelected) Icon(Icons.Outlined.Check, null, tint = tokens.accent,
                             modifier = Modifier.size(20.dp))

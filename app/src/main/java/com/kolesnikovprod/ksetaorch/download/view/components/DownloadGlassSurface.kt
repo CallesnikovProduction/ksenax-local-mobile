@@ -22,6 +22,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import com.kolesnikovprod.ksetaorch.download.view.graphics.DownloadRibbon
 import com.kolesnikovprod.ksetaorch.download.view.theme.currentDownloadTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassSurface
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassProfile
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
+import com.kolesnikovprod.ksetaorch.ui.theme.LocalKsenaxThemeVisuals
 
 /** Glass approximation without backdrop capture, blur or offscreen buffers. @since 0.4 */
 @Composable
@@ -32,6 +36,15 @@ internal fun DownloadGlassSurface(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val tokens = currentDownloadTokens()
+    val theme = LocalKsenaxThemeVisuals.current
+    if (theme.id == KsenaxThemeId.SurrealFantasy) {
+        GlassSurface(theme, modifier.pointerInput(Unit) { detectTapGestures(onTap = {}) },
+            profile = GlassProfile.Floating) {
+            if (ribbon) DownloadRibbon(tokens, Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(ribbonHeight))
+            content()
+        }
+        return
+    }
     val shape = RoundedCornerShape(28.dp)
     Box(
         modifier = modifier

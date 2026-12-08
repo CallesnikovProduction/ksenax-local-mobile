@@ -12,6 +12,7 @@ pixel controls, typewriter, background resources and partial history panel.
 ui/main/graphics/              cached scene geometry, paths and lighting
 ui/main/center/                vector Ksenax and complete-text opacity reveal
 ui/main/sidepanel/             full-window history, existing reveal state/gestures
+ui/main/mode/                  native vertical selector and transient drag preview
 ui/main/bottombar/             input state, IME layout, send/stop/microphone controls
 communication/voice/view/     RMS ribbons, smoothing, processing and pixel variant
 download/view/                compact download plus the existing full download UI
@@ -21,23 +22,27 @@ ui/shared/pixel/               PixelBarFrame retained for other themes
 ```
 
 Features depend on shared material/theme, not settings UI. The former
-model-selection palette is `glassTokens`; existing colors are unchanged.
-Only Surreal surfaces receive the new directional rim/reflections. Input has a
+model-selection palette is `glassTokens`; Surreal colors map to the centralized
+`SurrealFantasyPalette`. Only Surreal surfaces receive expanded `GlassLight`
+with Standard/Selected/Floating/Emphasized roles. Input has a
 separate solid graphite fill; coral is a functional recording token. Settings
 action/context chips reuse the surface without layout changes. There is no
-backdrop capture, true refraction or backdrop blur.
+backdrop capture, true refraction or backdrop blur. API 31+ uses isolated light
+blur with expanded transparent bounds; API 28–30 uses analytical scattering.
 
 ## Scene and branding
 
 One isotropic scale preserves the cubic portal arches and circular sphere.
-Asymmetric hills, a fading upper orbit, crescent shading, perspective planes and
+Asymmetric hills, a fading upper orbit, crescent shading and
 three faceted diamonds share portal light and anchored elliptical reflections.
 Paths/brushes are cached by size/theme; the static scene has no frame loop.
 Active chats retain only a subdued atmosphere. Landscape places art on the right
 and branding on the left, preserving object proportions.
 
-Manual Ksenax paths have internal folds in K/x. Standard press interaction lights
-the wordmark and invokes the existing About callback. The existing localized
+Manual Ksenax paths have opaque silver folds in K/x. Standard press interaction
+lights the union of real glyph silhouettes and invokes the existing About callback.
+Agentic places its real path above branding and action below a stable phrase area,
+measured from the complete real phrase deck at current width/font scale. The existing localized
 phrase list is shuffled without an immediate repeat. A single complete Text
 preserves shaping, geometry and accessibility; a soft per-line mask reveals it
 and retreats in reverse. Hold time is 4.6s. The loop pauses outside RESUMED/while
@@ -54,6 +59,16 @@ and dialog windows retain their own Back handling. LazyColumn keys use mode+ID,
 preserving order and caller-owned selection. Basic uses a rounded square,
 Agentic a diamond, Temporaric a circle fallback. Rename/delete/settings/new-chat
 callbacks remain unchanged. The right addon panel was not redesigned.
+The history header uses Back; rename/delete menu colors are explicit neutral/coral.
+
+## Mode selection
+
+Surreal alone replaces the dropdown with a centered compact anchor and native
+modal. A single vertical thumb previews drag movement and commits once on a changed
+release. Cancellation restores caller-owned selection. Tap selection keeps the
+panel open. Back/outside dismiss; safeDrawing/IME bounds and scrolling protect short
+windows. Descriptions are shared verbatim with the other themes. Workspace uses
+the same real path and SAF callback; no capabilities are inferred from reference art.
 
 ## Voice and compact download
 
@@ -84,9 +99,8 @@ now live with their actual consumers. Raster controls, theme backgrounds, pixel
 center/typewriter and partial history still serve the other four themes. No
 image resource became globally unused in this task.
 
-Compile/unit/lint and Android-test compilation are local checks. Previews were
-declared but not rendered: no standalone renderer is configured. The four named
-reference PNGs were not attached; geometry follows their written specification.
-Phone checks must cover IME, rotation, large fonts, gestures/Back/focus, actual
-voice/processing and GPU cost. APK packaging, installation, connected tests and
-push were not performed.
+Compile/unit/lint and Android-test compilation are local checks. Preview declarations
+are not rendered evidence. Optical refinement uses the supplied PNG reference bundle
+and baseline device captures; see the root `DESIGN.md` for its presentation contract.
+Device outcomes and remaining limits belong in the task verification report rather
+than being inferred from previews or source. No commit or push is part of this refinement.

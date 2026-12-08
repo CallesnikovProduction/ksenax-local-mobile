@@ -52,7 +52,7 @@ fun <T : Any> ModelSelectionScreenTemplate(
                 Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = if (wide) 8.dp else 16.dp)) {
                     GlassSelectionIconButton(Icons.AutoMirrored.Outlined.ArrowBack,
                         stringResource(R.string.model_selection_back), tokens, onBack,
-                        modifier = Modifier.align(Alignment.CenterStart), round = true)
+                        modifier = Modifier.align(Alignment.CenterStart), round = true, theme = theme)
                     Text(title, color = tokens.text, fontWeight = FontWeight.SemiBold,
                         fontSize = if (wide) 22.sp else 20.sp, lineHeight = 28.sp,
                         textAlign = TextAlign.Center,
@@ -67,7 +67,7 @@ fun <T : Any> ModelSelectionScreenTemplate(
                 ) {
                     items(items, key = { it.id.toString() }) { item ->
                         GlassModelCard(item, tokens, wide, { onSelect(item.id) }, { onDownload(item.id) },
-                            Modifier.widthIn(max = 780.dp).fillMaxWidth(if (wide) 0.76f else 1f))
+                            Modifier.widthIn(max = 780.dp).fillMaxWidth(if (wide) 0.76f else 1f), theme = theme)
                     }
                 }
             }

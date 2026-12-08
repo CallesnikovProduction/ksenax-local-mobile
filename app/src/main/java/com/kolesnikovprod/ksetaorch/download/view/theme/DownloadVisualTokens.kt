@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.lerp
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import com.kolesnikovprod.ksetaorch.ui.theme.LocalKsenaxThemeVisuals
+import com.kolesnikovprod.ksetaorch.ui.theme.design.SurrealFantasyPalette
 
 /** Local glass palette; never changes the host theme or its typography. @since 0.4 */
 @Immutable
@@ -27,6 +28,10 @@ internal data class DownloadVisualTokens(
 }
 
 internal fun downloadVisualTokens(theme: KsenaxThemeVisuals): DownloadVisualTokens {
+    if (theme.id == KsenaxThemeId.SurrealFantasy) return with(SurrealFantasyPalette) {
+        DownloadVisualTokens(surface, raised, text, secondary, muted,
+            silver, reflection, light, destructive)
+    }
     if (theme.id == KsenaxThemeId.CozyCode) {
         return DownloadVisualTokens(
             surface = Color(0xF214112B), raised = Color(0xFF2B2449),

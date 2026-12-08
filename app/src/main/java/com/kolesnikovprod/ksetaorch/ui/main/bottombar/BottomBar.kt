@@ -192,7 +192,7 @@ fun GlowingBottomBar(
             .offset(y = -imeBottomPadding)
             .height(if (surreal) inputFrameHeight + bottomBarBottomPadding + 24.dp else containerHeight),
     ) {
-        Canvas(modifier = Modifier.matchParentSize()) {
+        if (!surreal) Canvas(modifier = Modifier.matchParentSize()) {
             val frameTopY = (
                 size.height -
                     bottomBarBottomPadding.toPx() -

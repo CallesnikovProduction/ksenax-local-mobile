@@ -45,6 +45,7 @@ import com.kolesnikovprod.ksetaorch.ui.components.PixelWideFrame
 import com.kolesnikovprod.ksetaorch.ui.components.whileKsenaxPressed
 import com.kolesnikovprod.ksetaorch.ui.theme.design.KsenaxFontFamily
 import com.kolesnikovprod.ksetaorch.ui.main.model.ChatMode
+import com.kolesnikovprod.ksetaorch.ui.main.mode.description
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import kotlinx.coroutines.delay
 
@@ -365,10 +366,3 @@ private fun GradientModeText(
             },
     )
 }
-
-private val ChatMode.description: String
-    get() = when (this) {
-        ChatMode.Basic -> "Стандартный диалог с локальной моделью"
-        ChatMode.Agentic -> "Режим для действий\nна устройстве из рабочей папки."
-        ChatMode.Temporaric -> "Временный чат. Не регистрируется в памяти."
-    }

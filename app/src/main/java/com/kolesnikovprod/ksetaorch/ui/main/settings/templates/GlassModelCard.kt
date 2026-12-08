@@ -32,6 +32,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kolesnikovprod.ksetaorch.R
 import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassVisualTokens
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassLight
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassProfile
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassSurface
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassLighting
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
+import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 
 /**
  * Controlled selection row with an independent download hit target.
@@ -42,12 +48,17 @@ import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassVisualTokens
 internal fun <T : Any> GlassModelCard(
     item: ModelSelectionItem<T>, tokens: GlassVisualTokens, wide: Boolean,
     onSelect: () -> Unit, onDownload: () -> Unit, modifier: Modifier = Modifier,
+    theme: KsenaxThemeVisuals? = null,
 ) {
     val selected = item.selected && item.installed
+    val surreal = theme?.id == KsenaxThemeId.SurrealFantasy
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val shape = RoundedCornerShape(20.dp)
-    Row(modifier.drawWithCache {
+    val profile = if (selected) GlassProfile.Selected else GlassProfile.Standard
+    val material = if (surreal) Modifier.clip(shape).background(tokens.surface)
+        .glassLighting(tokens, 20.dp, emphasized = pressed, profile = profile)
+    else Modifier.drawWithCache {
         val radius = CornerRadius(20.dp.toPx())
         val border = Brush.linearGradient(listOf(tokens.light, tokens.accent, tokens.light), end = Offset(size.width, size.height))
         onDrawBehind {
@@ -67,7 +78,10 @@ internal fun <T : Any> GlassModelCard(
                 if (selected) tokens.light else tokens.edge), end = Offset(size.width, size.height))
             onDrawBehind { drawRect(edge); drawRect(corner)
                 drawRoundRect(outline, cornerRadius = CornerRadius(20.dp.toPx()), style = Stroke(if (selected) 3.dp.toPx() else 1.5.dp.toPx())) }
-        }.selectable(selected, enabled = item.enabled, role = Role.RadioButton,
+        }
+    Box(modifier) {
+        if (surreal) GlassLight(tokens, 20.dp, profile, Modifier.matchParentSize())
+        Row(material.fillMaxWidth().selectable(selected, enabled = item.enabled, role = Role.RadioButton,
             interactionSource = interactions, indication = null, onClick = onSelect)
         .background(tokens.light.copy(alpha = if (pressed) 0.06f else 0f))
         .heightIn(min = if (wide) 86.dp else 108.dp)
@@ -85,7 +99,8 @@ internal fun <T : Any> GlassModelCard(
             Text(item.description, color = tokens.secondary, fontSize = 14.sp, lineHeight = 20.sp)
         }
         if (!item.installed) GlassSelectionIconButton(Icons.Outlined.FileDownload,
-            stringResource(R.string.model_selection_download, item.title), tokens, onDownload, enabled = item.enabled)
+            stringResource(R.string.model_selection_download, item.title), tokens, onDownload, enabled = item.enabled, theme = theme)
+        }
     }
 }
 
@@ -98,7 +113,15 @@ internal fun <T : Any> GlassModelCard(
 internal fun GlassSelectionIconButton(
     icon: ImageVector, label: String, tokens: GlassVisualTokens,
     onClick: () -> Unit, modifier: Modifier = Modifier, round: Boolean = false, enabled: Boolean = true,
+    theme: KsenaxThemeVisuals? = null,
 ) {
+    if (theme?.id == KsenaxThemeId.SurrealFantasy) {
+        GlassSurface(theme, modifier.size(48.dp), onClick, enabled, control = round) {
+            Icon(icon, label, tint = tokens.text.copy(alpha = if (enabled) 1f else 0.4f),
+                modifier = Modifier.align(Alignment.Center).size(24.dp))
+        }
+        return
+    }
     val shape = if (round) CircleShape else RoundedCornerShape(13.dp)
     Box(modifier.size(48.dp).clip(shape)
         .background(Brush.linearGradient(listOf(tokens.edge.copy(alpha = 0.6f), tokens.surface, tokens.edge.copy(alpha = 0.3f))))

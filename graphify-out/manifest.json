@@ -1446,10 +1446,10 @@
     "semantic_hash": "6687cc827ed6f2000cb7d36504d815c2"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/KsenaxMainScreen.kt": {
-    "mtime": 1796680743.7940042,
-    "seen": 1796681302.4941986,
-    "ast_hash": "c3cad2c847c252919b7a57515f65a02f",
-    "semantic_hash": "c3cad2c847c252919b7a57515f65a02f"
+    "mtime": 1796723851.6179938,
+    "seen": 1796724392.1381676,
+    "ast_hash": "c0e750fd8abc826fcce04cd039b88909",
+    "semantic_hash": "c0e750fd8abc826fcce04cd039b88909"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/background/KsenaxMainBackground.kt": {
     "mtime": 1796679911.7815952,
@@ -1464,10 +1464,10 @@
     "semantic_hash": "98306ca471086c518b12d5ccd90854d0"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/bottombar/BottomBar.kt": {
-    "mtime": 1796681374.061234,
-    "seen": 1796681407.1356046,
-    "ast_hash": "f5da9daf0f697fd6cd82e1ed59ed5852",
-    "semantic_hash": "f5da9daf0f697fd6cd82e1ed59ed5852"
+    "mtime": 1796723623.8863163,
+    "seen": 1796724392.1381676,
+    "ast_hash": "9ab82d81cabb16b3944da853c27506c5",
+    "semantic_hash": "9ab82d81cabb16b3944da853c27506c5"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/bottombar/common/BottomBarConstants.kt": {
     "mtime": 1796680525.024933,
@@ -1764,16 +1764,16 @@
     "semantic_hash": "43860827582d29ffae066621e6b16dd5"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/topbar/ChatModeSelector.kt": {
-    "mtime": 1785410318.9222076,
-    "seen": 1794921785.8345125,
-    "ast_hash": "86ea76073f56f6ee926b32730058ed26",
-    "semantic_hash": "86ea76073f56f6ee926b32730058ed26"
+    "mtime": 1796723689.6076245,
+    "seen": 1796724392.1381676,
+    "ast_hash": "ec277db50cec3f2d3d46d55b1b3f5524",
+    "semantic_hash": "ec277db50cec3f2d3d46d55b1b3f5524"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/topbar/TopBar.kt": {
-    "mtime": 1796679911.6309252,
-    "seen": 1796681302.4941986,
-    "ast_hash": "fc1fd01d94ffd86d6e9148906ea9fa2f",
-    "semantic_hash": "fc1fd01d94ffd86d6e9148906ea9fa2f"
+    "mtime": 1796723689.6094985,
+    "seen": 1796724392.1381676,
+    "ast_hash": "8f5d577ca9af9629db6590eeec66fab6",
+    "semantic_hash": "8f5d577ca9af9629db6590eeec66fab6"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/topbar/TopBarControls.kt": {
     "mtime": 1785410318.923206,
@@ -1794,10 +1794,10 @@
     "semantic_hash": "3892b4804e434ce213f4136fbb300155"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/theme/design/OpenKsenaxGradientFamily.kt": {
-    "mtime": 1796658839.649,
-    "seen": 1796681302.4941986,
-    "ast_hash": "fa9a3fcd9d55b9fbd1f05908599e04ba",
-    "semantic_hash": "fa9a3fcd9d55b9fbd1f05908599e04ba"
+    "mtime": 1796724239.5741954,
+    "seen": 1796724392.1381676,
+    "ast_hash": "85f8951f8125670269f73d734f686ca0",
+    "semantic_hash": "85f8951f8125670269f73d734f686ca0"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/viewmodels/KsenaxMainUiState.kt": {
     "mtime": 1795044596.094,
@@ -2610,10 +2610,10 @@
     "semantic_hash": "e61ee42ac25ff66ddfd08acb6ba7c315"
   },
   "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/ui/main/center/SurrealCenterContractTest.kt": {
-    "mtime": 1796680236.6294413,
-    "seen": 1796681302.4941986,
-    "ast_hash": "2b115b0926a94892f3cf69dab7d18213",
-    "semantic_hash": "2b115b0926a94892f3cf69dab7d18213"
+    "mtime": 1796723758.9913895,
+    "seen": 1796724392.1371703,
+    "ast_hash": "4c0d5f64d3499ac04ea07d576e05fbe8",
+    "semantic_hash": "4c0d5f64d3499ac04ea07d576e05fbe8"
   },
   "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/ui/main/settings/AppSettingsContractTest.kt": {
     "mtime": 1796655655.9762552,
@@ -2682,10 +2682,10 @@
     "semantic_hash": "1412287677f32c172054d85fb8ea539d"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/communication/voice/view/VoiceRibbonVisualizer.kt": {
-    "mtime": 1796681117.6139324,
-    "seen": 1796681302.4941986,
-    "ast_hash": "5a3fe808cb6ee40c4a96e32eccf154e0",
-    "semantic_hash": "5a3fe808cb6ee40c4a96e32eccf154e0"
+    "mtime": 1796723851.8742929,
+    "seen": 1796724392.1371703,
+    "ast_hash": "e421a39fba3203af0b7ee0eb686e60e8",
+    "semantic_hash": "e421a39fba3203af0b7ee0eb686e60e8"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/download/OKxModelInstallCoordinator.kt": {
     "mtime": 1795110172.4182005,
@@ -2862,10 +2862,10 @@
     "semantic_hash": "f68ae7afca28b7ad360cfec4e48bec5a"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/download/view/KsenaxCompactDownloadBottomBar.kt": {
-    "mtime": 1796680885.2505927,
-    "seen": 1796681302.4941986,
-    "ast_hash": "3ab632c8fb418188a871d6db6575ab98",
-    "semantic_hash": "3ab632c8fb418188a871d6db6575ab98"
+    "mtime": 1796723852.0167809,
+    "seen": 1796724392.1371703,
+    "ast_hash": "a30152ed99f9330a183ed5a9bed9ea55",
+    "semantic_hash": "a30152ed99f9330a183ed5a9bed9ea55"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/download/view/KsenaxDownloadOverlay.kt": {
     "mtime": 1796651268.8173177,
@@ -2892,10 +2892,10 @@
     "semantic_hash": "e8cf5f20e04ba06303d4bd578c5fbf84"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/download/view/components/DownloadGlassSurface.kt": {
-    "mtime": 1796597404.404393,
-    "seen": 1796681302.4941986,
-    "ast_hash": "8bcaec214fcb88049475badcf46315b0",
-    "semantic_hash": "8bcaec214fcb88049475badcf46315b0"
+    "mtime": 1796723852.1825,
+    "seen": 1796724392.1371703,
+    "ast_hash": "ded258d7dfa2f601c7960643d88e65bb",
+    "semantic_hash": "ded258d7dfa2f601c7960643d88e65bb"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/download/view/components/DownloadProgress.kt": {
     "mtime": 1796597577.5540626,
@@ -2934,10 +2934,10 @@
     "semantic_hash": "0b37b2859431887c313648279bb64f72"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/download/view/theme/DownloadVisualTokens.kt": {
-    "mtime": 1796595543.0174165,
-    "seen": 1796681302.4941986,
-    "ast_hash": "8a8eea26916d73b8086b094a8b67d7b1",
-    "semantic_hash": "8a8eea26916d73b8086b094a8b67d7b1"
+    "mtime": 1796723605.3354344,
+    "seen": 1796724392.1371703,
+    "ast_hash": "b177f19001a57bc8e36f107221d1a9f9",
+    "semantic_hash": "b177f19001a57bc8e36f107221d1a9f9"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/bottombar/BottomBarPreviews.kt": {
     "mtime": 1796680744.2681584,
@@ -2952,10 +2952,10 @@
     "semantic_hash": "ca9e23b6e047102f28cc5a13c9d54562"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/center/KsenaxWordmark.kt": {
-    "mtime": 1796680092.4774945,
-    "seen": 1796681302.4941986,
-    "ast_hash": "6056935555768849e83fef52368d9bd7",
-    "semantic_hash": "6056935555768849e83fef52368d9bd7"
+    "mtime": 1796723758.844383,
+    "seen": 1796724392.1381676,
+    "ast_hash": "fa07db9b6db3a58450cc47fff5903966",
+    "semantic_hash": "fa07db9b6db3a58450cc47fff5903966"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/center/SoftPhraseReveal.kt": {
     "mtime": 1796680177.8704622,
@@ -2964,16 +2964,16 @@
     "semantic_hash": "699febf8aa5be3952f99d372d5f3081d"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/center/SurrealCenterContent.kt": {
-    "mtime": 1796680177.7124286,
-    "seen": 1796681302.4941986,
-    "ast_hash": "7fd59349785943f1efde8f2274d0d208",
-    "semantic_hash": "7fd59349785943f1efde8f2274d0d208"
+    "mtime": 1796723760.1842835,
+    "seen": 1796724392.1381676,
+    "ast_hash": "7edc9cee2cf226da9053a76c269d3ddc",
+    "semantic_hash": "7edc9cee2cf226da9053a76c269d3ddc"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/graphics/SurrealFantasyScene.kt": {
-    "mtime": 1796679980.8425033,
-    "seen": 1796681302.4941986,
-    "ast_hash": "e9a8e2b90b1c499cfde533f3a7782f87",
-    "semantic_hash": "e9a8e2b90b1c499cfde533f3a7782f87"
+    "mtime": 1796723684.00116,
+    "seen": 1796724392.1381676,
+    "ast_hash": "bfbed0fe66b54e0d6a9585934cb1263d",
+    "semantic_hash": "bfbed0fe66b54e0d6a9585934cb1263d"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/graphics/SurrealSceneGeometry.kt": {
     "mtime": 1796679859.7237244,
@@ -2982,10 +2982,10 @@
     "semantic_hash": "25e097cb122e27ee9be2e8b94e911620"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/graphics/SurrealScenePaths.kt": {
-    "mtime": 1796679905.2989838,
-    "seen": 1796681302.4941986,
-    "ast_hash": "29f208be8acff9594622ae512800975f",
-    "semantic_hash": "29f208be8acff9594622ae512800975f"
+    "mtime": 1796723684.00116,
+    "seen": 1796724392.1381676,
+    "ast_hash": "fa6f6071acc0c7580b485e85f62a47d1",
+    "semantic_hash": "fa6f6071acc0c7580b485e85f62a47d1"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/AppSettingsPreviews.kt": {
     "mtime": 1796655499.198487,
@@ -3000,22 +3000,22 @@
     "semantic_hash": "6449935ffae18a0c550f04244f10eabb"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/components/SettingsAppearanceCard.kt": {
-    "mtime": 1796679834.9634297,
-    "seen": 1796681302.4941986,
-    "ast_hash": "5dee77bfba714dd2336c1c83cb36f72a",
-    "semantic_hash": "5dee77bfba714dd2336c1c83cb36f72a"
+    "mtime": 1796723957.9786506,
+    "seen": 1796724392.1381676,
+    "ast_hash": "623696bb161f3aefaaa30005eef6f5b2",
+    "semantic_hash": "623696bb161f3aefaaa30005eef6f5b2"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/components/SettingsAtmosphericBackground.kt": {
-    "mtime": 1796679834.9644876,
-    "seen": 1796681302.4941986,
-    "ast_hash": "cb6e0a4aeeb98d34339b8316e6b2c3ac",
-    "semantic_hash": "cb6e0a4aeeb98d34339b8316e6b2c3ac"
+    "mtime": 1796723957.9786506,
+    "seen": 1796724392.1381676,
+    "ast_hash": "3cab627e70c68f607baf1bf497c34e59",
+    "semantic_hash": "3cab627e70c68f607baf1bf497c34e59"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/templates/GlassModelCard.kt": {
-    "mtime": 1796679834.9657538,
-    "seen": 1796681302.4941986,
-    "ast_hash": "1cba9cf17ad42d72489da54fea5454ea",
-    "semantic_hash": "1cba9cf17ad42d72489da54fea5454ea"
+    "mtime": 1796723987.2683105,
+    "seen": 1796724392.1381676,
+    "ast_hash": "266ea5578a4acc4c67040b5b42612b2c",
+    "semantic_hash": "266ea5578a4acc4c67040b5b42612b2c"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/templates/ModelSelectionItem.kt": {
     "mtime": 1796649635.9636567,
@@ -3030,10 +3030,10 @@
     "semantic_hash": "ad426ee11b87b9b4dc268fc30dc1007b"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/templates/ModelSelectionScreenTemplate.kt": {
-    "mtime": 1796679834.9667633,
-    "seen": 1796681302.4941986,
-    "ast_hash": "198c9fb5f2da1f61eca91fa14be1eb0f",
-    "semantic_hash": "198c9fb5f2da1f61eca91fa14be1eb0f"
+    "mtime": 1796723987.2683105,
+    "seen": 1796724392.1381676,
+    "ast_hash": "3038fb6653b6009de64ada99a79fb09e",
+    "semantic_hash": "3038fb6653b6009de64ada99a79fb09e"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/templates/graphics/ModelSelectionBackground.kt": {
     "mtime": 1796679834.9667633,
@@ -3048,16 +3048,16 @@
     "semantic_hash": "31c63cdbf4d0c3f612faa64f7c1f6468"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/sidepanel/SurrealChatPanel.kt": {
-    "mtime": 1796680353.2983327,
-    "seen": 1796681302.4941986,
-    "ast_hash": "dc7ae685b48d6d1051f4f878d414e4f3",
-    "semantic_hash": "dc7ae685b48d6d1051f4f878d414e4f3"
+    "mtime": 1796723766.8778121,
+    "seen": 1796724392.1381676,
+    "ast_hash": "7d7c9af39de68f686b2f552762159195",
+    "semantic_hash": "7d7c9af39de68f686b2f552762159195"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/topbar/SurrealTopControls.kt": {
-    "mtime": 1796679911.4669056,
-    "seen": 1796681302.4941986,
-    "ast_hash": "d837987be18d7663ba564b8430704d3e",
-    "semantic_hash": "d837987be18d7663ba564b8430704d3e"
+    "mtime": 1796723689.6084943,
+    "seen": 1796724392.1381676,
+    "ast_hash": "7274f7bb6be482edb6fb7bfaba026bdf",
+    "semantic_hash": "7274f7bb6be482edb6fb7bfaba026bdf"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/shared/glass/GlassControls.kt": {
     "mtime": 1796679834.9682791,
@@ -3066,28 +3066,28 @@
     "semantic_hash": "0d127603d53f426ae54ae69be178ff04"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/shared/glass/GlassDropdown.kt": {
-    "mtime": 1796679834.9692888,
-    "seen": 1796681302.4941986,
-    "ast_hash": "c2d23d167fcbd65beae0c853acccfca2",
-    "semantic_hash": "c2d23d167fcbd65beae0c853acccfca2"
+    "mtime": 1796723851.7491317,
+    "seen": 1796724392.1381676,
+    "ast_hash": "ce17e865a17168e24133d2a961470ba7",
+    "semantic_hash": "ce17e865a17168e24133d2a961470ba7"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/shared/glass/GlassLighting.kt": {
-    "mtime": 1796680489.6364446,
-    "seen": 1796681302.4941986,
-    "ast_hash": "c7f721c8076ecd8ee36869fa170aad0e",
-    "semantic_hash": "c7f721c8076ecd8ee36869fa170aad0e"
+    "mtime": 1796723684.9792519,
+    "seen": 1796724392.1381676,
+    "ast_hash": "c9a6d7c54bc69ffabe65096a7403c6a9",
+    "semantic_hash": "c9a6d7c54bc69ffabe65096a7403c6a9"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/shared/glass/GlassSurface.kt": {
-    "mtime": 1796679872.948099,
-    "seen": 1796681302.4941986,
-    "ast_hash": "2cde1056d03ee8bca50d8ec488c1ec84",
-    "semantic_hash": "2cde1056d03ee8bca50d8ec488c1ec84"
+    "mtime": 1796724167.5444243,
+    "seen": 1796724392.1381676,
+    "ast_hash": "1824cc0e6210ae1a18efbcdb4655abf0",
+    "semantic_hash": "1824cc0e6210ae1a18efbcdb4655abf0"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/shared/glass/GlassVisualTokens.kt": {
-    "mtime": 1796680489.5037825,
-    "seen": 1796681302.4941986,
-    "ast_hash": "12bcbbd62de3514ed546e91dc7719393",
-    "semantic_hash": "12bcbbd62de3514ed546e91dc7719393"
+    "mtime": 1796723624.0386052,
+    "seen": 1796724392.1381676,
+    "ast_hash": "c2bf4b041ebf16f6dd930b7cce3569b3",
+    "semantic_hash": "c2bf4b041ebf16f6dd930b7cce3569b3"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/shared/pixel/PixelBarFrame.kt": {
     "mtime": 1796680525.0229268,
@@ -3180,10 +3180,10 @@
     "semantic_hash": "095626bc1e0e40fbd171dc7ec7c09402"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/MAIN_EXPERIENCE_0.4.md": {
-    "mtime": 1796680996.5956798,
-    "seen": 1796681302.4941986,
-    "ast_hash": "3aad952f7d8b67307c84d0c7b7e48eeb",
-    "semantic_hash": "3aad952f7d8b67307c84d0c7b7e48eeb"
+    "mtime": 1796724278.844365,
+    "seen": 1796724392.1381676,
+    "ast_hash": "b532e1080b04ad4424503427ab7e1c85",
+    "semantic_hash": "b532e1080b04ad4424503427ab7e1c85"
   },
   "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/settings/AGENTS.md": {
     "mtime": 1796679965.3527205,
@@ -3214,5 +3214,89 @@
     "seen": 1796681302.4941986,
     "ast_hash": "01843d42cb4789aa260e2c4c0c3d1c67",
     "semantic_hash": "01843d42cb4789aa260e2c4c0c3d1c67"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/ui/main/center/StablePhraseRegionTest.kt": {
+    "mtime": 1796723682.5790358,
+    "seen": 1796724392.1371703,
+    "ast_hash": "86c02e928f51e8fb222e403fcf61c63c",
+    "semantic_hash": "86c02e928f51e8fb222e403fcf61c63c"
+  },
+  "app/src/androidTest/java/com/kolesnikovprod/ksetaorch/ui/main/mode/ModeSelectionPanelContractTest.kt": {
+    "mtime": 1796724315.8553307,
+    "seen": 1796724392.1371703,
+    "ast_hash": "00925131ef7bffe955eb54c9f70a20bb",
+    "semantic_hash": "00925131ef7bffe955eb54c9f70a20bb"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/graphics/SurrealSceneLighting.kt": {
+    "mtime": 1796723684.0036855,
+    "seen": 1796724392.1381676,
+    "ast_hash": "465125912e7e9156631c9994f4266a07",
+    "semantic_hash": "465125912e7e9156631c9994f4266a07"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/mode/ModePresentation.kt": {
+    "mtime": 1796723790.454227,
+    "seen": 1796724392.1381676,
+    "ast_hash": "1398370db63287ab2b3d61dae547afd1",
+    "semantic_hash": "1398370db63287ab2b3d61dae547afd1"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/mode/ModeSelectionPanel.kt": {
+    "mtime": 1796724315.5643954,
+    "seen": 1796724392.1381676,
+    "ast_hash": "00b632169a254b058e06ad8ec35bb9e8",
+    "semantic_hash": "00b632169a254b058e06ad8ec35bb9e8"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/mode/ModeSelector.kt": {
+    "mtime": 1796723848.2833116,
+    "seen": 1796724392.1381676,
+    "ast_hash": "3725112d79ff5bc5aa663d6f5140a590",
+    "semantic_hash": "3725112d79ff5bc5aa663d6f5140a590"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/mode/ModeSelectorGraphics.kt": {
+    "mtime": 1796723689.6107335,
+    "seen": 1796724392.1381676,
+    "ast_hash": "2d50ac3daee69c081d06432e83d772f9",
+    "semantic_hash": "2d50ac3daee69c081d06432e83d772f9"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/main/mode/VerticalModeTrack.kt": {
+    "mtime": 1796724315.325876,
+    "seen": 1796724392.1381676,
+    "ast_hash": "44f1c26652ec92c6129d6de240e2f7d4",
+    "semantic_hash": "44f1c26652ec92c6129d6de240e2f7d4"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/shared/glass/GlassLight.kt": {
+    "mtime": 1796724111.3461616,
+    "seen": 1796724392.1381676,
+    "ast_hash": "2c0991a7d14e9f84132c21e4274c8650",
+    "semantic_hash": "2c0991a7d14e9f84132c21e4274c8650"
+  },
+  "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/theme/design/SurrealFantasyPalette.kt": {
+    "mtime": 1796723604.984127,
+    "seen": 1796724392.1381676,
+    "ast_hash": "fab234bd77d39ebbc50570f31f8c757d",
+    "semantic_hash": "fab234bd77d39ebbc50570f31f8c757d"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/main/graphics/SurrealSceneLightingTest.kt": {
+    "mtime": 1796723711.8918724,
+    "seen": 1796724392.1381676,
+    "ast_hash": "c6ed6213fa3e2a030fcd77518a29c7ef",
+    "semantic_hash": "c6ed6213fa3e2a030fcd77518a29c7ef"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/main/mode/ModePresentationTest.kt": {
+    "mtime": 1796723790.5814624,
+    "seen": 1796724392.1381676,
+    "ast_hash": "94dbedad0072796c2cf33fdd2f5c380a",
+    "semantic_hash": "94dbedad0072796c2cf33fdd2f5c380a"
+  },
+  "app/src/test/java/com/kolesnikovprod/ksetaorch/ui/shared/glass/SurrealMaterialContractTest.kt": {
+    "mtime": 1796723947.0058336,
+    "seen": 1796724392.1381676,
+    "ast_hash": "ec0b43f403d5b40b58b9792be80e3d6d",
+    "semantic_hash": "ec0b43f403d5b40b58b9792be80e3d6d"
+  },
+  "DESIGN.md": {
+    "mtime": 1796724240.0692434,
+    "seen": 1796724392.1381676,
+    "ast_hash": "1b982d41cb19d1c8fe2e7649434d4625",
+    "semantic_hash": "1b982d41cb19d1c8fe2e7649434d4625"
   }
 }

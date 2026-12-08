@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassSurface
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassProfile
 import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
 import kotlinx.coroutines.currentCoroutineContext
@@ -92,6 +93,7 @@ internal fun SurrealVoiceRecordingBar(
     GlassSurface(
         theme = theme,
         control = true,
+        profile = GlassProfile.Floating,
         modifier = modifier.semantics {
             stateDescription = when {
                 isRecordingVoice -> "Идёт запись голоса"

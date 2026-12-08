@@ -1,26 +1,26 @@
 {
-  "node_count": 5082,
+  "node_count": 5179,
   "unverified_node_count": 0,
-  "raw_edge_count": 17430,
+  "raw_edge_count": 17848,
   "non_object_edges": 0,
   "missing_endpoint_edges": 0,
-  "dangling_endpoint_edges": 2957,
+  "dangling_endpoint_edges": 3093,
   "external_reference_edges": 0,
   "self_loop_edges": 88,
-  "valid_candidate_edges": 14473,
-  "exact_duplicate_edges": 563,
-  "directed_unique_endpoint_pairs": 13658,
-  "directed_same_endpoint_collapsed_edges": 815,
-  "undirected_unique_endpoint_pairs": 13455,
-  "undirected_same_endpoint_collapsed_edges": 1018,
-  "same_endpoint_group_count": 766,
+  "valid_candidate_edges": 14755,
+  "exact_duplicate_edges": 583,
+  "directed_unique_endpoint_pairs": 13915,
+  "directed_same_endpoint_collapsed_edges": 840,
+  "undirected_unique_endpoint_pairs": 13712,
+  "undirected_same_endpoint_collapsed_edges": 1043,
+  "same_endpoint_group_count": 789,
   "relation_variant_groups": 77,
   "source_file_variant_groups": 0,
-  "source_location_variant_groups": 91,
-  "context_variant_groups": 42,
+  "source_location_variant_groups": 93,
+  "context_variant_groups": 43,
   "post_build_graph_type": "DiGraph",
-  "post_build_node_count": 5688,
-  "post_build_edge_count": 16590,
+  "post_build_node_count": 5800,
+  "post_build_edge_count": 16983,
   "post_build_error": "",
   "producer_suppression": {
     "path": "C:\\Users\\Степан\\AppData\\Roaming\\uv\\tools\\graphifyy\\Lib\\site-packages\\graphify\\extract.py",
@@ -130,6 +130,32 @@
       ]
     },
     {
+      "source": "app_src_main_java_com_kolesnikovprod_ksetaorch_ui_shared_glass_glassvisualtokens_glassvisualtokens",
+      "target": "app_src_main_java_com_kolesnikovprod_ksetaorch_ui_shared_glass_glassvisualtokens_kt_color",
+      "edge_count": 10,
+      "relations": [
+        "references"
+      ],
+      "source_files": [
+        "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/shared/glass/GlassVisualTokens.kt"
+      ],
+      "source_locations": [
+        "L22",
+        "L28",
+        "L34",
+        "L40",
+        "L46",
+        "L52",
+        "L58",
+        "L60",
+        "L62",
+        "L64"
+      ],
+      "contexts": [
+        "field"
+      ]
+    },
+    {
       "source": "app_src_main_java_com_kolesnikovprod_ksetaorch_download_view_theme_downloadvisualtokens_downloadvisualtokens",
       "target": "app_src_main_java_com_kolesnikovprod_ksetaorch_download_view_theme_downloadvisualtokens_kt_color",
       "edge_count": 9,
@@ -140,7 +166,6 @@
         "app/src/main/java/com/kolesnikovprod/ksetaorch/download/view/theme/DownloadVisualTokens.kt"
       ],
       "source_locations": [
-        "L15",
         "L16",
         "L17",
         "L18",
@@ -148,32 +173,8 @@
         "L20",
         "L21",
         "L22",
-        "L23"
-      ],
-      "contexts": [
-        "field"
-      ]
-    },
-    {
-      "source": "app_src_main_java_com_kolesnikovprod_ksetaorch_ui_shared_glass_glassvisualtokens_glassvisualtokens",
-      "target": "app_src_main_java_com_kolesnikovprod_ksetaorch_ui_shared_glass_glassvisualtokens_kt_color",
-      "edge_count": 9,
-      "relations": [
-        "references"
-      ],
-      "source_files": [
-        "app/src/main/java/com/kolesnikovprod/ksetaorch/ui/shared/glass/GlassVisualTokens.kt"
-      ],
-      "source_locations": [
-        "L21",
-        "L27",
-        "L33",
-        "L39",
-        "L45",
-        "L51",
-        "L57",
-        "L59",
-        "L61"
+        "L23",
+        "L24"
       ],
       "contexts": [
         "field"

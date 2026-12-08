@@ -50,6 +50,7 @@ import com.kolesnikovprod.ksetaorch.ui.components.whileKsenaxPressed
 import com.kolesnikovprod.ksetaorch.ui.shared.pixel.PixelBarFrame
 import com.kolesnikovprod.ksetaorch.ui.main.download.KsenaxDownloadPresentation
 import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassSurface
+import com.kolesnikovprod.ksetaorch.ui.shared.glass.GlassProfile
 import com.kolesnikovprod.ksetaorch.ui.shared.glass.glassTokens
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeId
 import com.kolesnikovprod.ksetaorch.ui.theme.KsenaxThemeVisuals
@@ -114,7 +115,7 @@ private fun CompactGlassDownload(
     modifier: Modifier,
 ) {
     val tokens = glassTokens(theme)
-    GlassSurface(theme, modifier.heightIn(min = 76.dp), onClick = onClick, control = true) {
+    GlassSurface(theme, modifier.heightIn(min = 76.dp), onClick = onClick, control = true, profile = GlassProfile.Floating) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,

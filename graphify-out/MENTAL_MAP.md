@@ -103,8 +103,9 @@ flowchart TD
 
 Surreal Fantasy Main Experience: `ui/main/MAIN_EXPERIENCE_0.4.md` описывает
 точки входа. Сцена — `SurrealFantasyScene`, бренд — `KsenaxWordmark`, история —
-`SurrealChatPanel`, материал — `ui/shared/glass`. Voice view находится в
-`communication/voice/view`, компактная загрузка — `download/view`. Другие темы
+`SurrealChatPanel`, вертикальный выбор режима — `ui/main/mode`, материал — `ui/shared/glass`. Voice view находится в
+`communication/voice/view`, компактная загрузка — `download/view`. Монохромные цветовые роли принадлежат
+`SurrealFantasyPalette`, внешний свет — `GlassLight`; контракт уточнён в root `DESIGN.md`. Другие темы
 сохраняют пиксельные представления; правая addon-панель не перерабатывалась.
 
 Из корня проекта:
@@ -131,7 +132,7 @@ graphify path "app/src/main/java/com/kolesnikovprod/ksetaorch/KsenaxAndroidAppli
 хеши и состав индексируемых файлов. Изменения документации требуют повторного
 semantic extraction; после изменения кода структурная сборка использует AST cache.
 Повторный экспорт HTML: `graphify export html`.
-Текущий root-корпус содержит 536 файлов. Для его полной структурной пересборки
+Текущий root-корпус содержит 550 файлов. Для его полной структурной пересборки
 используй явный бюджет `build_map.py --max-files 600`; обычный лимит остаётся 500.
 
 - Статический AST не является Kotlin compiler resolution. Внешние типы,
